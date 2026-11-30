@@ -69,13 +69,7 @@ jobs:
     if: >-
       ${{ always() && needs.visual-review.result == 'success' &&
       github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      (github.head_ref == 'feature/demo-use-cases' ||
-      github.head_ref == 'feature/operator-guidance' ||
-      github.head_ref == 'feature/roi-sensitivity' ||
-      startsWith(github.head_ref, 'feature/ai-or-nay-') ||
-      startsWith(github.head_ref, 'fix/ai-or-nay-') ||
-      (github.head_ref == 'develop' && github.base_ref == 'main')) }}
+      github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -104,7 +98,12 @@ jobs:
             const current = async()=> (await github.rest.pulls.get(args)).data;
             const valid = p=>p.state==='open' && p.head.sha===pr.head.sha && p.base.sha===pr.base.sha;
             if(!valid(await current())) return core.notice('Stale PR run, skipping.');
-            const screens = ['desktop-wizard','desktop-results','mobile-wizard','mobile-results','desktop-demo-preview','mobile-demo-preview'];
+            const changed=await github.paginate(github.rest.pulls.listFiles,{...args,per_page:100});
+            if(!changed.some(f=>f.filename.startsWith('tools/ai-or-nay/') || f.previous_filename?.startsWith('tools/ai-or-nay/') || f.filename === '.github/workflows/ai-or-nay-qa.yml') && !(pr.head.ref==='develop' && pr.base.ref==='main')) return core.notice('No AI or Nay changes; visual publication not applicable.');
+            const screens = ['desktop-wizard','desktop-results','mobile-wizard','mobile-results'];
+            for(const screen of ['desktop-demo-preview','mobile-demo-preview']){
+              if(await fs.access('review-images/'+screen+'-after.png').then(()=>true,()=>false))screens.push(screen);
+            }
             for(const screen of ['desktop-sensitivity','mobile-sensitivity']){
               if(await fs.access('review-images/'+screen+'-after.png').then(()=>true,()=>false))screens.push(screen);
             }
