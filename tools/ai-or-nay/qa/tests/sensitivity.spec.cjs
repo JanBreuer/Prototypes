@@ -6,7 +6,7 @@ const base=()=>({
  ranges:{horizon:12,realization:100}
 });
 test.beforeEach(async({page})=>{
- await page.addInitScript(()=>localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1'));
+ await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:results-tour:v1','done');});
  await page.goto('/tools/ai-or-nay/');
  await page.waitForFunction(()=>typeof window.roiSensitivityAnalyze==='function');
 });
