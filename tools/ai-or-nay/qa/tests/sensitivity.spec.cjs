@@ -127,6 +127,7 @@ test('DE/EN modal story, scenario selection, direct navigation, live updates and
  const old=await page.evaluate(()=>window.latest.results.currentNet);
  await page.locator('#guideQuick [data-qfield="volume"]').fill('1300');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.currentNet)).not.toBe(old);
+ await expect(page.locator('#cbDialog')).toBeVisible();await page.locator('#cbDialogClose').click();
  await page.locator('#compareRules').click();await open.click();await expect(dialog).toContainText('Rules vs. today');
  await dialog.locator('.ssClose').click();await expect(dialog).toBeHidden();
 });

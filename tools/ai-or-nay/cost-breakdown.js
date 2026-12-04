@@ -22,7 +22,7 @@ const dialog=document.createElement('dialog');dialog.id='cbDialog';dialog.setAtt
 dialog.innerHTML='<div class="cb-dialog-head"><h2 id="cbDialogTitle" tabindex="-1"></h2><button type="button" class="cb-close" id="cbDialogClose">×</button></div><div id="cbDetailed"></div><h3 id="cbEditTitle"></h3><div id="cbFields"></div>';
 document.body.append(dialog);
 for(const el of [quick,$('guideFullDetails'),$('guideFAQSummary')?.closest('details')])if(el)dialog.append(el);
-dialog.addEventListener('close',()=>{modalKey=null;lastFieldSignature='';const b=returnFocus;returnFocus=null;if(b?.isConnected)b.focus();else if(selected)$('cbTitle').focus();});
+dialog.addEventListener('close',()=>{modalKey=null;lastFieldSignature='';const b=returnFocus;returnFocus=null;if(b?.isConnected)b.focus();else if(selected){const replacement=b?.dataset?.cbDrill&&[...$('cbExplanation').querySelectorAll('[data-cb-drill]')].find(x=>x.getAttribute('aria-label')===b.getAttribute('aria-label'));(replacement||$('cbTitle')).focus();}});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 function openModal(key,focus=true){
  if(!selected)show(key==='all'?'roi':key,false);
@@ -88,6 +88,19 @@ function laborParts(r,rule,future){
  }
  return [...grouped.values()].flatMap(g=>[[g.name,g.total,t('Rolle gesamt','Role total')],...g.tasks]);
 }
+function laborSavingsParts(r,rule,months){
+ const groups=new Map();
+ for(const b of r.breakdown||[]){
+  const step=steps.find(s=>s.id===b.id),role=staff.find(p=>String(p.id)===String(step?.role));
+  const future=rule?rule.breakdown?.find(x=>x.id===b.id)?.minutes:b.future;
+  if(![r.vol,b.base,future,b.rate,r.realization,months].every(finite))continue;
+  const amount=r.vol*(b.base-future)/60*b.rate*r.realization/100*months;
+  const name=role?.name||t('Mitarbeitende','Employees');
+  const g=groups.get(role?.id??name)||{name,total:0,tasks:[]};g.total+=amount;
+  g.tasks.push([b.name,amount,fmt(r.vol)+' × ('+fmt(b.base)+' − '+fmt(future)+') min ÷ 60 × '+eur(b.rate)+'/h × '+fmt(r.realization)+' % × '+fmt(months)+' '+t('Mon.','mo.')]);groups.set(role?.id??name,g);
+ }
+ return [...groups.values()].flatMap(g=>[[g.name,g.total,t('Rolle gesamt','Role total')],...g.tasks]);
+}
 function compact(r,rule){
  const root=$('cbExplanation');root.replaceChildren();
  const valid=rule?rule.ready:!r.errors?.length&&r.hasAI;
@@ -99,7 +112,7 @@ function compact(r,rule){
  const value=rule?labor*h:r.currentValue, investment=rule?setup+op*h:r.currentCost, net=rule?rule.net:r.currentNet, roi=rule?rule.roi:r.currentROI;
  const techParts=rule?[[t('Bestehende Tools','Existing tools'),oldTech],[t('Regelbetrieb','Rules operations'),op]]:[[t('Verbleibende Tools','Retained tools'),newTech-op],[t('Eigener KI-Betrieb','Dedicated AI operations'),r.costs.opex],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedOpex]]:[]),[t('API-Kosten','API costs'),r.inference/h]];
  const setupParts=rule?[[t('Regel-Einführung','Rules setup'),setup,rule.setupAssumed?fmt(rule.defaultDays)+' × '+eur(rule.dayRate):t('Eigene Angabe','User input')]]:[[t('Eigene Einführung','Dedicated setup'),r.costs.setup],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedSetup]]:[])];
- const laborTip=[[t('Heute pro Monat','Today per month'),before],[t('Zukunft pro Monat','Future per month'),after],[t('Realisierung','Realization'),null,fmt(r.realization)+' %']];
+ const laborTip=laborSavingsParts(r,rule,1);
  const benefitParts=[[t('Personalkostenvorteil','Labor cost benefit'),labor*h],...(!rule?[[t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h],[t('Zusatznutzen','Additional benefit'),r.extra]]:[])];
  const investmentParts=[[t('Einführung','Setup'),setup],[t('Betrieb im Zeitraum','Operations over horizon'),op*h]];
  let tipCount=0;
@@ -117,11 +130,11 @@ function compact(r,rule){
   const hero=add(root,'div',null,'cb-hero');add(hero,'small',selected==='net'?t('Nettonutzen','Net value'):'ROI');
   const b=add(hero,'button',selected==='net'?eur(net):finite(roi)?fmt(roi,1)+' %':'—','cb-amount');b.type='button';b.dataset.cbDrill=selected==='net'?'net':'roi';b.setAttribute('aria-haspopup','dialog');
   metric(t('Gesamtnutzen','Total value'),value,'roi',benefitParts,mx(value,investment));
-  metric(t('Personalkostenvorteil','Labor cost benefit'),labor*h,'labor',laborTip);
-  if(!rule)metric(t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h,'tech',techParts);
+  metric(t('Personalkostenvorteil','Labor cost benefit'),labor*h,'labor',laborSavingsParts(r,rule,h));
+  if(!rule)metric(t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h,'tech',[[t('Bisherige Tools im Zeitraum','Previous tools over horizon'),oldTech*h],[t('Verbleibende Tools abziehen','Subtract retained tools'),-(newTech-op)*h]]);
   metric(t('Investition','Investment'),investment,'roi',investmentParts,mx(value,investment));
   metric(t('Einführung','Setup'),setup,'setup',setupParts);
-  metric(t('Betrieb im Zeitraum','Operations over horizon'),op*h,'tech',techParts);
+  metric(t('Betrieb im Zeitraum','Operations over horizon'),op*h,'tech',rule?[[t('Regelbetrieb im Zeitraum','Rules operations over horizon'),op*h]]:[[t('Eigener KI-Betrieb','Dedicated AI operations'),r.costs.opex*h],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedOpex*h]]:[]),[t('API-Kosten','API costs'),r.inference]]);
   metric(t('Nettonutzen','Net value'),net,'net',[[t('Nutzen','Value'),value],[t('Investition abziehen','Subtract investment'),-investment]]);
   formula(root,t('ROI = Nettonutzen ÷ Investition × 100','ROI = net value ÷ investment × 100'),investment>0?eur(net)+' ÷ '+eur(investment)+' × 100 = '+fmt(roi,1)+' %':t('Nicht definiert bei 0 € Investition.','Undefined at zero investment.'));
  }else if(selected==='labor'||selected==='recurring'){

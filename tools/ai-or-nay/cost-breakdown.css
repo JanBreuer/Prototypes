@@ -81,3 +81,6 @@ body.guideResults #guideLeanDetail{display:none!important}
 #cbDialog .cb-extra input,#cbDialog .cb-extra select{font:inherit;padding:8px;border:1px solid #e3d8e5;border-radius:8px}
 @media(max-width:600px){#cbDialog{padding:14px;border-radius:15px}.cb-drill{white-space:normal}.cb-tooltip{display:none!important}.cb-amount{min-height:32px}}
 @media print{#cbDialog{display:none!important}}
+
+#guideOpenRules{display:none!important}
+.cb-drill-wrap:has(.cb-tooltip):hover,.cb-drill-wrap:focus-within{z-index:11}

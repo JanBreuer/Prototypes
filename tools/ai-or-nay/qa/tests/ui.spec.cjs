@@ -195,7 +195,7 @@ test('demo baseline preview fits mobile and localizes',async({page})=>{
  await page.locator('[data-demo-confirm]').click();await expect(page.locator('body')).toHaveClass(/guideResults/);
 });
 
-test('cost inspector progressively discloses calculations and live editor',async({page})=>{
+test('cost inspector progressively discloses calculations and live editor',async({page},info)=>{
  await demo(page);
  const inspector=page.locator('#costInspector'), dialog=page.locator('#cbDialog');
  await expect(inspector).toBeHidden();
@@ -204,8 +204,10 @@ test('cost inspector progressively discloses calculations and live editor',async
  await expect(inspector).toBeVisible();
  await expect(dialog).toBeHidden();
  await expect(page.locator('#cbExplanation')).toContainText('ROI');
+ await page.screenshot({path:info.outputPath('cost-inspector-overview.png')});
  await page.locator('#cbExplanation [data-cb-drill="roi"]').first().click();
  await expect(dialog).toBeVisible();
+ await page.screenshot({path:info.outputPath('cost-inspector-modal.png')});
  const old=await page.evaluate(()=>window.latest.results.currentNet);
  await dialog.locator('[data-qfield="realization"]').fill('0');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.currentNet)).toBeLessThan(old);
@@ -215,6 +217,7 @@ test('cost inspector progressively discloses calculations and live editor',async
  const amount=page.locator('#cbExplanation [data-cb-drill="labor"]').first();
  await amount.hover();await expect(page.locator('#cbExplanation .cb-tooltip').first()).toBeVisible();
  await expect(page.locator('#cbExplanation .cb-tooltip').first()).toContainText('÷ 60');
+ await page.screenshot({path:info.outputPath('cost-inspector-hover.png')});
  await amount.click();await expect(dialog.locator('[data-qfield$=":rate"]').first()).toBeVisible();
  await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
  await page.locator('#guideEN').click();await expect(page.locator('#cbTitle')).toHaveText('Labor costs');
