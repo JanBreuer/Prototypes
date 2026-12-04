@@ -12,6 +12,7 @@ const times=(a,b)=>finite(a)&&finite(b)?a*b:null;
 const titles={roi:['ROI','ROI'],net:['Nettonutzen','Net value'],recurring:['Laufende Kosten','Recurring costs'],labor:['Personalkosten','Labor costs'],tech:['Technologiekosten','Technology costs'],setup:['Einführungskosten','Setup costs'],all:['Alle Parameter','All parameters']};
 const title=k=>t(...titles[k]);
 let selected=null, modalKey=null, modalMeasure=null, ruleView=false, lastFieldSignature='', returnFocus=null;
+let modalView='overview', overviewPage=0, paramPage=0, taskId=null, detailLine=null;
 left.id='costInspector';
 left.setAttribute('aria-label',t('Ergebnisdetails','Result details'));
 const head=document.createElement('section');
@@ -19,14 +20,14 @@ head.id='costInspectorHead';
 head.innerHTML='<div class="cb-heading"><h2 id="cbTitle" tabindex="-1"></h2><button type="button" id="cbClose" class="cb-close">×</button></div><p id="cbHint" class="cb-hint"></p><div id="cbExplanation"></div>';
 left.prepend(head);
 const dialog=document.createElement('dialog');dialog.id='cbDialog';dialog.setAttribute('aria-labelledby','cbDialogTitle');
-dialog.innerHTML='<div class="cb-dialog-head"><h2 id="cbDialogTitle" tabindex="-1"></h2><button type="button" class="cb-close" id="cbDialogClose">×</button></div><div id="cbDetailed"></div><h3 id="cbEditTitle"></h3><div id="cbFields"></div>';
+dialog.innerHTML='<div class="cb-dialog-head"><h2 id="cbDialogTitle" tabindex="-1"></h2><button type="button" class="cb-close" id="cbDialogClose">×</button></div><nav id="cbModalNav" class="cb-modal-nav" aria-label="Detailansicht"></nav><div id="cbDetailed"></div><h3 id="cbEditTitle"></h3><div id="cbFields"></div><div id="cbParamPager" class="cb-pager"></div>';
 document.body.append(dialog);
-for(const el of [quick,$('guideFullDetails'),$('guideFAQSummary')?.closest('details')])if(el)dialog.append(el);
+for(const el of [quick,$('guideFullDetails'),$('guideFAQSummary')?.closest('details')])if(el)dialog.insertBefore(el,$('cbParamPager'));
 dialog.addEventListener('close',()=>{modalKey=null;modalMeasure=null;lastFieldSignature='';const b=returnFocus;returnFocus=null;if(b?.isConnected)b.focus();else if(selected){const replacement=b?.dataset?.cbDrill&&[...$('cbExplanation').querySelectorAll('[data-cb-drill]')].find(x=>x.getAttribute('aria-label')===b.getAttribute('aria-label'));(replacement||$('cbTitle')).focus();}});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
 function openModal(key,focus=true,measure=null){
  if(!selected)show(key==='all'?'roi':key,false);
- modalKey=key;modalMeasure=measure;returnFocus=document.activeElement;lastFieldSignature='';refresh();
+ modalKey=key;modalMeasure=measure;modalView=key==='all'?'parameters':'overview';overviewPage=0;paramPage=0;taskId=null;detailLine=null;returnFocus=document.activeElement;lastFieldSignature='';refresh();
  if(!dialog.open)dialog.showModal();
  if(focus)$('cbDialogTitle').focus({preventScroll:true});
 }
@@ -110,7 +111,7 @@ function laborParts(r,rule,future){
   const mins=future?(rule?rule.breakdown?.find(x=>x.id===b.id)?.minutes:b.future):b.base;
   if(![r.vol,mins,b.rate].every(finite))continue;
   const amount=r.vol*mins/60*b.rate;
-  const group=grouped.get(role?.id??name)||{name,total:0,tasks:[]};group.total+=amount;group.tasks.push([b.name,amount,fmt(r.vol)+' × '+fmt(mins)+' min ÷ 60 × '+eur(b.rate)+'/h']);grouped.set(role?.id??name,group);
+  const group=grouped.get(role?.id??name)||{name,total:0,tasks:[]};group.total+=amount;group.tasks.push([b.name,amount,fmt(r.vol)+' × '+fmt(mins)+' min ÷ 60 × '+eur(b.rate)+'/h',b.id]);grouped.set(role?.id??name,group);
  }
  return [...grouped.values()].flatMap(g=>[[g.name,g.total,t('Rolle gesamt','Role total')],...g.tasks]);
 }
@@ -123,7 +124,7 @@ function laborSavingsParts(r,rule,months){
   const amount=r.vol*(b.base-future)/60*b.rate*r.realization/100*months;
   const name=role?.name||t('Mitarbeitende','Employees');
   const g=groups.get(role?.id??name)||{name,total:0,tasks:[]};g.total+=amount;
-  g.tasks.push([b.name,amount,fmt(r.vol)+' × ('+fmt(b.base)+' − '+fmt(future)+') min ÷ 60 × '+eur(b.rate)+'/h × '+fmt(r.realization)+' % × '+fmt(months)+' '+t('Mon.','mo.')]);groups.set(role?.id??name,g);
+  g.tasks.push([b.name,amount,b.base===future?t('Keine Zeitersparnis','No time saved'):fmt(r.vol)+' × ('+fmt(b.base)+' − '+fmt(future)+') min ÷ 60 × '+eur(b.rate)+'/h × '+fmt(r.realization)+' % × '+fmt(months)+' '+t('Mon.','mo.'),b.id]);groups.set(role?.id??name,g);
  }
  return [...groups.values()].flatMap(g=>[[g.name,g.total,t('Rolle gesamt','Role total')],...g.tasks]);
 }
@@ -215,19 +216,105 @@ function measureDetails(r,rule,key){
  }
  return null;
 }
+function button(parent,label,action,cls='cb-step-button'){
+ const b=add(parent,'button',label,cls);b.type='button';b.dataset.cbAction=action;return b;
+}
+function pager(parent,index,count,kind){
+ parent.replaceChildren();
+ if(count<=1)return;
+ const prev=button(parent,'‹ '+t('Zurück','Back'),kind+'-prev');prev.disabled=index===0;
+ add(parent,'span',t('Seite','Page')+' '+(index+1)+' / '+count);
+ const next=button(parent,t('Weiter','Next')+' ›',kind+'-next');next.disabled=index>=count-1;
+}
+function taskData(r,rule,id){
+ const b=(r.breakdown||[]).find(x=>String(x.id)===String(id));if(!b)return null;
+ const step=steps.find(s=>s.id===b.id),role=staff.find(p=>String(p.id)===String(step?.role));
+ const future=rule?rule.breakdown?.find(x=>x.id===b.id)?.minutes:b.future;
+ const saving=modalMeasure?.startsWith('labor-savings'),months=modalMeasure==='labor-savings-horizon'?r.horizon:1;
+ const delta=b.base-future, mins=modalMeasure==='labor-future'?future:b.base;
+ const hours=r.vol*(saving?delta:mins)/60;
+ return {b,role,future,saving,months,delta,mins,hours,gross:hours*b.rate,amount:hours*b.rate*(saving?r.realization/100:1)*months};
+}
+function laborOverview(root,measure,r,rule){
+ add(root,'p',t('Wähle einen Task für den Rechenweg. Rollenbeträge sind Zwischensummen.','Select a task to see its calculation. Role amounts are subtotals.'),'cb-short-hint');
+ const groups=[];let group=null;
+ for(const [label,n,detail,id] of measure.parts){
+  if(id==null){group={label,n,tasks:[]};groups.push(group);}
+  else if(group)group.tasks.push({label,n,id});
+ }
+ const pages=[];
+ for(const g of groups){
+  if(!g.tasks.length)pages.push({...g,tasks:[]});
+  for(let i=0;i<g.tasks.length;i+=3)pages.push({...g,tasks:g.tasks.slice(i,i+3),continuation:i>0});
+ }
+ overviewPage=Math.max(0,Math.min(overviewPage,pages.length-1));
+ const g=pages[overviewPage];
+ if(g){
+  row(root,g.label,eur(g.n),t('Rolle gesamt','Role total')).classList.add('cb-tip-subtotal');
+  for(const entry of g.tasks){
+   const d=taskData(r,rule,entry.id);
+   const desc=d?.saving?(d.delta===0?t('Unverändert · keine Zeitersparnis','Unchanged · no time saved'):fmt(d.b.base)+' → '+fmt(d.future)+' min · '+(d.delta>0?t('−','−'):'+')+fmt(Math.abs(d.delta))+' min'):fmt(d?.mins)+' '+t('min / Vorgang','min / case');
+   const b=button(root,'','task','cb-task-choice');b.dataset.cbTask=String(entry.id);
+   const words=add(b,'span',null,'cb-task-words');add(words,'b',entry.label);add(words,'small',desc);
+   const amount=add(b,'span',null,'cb-task-amount');add(amount,'strong',eur(entry.n));add(amount,'span','›','cb-chevron');
+   if(d?.saving&&d.delta===0)b.classList.add('cb-task-neutral');
+  }
+ }
+ const nav=add(root,'div',null,'cb-pager');pager(nav,overviewPage,pages.length,'overview');
+}
+function taskDetail(root,r,rule){
+ const d=taskData(r,rule,taskId);if(!d){modalView='overview';return;}
+ button(root,'‹ '+t('Zur Übersicht','Back to overview'),'overview','cb-back');
+ add(root,'h3',d.b.name,'cb-task-title');
+ if(d.role?.name)add(root,'small',d.role.name,'cb-role-label');
+ const hero=add(root,'div',null,'cb-hero');add(hero,'small',d.saving?t('Realisierbarer Vorteil','Realizable benefit'):t('Personalkosten','Labor costs'));add(hero,'strong',eur(d.amount));
+ const grid=add(root,'div',null,'cb-time-grid');
+ for(const [label,val] of [[t('Heute','Today'),d.b.base],[t('Zukunft','Future'),d.future]]){const box=add(grid,'div');add(box,'small',label);add(box,'strong',fmt(val)+' min');}
+ if(d.saving&&d.delta===0){add(root,'p',t('Die Bearbeitungszeit bleibt gleich. Deshalb entsteht bei diesem Task kein Personalkostenvorteil.','Processing time stays the same, so this task generates no labor cost benefit.'),'cb-neutral-note');return;}
+ const data=add(root,'div',null,'cb-calc-steps');
+ row(data,d.saving?t('Zeitdifferenz pro Vorgang','Time difference per case'):t('Zeit pro Vorgang','Time per case'),fmt(d.saving?d.delta:d.mins)+' min');
+ row(data,t('Vorgänge pro Monat','Cases per month'),fmt(r.vol));
+ row(data,t('Zeit pro Monat','Time per month'),fmt(d.hours)+' h');
+ row(data,t('Stundensatz','Hourly rate'),eur(d.b.rate));
+ if(d.saving){row(data,t('Realisierbarer Anteil','Realizable share'),fmt(r.realization)+' %');row(data,t('Zeitraum','Horizon'),fmt(d.months)+' '+t('Mon.','mo.'));}
+ add(root,'p',t('Berechnet mit effektiven Bearbeitungszeiten einschließlich ggf. Nacharbeit und Störungen.','Calculated using effective processing times, including rework and disruption where applicable.'),'cb-short-hint');
+}
+function lineDetail(root){
+ button(root,'‹ '+t('Zur Übersicht','Back to overview'),'overview','cb-back');
+ add(root,'h3',detailLine.label,'cb-task-title');const hero=add(root,'div',null,'cb-hero');add(hero,'strong',detailLine.value);
+ add(root,'p',detailLine.detail,'cb-line-formula');
+}
+function compactOther(root){
+ const children=[...root.children],fixed=children.filter(x=>x.classList.contains('cb-hero'));
+ const blocks=[];
+ for(const el of children){
+  if(fixed.includes(el))continue;
+  if(el.classList.contains('cb-track')&&blocks.length){blocks.at(-1).push(el);continue;}
+  blocks.push([el]);
+  if(el.classList.contains('cb-row')){
+   const small=el.querySelector('small');
+   if(small){const label=el.querySelector('span')?.textContent||'',value=el.querySelector('strong')?.textContent||'';
+    const b=button(el.querySelector('div'),t('Rechenweg ›','Calculation ›'),'line','cb-inline-calc');b.dataset.cbLine=JSON.stringify({label,value,detail:small.textContent});small.remove();}
+  }
+ }
+ const count=Math.max(1,Math.ceil(blocks.length/4));overviewPage=Math.max(0,Math.min(overviewPage,count-1));
+ blocks.forEach((els,i)=>els.forEach(el=>el.classList.toggle('cb-page-hide',Math.floor(i/4)!==overviewPage)));
+ const nav=add(root,'div',null,'cb-pager');pager(nav,overviewPage,count,'overview');
+}
 function explain(r,rule){
  const root=$('cbDetailed');root.replaceChildren();
  if(selected==='all'){add(root,'p',t('Alle bisherigen Eingaben und erweiterten Optionen bleiben hier verfügbar.','All previous inputs and advanced options remain available here.'));return;}
  const p=r.portfolio||{}, h=r.horizon, isRule=!!rule;
  const valid=isRule?rule.ready:!r.errors?.length&&r.hasAI;
  if(!valid){add(root,'p',t('Die Berechnung ist noch nicht vollständig. Bitte fehlende Pflichtangaben ergänzen.','Calculation is incomplete. Please complete the required inputs.'),'cb-note');return;}
+ if(modalView==='task'){taskDetail(root,r,rule);return;}
+ if(modalView==='line'&&detailLine){lineDetail(root);return;}
  const measure=measureDetails(r,rule,modalMeasure);
  if(measure){
   $('cbDialogTitle').textContent=measure.label;
   const hero=add(root,'div',null,'cb-hero');add(hero,'small',measure.unit);const amount=add(hero,'strong',eur(measure.total));amount.id='cbMeasureTotal';amount.dataset.value=String(measure.total);
-  if(modalMeasure?.startsWith('labor-savings'))add(root,'p',t('Ersparnis je Task nach Realisierungsquote. Rollenbeträge sind Zwischensummen, keine zusätzlichen Kosten.','Savings per task after realization. Role amounts are subtotals, not additional costs.'));
-  else if(modalMeasure?.startsWith('labor-'))add(root,'p',t('Rollenbeträge sind Zwischensummen der darunter eingerückten Tasks.','Role amounts are subtotals of the indented tasks below.'));
-  for(const [label,n,detail] of measure.parts){const item=row(root,label,eur(n),detail);if(detail===t('Rolle gesamt','Role total'))item.classList.add('cb-tip-subtotal');else if(modalMeasure?.startsWith('labor-'))item.classList.add('cb-tip-component');}
+  if(modalMeasure?.startsWith('labor-')){laborOverview(root,measure,r,rule);return;}
+  for(const [label,n,detail] of measure.parts){row(root,label,eur(n),detail);}
   if(measure.note)formula(root,t('Rechenweg','Calculation'),measure.note);
   if(rule?.assumed)add(root,'p',t('Regel-Szenario · vorläufige Annahmen','Rules scenario · provisional assumptions'),'cb-note');
   return;
@@ -362,6 +449,60 @@ function filterQuick(){
  // Give existing quick controls an accessible name without altering their listeners.
  for(const field of quick.querySelectorAll('.guideQfield')){const label=field.querySelector('label'),input=field.querySelector('[data-qfield]');if(label&&input&&!input.hasAttribute('aria-label'))input.setAttribute('aria-label',label.textContent);}
 }
+function applyParameterPages(){
+ const extra=$('cbFields'),nav=$('cbParamPager');
+ const contextual=modalKey!=='all';
+ const roots=[quick,extra];
+ for(const root of roots)for(const el of root.querySelectorAll('.cb-page-hide'))el.classList.remove('cb-page-hide');
+ if(!contextual){nav.replaceChildren();return;}
+ // Use actual existing input elements; never duplicate their event handlers or model.
+ const allFields=[...quick.querySelectorAll('.guideQfield'),...extra.querySelectorAll('.cb-extra')];
+ const visible=allFields.filter(el=>!el.closest('.cb-hide'));
+ // Keep groups ordered by original editor; global fields first, then roles/tasks, then advanced inputs.
+ const groups=[];
+ for(const field of visible){
+  const task=field.closest('.guideTask'),role=field.closest('.guideRoleGroup');
+  const scope=task||role||field.closest('#guideRulesQuick,#guideCostModeQuick')||field.parentElement===extra&&extra||quick;
+  const last=groups.at(-1);
+  if(last?.scope===scope&&last.fields.length<4)last.fields.push(field);else groups.push({scope,fields:[field]});
+ }
+ paramPage=Math.max(0,Math.min(paramPage,groups.length-1));
+ const current=groups[paramPage],shown=new Set(current?.fields||[]);
+ allFields.forEach(el=>el.classList.toggle('cb-page-hide',!shown.has(el)));
+ const containers=quick.querySelectorAll('.guideRoleGroup,.guideTask,#guideRulesQuick,#guideCostModeQuick,.guideContractQuick,.guideQuickGrid,.guideQuickSteps,.guideRoleBody,.guideRulesBody,.groupBody');
+ for(const el of containers){
+  if(el.tagName==='DETAILS')el.open=true;
+  el.classList.toggle('cb-page-hide',![...shown].some(f=>el.contains(f)));
+ }
+ // Show a static role/task name, rather than a collapsible section.
+ const role=current?.scope?.closest('.guideRoleGroup'),task=current?.scope?.closest('.guideTask');
+ const roleName=role?.querySelector('summary b')?.textContent?.trim()||'';
+ const taskName=task?.querySelector('[data-qfield$=":name"]')?.value||'';
+ $('cbEditTitle').textContent=[roleName,taskName].filter(Boolean).join(' · ')||t('Relevante Parameter','Relevant parameters');
+ quick.classList.toggle('cb-page-hide',!current||!current.fields.some(x=>quick.contains(x)));
+ extra.classList.toggle('cb-page-hide',!current||!current.fields.some(x=>extra.contains(x)));
+ pager(nav,paramPage,groups.length,'param');
+}
+function modalLayout(r,rule){
+ const isAll=modalKey==='all',params=modalView==='parameters';
+ dialog.classList.toggle('cb-context-dialog',!isAll);
+ dialog.dataset.view=modalView;
+ const nav=$('cbModalNav');nav.setAttribute('aria-label',t('Detailansicht','Detail view'));
+ const navSig=[en(),isAll,params].join('|');
+ if(nav.dataset.sig!==navSig){
+  nav.dataset.sig=navSig;nav.replaceChildren();
+  if(!isAll){for(const [label,key,active] of [[t('Übersicht','Overview'),'overview',!params],[t('Parameter','Parameters'),'parameters',params]]){
+   const b=button(nav,label,key,'cb-view-tab');b.setAttribute('aria-pressed',String(active));}}
+ }
+ $('cbDetailed').hidden=params;
+ for(const el of [$('cbEditTitle'),$('cbFields'),quick,$('cbParamPager')])el.hidden=!params;
+ if(params){
+  renderExtra(r);filterQuick();applyParameterPages();
+ }else{
+  explain(r,rule);
+  if(!modalMeasure?.startsWith('labor-')&&modalView==='overview')compactOther($('cbDetailed'));
+ }
+}
 function refresh(){
  refreshTriggers();
  if(!document.body.classList.contains('guideResults'))return;
@@ -376,8 +517,9 @@ function refresh(){
  if(modalKey){
   const panelKey=selected;selected=modalKey;
   $('cbDialogTitle').textContent=title(selected);$('cbDialogClose').setAttribute('aria-label',t('Dialog schließen','Close dialog'));
-  $('cbEditTitle').textContent=selected==='all'?'':t('Relevante Parameter bearbeiten','Edit relevant parameters');
-  explain(r,rule);renderExtra(r);filterQuick();selected=panelKey;
+  // Resolve the heading from the selected measure even when the editor is visible.
+  const measure=measureDetails(r,rule,modalMeasure);if(measure)$('cbDialogTitle').textContent=measure.label;
+  modalLayout(r,rule);selected=panelKey;
  }
 
 }
@@ -385,6 +527,15 @@ document.addEventListener('click',e=>{
  if(!document.body.classList.contains('guideResults'))return;
  const b=e.target.closest('[data-cb-open]');
  if(b){e.preventDefault();e.stopImmediatePropagation();if(b.dataset.cbOpen==='all')openModal('all');else show(b.dataset.cbOpen);return;}
+ const action=e.target.closest('[data-cb-action]');if(action&&dialog.contains(action)){
+  const key=action.dataset.cbAction;
+  if(key==='task'){taskId=action.dataset.cbTask;modalView='task';}
+  else if(key==='line'){detailLine=JSON.parse(action.dataset.cbLine);modalView='line';}
+  else if(key==='overview'||key==='parameters'){modalView=key;}
+  else if(key==='overview-prev')overviewPage--;else if(key==='overview-next')overviewPage++;
+  else if(key==='param-prev')paramPage--;else if(key==='param-next')paramPage++;
+  refresh();dialog.scrollTop=0;const focusTarget=key.startsWith('param-')?$('cbEditTitle'):key.startsWith('overview-')?$('cbDetailed'):$('cbDialogTitle');focusTarget?.setAttribute('tabindex','-1');focusTarget?.focus({preventScroll:true});return;
+ }
  const drill=e.target.closest('[data-cb-drill]');if(drill){openModal(drill.dataset.cbDrill,true,drill.dataset.cbMeasure||null);return;}
  if(e.target.closest('#cbDialogClose')){dialog.close();return;}
  if(e.target.closest('#cbClose')){close();return;}
@@ -399,7 +550,7 @@ dialog.addEventListener('input',e=>{
  src.dispatchEvent(new Event('input',{bubbles:true}));src.dispatchEvent(new Event('change',{bubbles:true}));
 });
 const resultObserver=new MutationObserver(refresh);resultObserver.observe(result,{childList:true});
-const quickObserver=new MutationObserver(()=>{if(modalKey){const panelKey=selected;selected=modalKey;filterQuick();selected=panelKey;}});quickObserver.observe(quick,{childList:true});
+const quickObserver=new MutationObserver(()=>{if(modalKey&&modalView==='parameters'){const panelKey=selected;selected=modalKey;filterQuick();applyParameterPages();selected=panelKey;}});quickObserver.observe(quick,{childList:true});
 new MutationObserver(()=>{if(!document.body.classList.contains('guideResults')&&selected)close(false);refreshTriggers();}).observe(document.body,{attributes:true,attributeFilter:['class']});
 refresh();
 })();

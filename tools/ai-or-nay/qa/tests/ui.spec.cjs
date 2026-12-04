@@ -209,6 +209,7 @@ test('cost inspector progressively discloses calculations and live editor',async
  await expect(dialog).toBeVisible();
  await page.screenshot({path:info.outputPath('cost-inspector-modal.png')});
  const old=await page.evaluate(()=>window.latest.results.currentNet);
+ await dialog.locator('[data-cb-action="parameters"]').click();
  await dialog.locator('[data-qfield="realization"]').fill('0');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.currentNet)).toBeLessThan(old);
  await page.locator('#cbDialogClose').click();
@@ -218,7 +219,10 @@ test('cost inspector progressively discloses calculations and live editor',async
  await amount.hover();await expect(page.locator('#cbExplanation .cb-tooltip').first()).toBeVisible();
  await expect(page.locator('#cbExplanation .cb-tooltip').first()).toContainText('÷ 60');
  await page.screenshot({path:info.outputPath('cost-inspector-hover.png')});
- await amount.click();await expect(dialog.locator('[data-qfield$=":rate"]').first()).toBeVisible();
+ await amount.click();await expect(dialog.locator('.cb-task-choice').first()).toBeVisible();
+ await dialog.locator('[data-cb-action="parameters"]').click();
+ await dialog.locator('[data-cb-action="param-next"]').click();
+ await expect(dialog.locator('[data-qfield$=":rate"]').first()).toBeVisible();
  await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
  await page.locator('#guideEN').click();await expect(page.locator('#cbTitle')).toHaveText('Labor costs');
  await page.setViewportSize({width:390,height:844});
@@ -232,9 +236,11 @@ test('cost inspector rules popup edits only rule scenario',async({page})=>{
  await page.locator('#compareRules').click();
  await page.locator('#guideLeanResults [data-cb-open="setup"]').first().click();
  await page.locator('#cbExplanation [data-cb-drill="setup"]').first().click();
+ await page.locator('#cbDialog [data-cb-action="parameters"]').click();
  await expect(page.locator('#cbDialog [data-qfield="rules:setup"]')).toBeVisible();
  await expect(page.locator('#cbDialog [data-qfield="platform:setup"]')).not.toBeVisible();
  await page.locator('#cbDialog [data-qfield="rules:setup"]').fill('1234');
+ await page.locator('#cbDialog [data-cb-action="overview"]').click();
  await expect(page.locator('#cbDetailed')).toContainText('1.234');
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeCloseTo(old,6);
 });
@@ -266,4 +272,32 @@ test('horizon and exact clicked measure stay consistent with engine and hover',a
  await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(60);
  await page.locator('#guideEN').click();
  await expect(page.locator('#cbHorizonLabel')).toHaveText('Time horizon');
+});
+
+test('labor saving dialog shows concise tasks and a separate calculation view',async({page},info)=>{
+ await demo(page);await page.locator('#guideLeanResults [data-cb-open="net"]').click();
+ await page.locator('[data-cb-measure="labor-savings-horizon"]').click();
+ const d=page.locator('#cbDialog');
+ await expect(d.locator('#cbDetailed')).toBeVisible();await expect(d.locator('#guideQuick')).toBeHidden();
+ await expect(d.locator('.cb-task-choice').first()).toBeVisible();
+ await expect(d.locator('#cbDetailed')).not.toContainText('÷ 60');
+ await page.screenshot({path:info.outputPath('cost-dialog-compact.png')});
+ const zero=d.locator('.cb-task-neutral').first();
+ if(await zero.count()){
+  await zero.click();await expect(d.locator('.cb-neutral-note')).toBeVisible();
+  await expect(d.locator('.cb-calc-steps')).toHaveCount(0);
+  await d.locator('.cb-back').click();
+ }
+ const task=d.locator('.cb-task-choice:not(.cb-task-neutral)').first();
+ await task.click();await expect(d.locator('.cb-time-grid')).toBeVisible();await expect(d.locator('.cb-calc-steps')).toBeVisible();
+ await page.screenshot({path:info.outputPath('cost-dialog-task.png')});
+ await d.locator('.cb-back').click();
+ await d.locator('[data-cb-action="parameters"]').click();
+ await expect(d.locator('#cbDetailed')).toBeHidden();
+ await expect(d.locator('[data-qfield="volume"]')).toBeVisible();
+ await expect(d.locator('[data-cb-action="param-next"]')).toBeVisible();
+ await d.locator('[data-cb-action="param-next"]').click();
+ await expect(d.locator('[data-qfield="volume"]')).toBeHidden();
+ await page.setViewportSize({width:390,height:844});
+ expect(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
 });

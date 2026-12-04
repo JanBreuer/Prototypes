@@ -104,3 +104,46 @@ body.guideResults #guideLeanDetail{display:none!important}
 #cbDetailed .cb-hero strong{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
 @media(max-width:540px){.cb-horizon{gap:10px;padding:10px;grid-template-columns:minmax(110px,.9fr) minmax(0,1.1fr)}.cb-payback strong{font-size:15px}}
 @media print{.cb-horizon-control select{appearance:none}}
+
+/* One modal, separate views. No disclosure widgets in contextual pages. */
+#cbDialog.cb-context-dialog{width:min(580px,calc(100vw - 24px));padding:20px;max-height:calc(100dvh - 24px)}
+#cbDialog [hidden],#cbDialog .cb-page-hide{display:none!important}
+.cb-modal-nav{display:flex;gap:6px;border-bottom:1px solid #e8dfe8;margin:0 0 12px}
+.cb-view-tab{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#65596c;font:inherit;font-weight:650;padding:9px 14px;cursor:pointer;box-shadow:none}
+.cb-view-tab[aria-pressed=true]{border-bottom-color:#e20074;color:#a60055}
+.cb-view-tab:focus-visible,.cb-step-button:focus-visible,.cb-task-choice:focus-visible,.cb-back:focus-visible,.cb-inline-calc:focus-visible{outline:2px solid #a60055;outline-offset:2px}
+#cbDialog.cb-context-dialog .cb-hero{padding:8px 0 12px;gap:3px}
+#cbDialog.cb-context-dialog .cb-hero strong{font-size:clamp(23px,5vw,30px)}
+.cb-short-hint,.cb-role-label{font-size:11px;color:#71677a;line-height:1.45;margin:8px 0}
+.cb-task-choice{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;gap:12px;border:0;border-bottom:1px solid #eae2eb;background:#fff;color:#382e45;font:inherit;box-shadow:none;padding:11px 8px;cursor:pointer;border-radius:6px}
+.cb-task-choice:hover{background:#faf1f7}
+.cb-task-words{display:grid;gap:3px;min-width:0}
+.cb-task-words b{font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.cb-task-words small{font-size:11px;color:#71677a}
+.cb-task-amount{display:flex;align-items:center;gap:8px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.cb-task-amount strong{font-size:13px;white-space:nowrap}
+.cb-chevron{color:#a60055;font-size:19px}
+.cb-task-neutral .cb-task-amount strong{color:#71677a;font-weight:500}
+.cb-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:11px;color:#71677a}
+.cb-pager:empty{display:none}
+.cb-step-button,.cb-back,.cb-inline-calc{font:inherit;border:0;background:#f7f1f6;color:#a60055;font-size:12px;font-weight:650;border-radius:7px;box-shadow:none;padding:8px 11px;cursor:pointer}
+.cb-step-button:disabled{opacity:.35;cursor:default}
+.cb-back,.cb-inline-calc{background:transparent;padding:4px 0;text-align:left}
+.cb-inline-calc{display:block;font-size:11px}
+.cb-task-title{margin:8px 0 0;font-size:17px}
+.cb-time-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.cb-time-grid>div{display:grid;gap:2px;background:#f8f4f8;border-radius:8px;padding:9px 12px}
+.cb-time-grid small{font-size:11px;color:#71677a}
+.cb-time-grid strong{font-size:20px;font-variant-numeric:tabular-nums}
+.cb-neutral-note{background:#f8f5f8;padding:12px;border-radius:8px;font-size:13px}
+.cb-calc-steps .cb-row{padding:5px 0}
+.cb-line-formula{background:#f8f4f8;border-radius:8px;padding:14px;overflow-wrap:anywhere;font-weight:650}
+#cbDialog.cb-context-dialog #guideQuick{border:0;padding:0;margin:0;background:transparent}
+#cbDialog.cb-context-dialog #guideQuick details{border:0;padding:0;margin:0;background:transparent;box-shadow:none}
+#cbDialog.cb-context-dialog #guideQuick details>summary,#cbDialog.cb-context-dialog #guideQuick .guideTaskTop,#cbDialog.cb-context-dialog #guideQuick .guideRoleKpis,#cbDialog.cb-context-dialog #guideQuickStatus,#cbDialog.cb-context-dialog #guideQuick .guideHint,#cbDialog.cb-context-dialog #guideQuick .guideContractTitle{display:none!important}
+#cbDialog.cb-context-dialog #guideQuick .guideRoleBody,#cbDialog.cb-context-dialog #guideQuick .guideRulesBody,#cbDialog.cb-context-dialog #guideQuick .groupBody,#cbDialog.cb-context-dialog #guideQuick .guideTask{padding:0;margin:0;border:0;background:transparent}
+#cbDialog.cb-context-dialog #guideQuick .guideQuickGrid{grid-template-columns:minmax(0,1fr)}
+#cbDialog.cb-context-dialog #guideQuick .guideQfield{margin:8px 0}
+#cbDialog.cb-context-dialog #cbFields{margin:8px 0}
+#cbDialog.cb-context-dialog #cbEditTitle{font-size:15px;margin:8px 0 10px}
+@media(max-width:540px){#cbDialog.cb-context-dialog{padding:14px}.cb-task-choice{padding:9px 4px;gap:8px}.cb-task-words b,.cb-task-amount strong{font-size:12px}.cb-view-tab{padding:8px 12px}.cb-calc-steps .cb-row{padding:4px 0}}
