@@ -3503,7 +3503,7 @@ body.guideWizard .guideCostMath{display:none!important}
  // A native modal makes everything outside it inert. Move the one launcher
  // into the active modal so it remains usable there, even after innerHTML updates.
  function syncPersonaHost(){
-   const modal=[...document.querySelectorAll('dialog[open]')].filter(d=>d!==personaDialog).at(-1);
+   const modal=[...document.querySelectorAll('dialog[open]')].filter(d=>d!==personaDialog&&d.id!=='uxResultTour').at(-1);
    const host=modal||document.body;
    if(personaOpen.parentNode!==host)host.append(personaOpen);
  }
