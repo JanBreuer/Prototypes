@@ -17,10 +17,11 @@
  const dialog=document.createElement('dialog');dialog.id='uxResultTour';dialog.setAttribute('aria-labelledby','uxTourTitle');dialog.className='noPrint';
  const spot=document.createElement('div');spot.className='uxSpot';spot.setAttribute('aria-hidden','true');
  const card=document.createElement('div');card.className='uxTourCard';dialog.append(spot,card);document.body.append(dialog);
- let index=0, opener=null, scrollStart=0, scrollPanel=null, panelStart=0, savedScroll=false;
+ let index=0, opener=null, scrollStart=0, savedScroll=null;
  const nav=document.createElement('nav');nav.id='uxResultNav';nav.className='noPrint';
  const labels=[
-  ['finance','ROI / Nettonutzen','ROI / net value'],
+  ['roi','ROI','ROI'],
+  ['net','Nettonutzen','Net value'],
   ['recurring','Laufende Kosten','Recurring costs'],
   ['setup','Einführung','Setup'],
   ['time','Zeitaufwand','Processing time']
@@ -33,7 +34,7 @@
   nav.replaceChildren();
   for(const [section,de,en] of labels){
    const b=document.createElement('button');b.type='button';b.textContent=t(de,en);
-   b.addEventListener('click',()=>{const el=document.querySelector('[data-perspective-section="'+section+'"]');if(!el)return;el.scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});el.tabIndex=-1;el.focus({preventScroll:true});});
+   b.addEventListener('click',()=>{const el=section==='roi'||section==='net'?[...document.querySelectorAll('[data-perspective-section="finance"] .guideTopKpi')].find(card=>section==='roi'?/ROI/i.test(card.querySelector('.guideTopKpiTitle')?.textContent||''):/Nettonutzen|Net value/i.test(card.querySelector('.guideTopKpiTitle')?.textContent||'')):document.querySelector('[data-perspective-section="'+section+'"]');if(!el)return;el.scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});el.tabIndex=-1;el.focus({preventScroll:true});});
    nav.append(b);
   }
   const b=document.createElement('button');b.type='button';b.className='uxTourStart';b.textContent=t('ⓘ Tour','ⓘ Tour');b.setAttribute('aria-label',t('Ergebnis-Tutorial starten','Start result tutorial'));b.setAttribute('aria-haspopup','dialog');b.onclick=start;nav.append(b);
@@ -50,7 +51,7 @@
  function position(){
   if(!dialog.open)return;
   const target=steps[index].target();
-  if(!target||!target.getClientRects().length){spot.style.cssText='inset:50% auto auto 50%;width:0;height:0';return;}
+  if(!target||!target.getClientRects().length){spot.style.cssText='inset:50% auto auto 50%;width:0;height:0';dialog.dataset.position='bottom';return;}
   const r=target.getBoundingClientRect();
   const x=Math.max(4,r.left-5), y=Math.max(4,r.top-5), w=Math.max(0,Math.min(innerWidth-4,r.right+5)-x), h=Math.max(0,Math.min(innerHeight-4,r.bottom+5)-y);
   spot.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
@@ -69,13 +70,13 @@
  }
  function start(){
   if(dialog.open||!document.body.classList.contains('guideResults')||document.querySelector('dialog[open]'))return;
-  opener=document.activeElement;scrollStart=window.scrollY;scrollPanel=document.querySelector('#inputView>.right');panelStart=scrollPanel?.scrollTop||0;savedScroll=true;
+  opener=document.activeElement;scrollStart=window.scrollY;savedScroll=[...document.querySelectorAll('#inputView>.right,#inputView>.left')].map(el=>[el,el.scrollTop]);
   index=0;dialog.showModal();render();
  }
  dialog.addEventListener('close',()=>{
   seen=true;try{localStorage.setItem(key,'done');}catch{}
-  if(savedScroll){window.scrollTo({top:scrollStart,behavior:'instant'});if(scrollPanel)scrollPanel.scrollTop=panelStart;savedScroll=false;}
-  if(opener?.isConnected&&opener!==document.body)opener.focus({preventScroll:true});else nav.querySelector('.uxTourStart')?.focus({preventScroll:true});
+  if(savedScroll){window.scrollTo({top:scrollStart,behavior:'instant'});for(const [el,top] of savedScroll)el.scrollTop=top;savedScroll=null;}
+  if(opener?.isConnected&&opener!==document.body&&opener.getClientRects().length)opener.focus({preventScroll:true});else nav.querySelector('.uxTourStart')?.focus({preventScroll:true});
  });
  dialog.addEventListener('keydown',e=>{if(e.key==='Enter')e.stopPropagation();});
  window.addEventListener('resize',position,{passive:true});
