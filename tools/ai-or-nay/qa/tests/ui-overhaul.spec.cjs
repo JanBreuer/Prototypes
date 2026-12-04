@@ -133,3 +133,20 @@ test('horizon range has exact limits, updates live and is keyboard accessible',a
  await page.screenshot({path:info.outputPath('mobile-horizon-range.png'),animations:'disabled'});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });
+
+test('opened tours stay dismissed after reload in the same tab, independently of completion',async({page})=>{
+ await page.goto(URL);
+ const tour=page.locator('#uxResultTour');
+ await expect(tour).toBeVisible();
+ await expect(tour).toHaveAttribute('data-tour-mode','setup');
+ await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('ai-or-nay:setup-tour:v1'))).toBe('seen');
+ await page.reload();await expect(page.locator('#guideTop')).toBeVisible();
+ await expect(tour).toBeHidden();
+ await load(page);
+ await expect(tour).toBeVisible();await expect(tour).toHaveAttribute('data-tour-mode','results');
+ await expect.poll(()=>page.evaluate(()=>sessionStorage.getItem('ai-or-nay:results-tour:v1'))).toBe('seen');
+ await page.reload();await load(page);await expect(tour).toBeHidden();
+ await page.locator('.uxTourStart').click();await expect(tour).toBeVisible();
+ await tour.locator('[data-tour=skip]').click();await expect(tour).toBeHidden();
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem('ai-or-nay:results-tour:v1'))).toBe('done');
+});

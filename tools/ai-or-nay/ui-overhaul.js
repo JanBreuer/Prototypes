@@ -6,7 +6,11 @@
  const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const keys={setup:'ai-or-nay:setup-tour:v1',results:'ai-or-nay:results-tour:v1'};
  const seen={setup:false,results:false};
- for(const mode of Object.keys(keys)){try{seen[mode]=localStorage.getItem(keys[mode])==='done';}catch{}}
+ // Completed/skipped tours persist per origin; opened tours also stay quiet for this tab session.
+ for(const mode of Object.keys(keys)){
+  try{seen[mode]=localStorage.getItem(keys[mode])==='done';}catch{}
+  try{seen[mode]=seen[mode]||sessionStorage.getItem(keys[mode])==='seen';}catch{}
+ }
  let forceSetup=new URLSearchParams(location.search).get('intro')==='1';
  const step=(id,target,title,copy)=>({id,target,title,copy});
  const tours={
@@ -72,7 +76,9 @@
   if(nextMode==='setup'&&!document.body.classList.contains('guideWizard'))return;
   mode=nextMode;forceSetup=false;opener=document.activeElement;scrollStart=window.scrollY;
   savedScroll=[...document.querySelectorAll('#inputView>.right,#inputView>.left,#guideTop .guideActions')].map(el=>[el,el.scrollTop,el.scrollLeft]);
-  index=0;dialog.showModal();render();
+  index=0;dialog.showModal();seen[mode]=true;
+  try{sessionStorage.setItem(keys[mode],'seen');}catch{}
+  render();
  }
  dialog.addEventListener('close',()=>{
   seen[mode]=true;try{localStorage.setItem(keys[mode],'done');if(mode==='setup')localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');}catch{}
