@@ -11,13 +11,26 @@ const eur=n=>finite(n)?new Intl.NumberFormat(en()?'en-GB':'de-DE',{style:'curren
 const times=(a,b)=>finite(a)&&finite(b)?a*b:null;
 const titles={roi:['ROI','ROI'],net:['Nettonutzen','Net value'],recurring:['Laufende Kosten','Recurring costs'],labor:['Personalkosten','Labor costs'],tech:['Technologiekosten','Technology costs'],setup:['Einführungskosten','Setup costs'],all:['Alle Parameter','All parameters']};
 const title=k=>t(...titles[k]);
-let selected=null, ruleView=false, lastFieldSignature='';
+let selected=null, modalKey=null, ruleView=false, lastFieldSignature='', returnFocus=null;
 left.id='costInspector';
 left.setAttribute('aria-label',t('Ergebnisdetails','Result details'));
 const head=document.createElement('section');
 head.id='costInspectorHead';
-head.innerHTML='<div class="cb-heading"><h2 id="cbTitle" tabindex="-1"></h2><button type="button" id="cbClose" class="cb-close">×</button></div><div id="cbTabs" class="cb-tabs"></div><div id="cbExplanation"></div><h3 id="cbEditTitle"></h3><div id="cbFields"></div>';
+head.innerHTML='<div class="cb-heading"><h2 id="cbTitle" tabindex="-1"></h2><button type="button" id="cbClose" class="cb-close">×</button></div><p id="cbHint" class="cb-hint"></p><div id="cbExplanation"></div>';
 left.prepend(head);
+const dialog=document.createElement('dialog');dialog.id='cbDialog';dialog.setAttribute('aria-labelledby','cbDialogTitle');
+dialog.innerHTML='<div class="cb-dialog-head"><h2 id="cbDialogTitle" tabindex="-1"></h2><button type="button" class="cb-close" id="cbDialogClose">×</button></div><div id="cbDetailed"></div><h3 id="cbEditTitle"></h3><div id="cbFields"></div>';
+document.body.append(dialog);
+for(const el of [quick,$('guideFullDetails'),$('guideFAQSummary')?.closest('details')])if(el)dialog.append(el);
+dialog.addEventListener('close',()=>{modalKey=null;lastFieldSignature='';const b=returnFocus;returnFocus=null;if(b?.isConnected)b.focus();else if(selected)$('cbTitle').focus();});
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+function openModal(key,focus=true){
+ if(!selected)show(key==='all'?'roi':key,false);
+ modalKey=key;returnFocus=document.activeElement;lastFieldSignature='';refresh();
+ if(!dialog.open)dialog.showModal();
+ if(focus)$('cbDialogTitle').focus({preventScroll:true});
+}
+window.openCostInspectorEditor=()=>openModal('all',false);
 const toolbar=document.createElement('div');toolbar.className='cb-toolbar';
 const all=document.createElement('button');all.type='button';all.dataset.cbOpen='all';all.className='cb-link';toolbar.append(all);result.before(toolbar);
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -30,33 +43,108 @@ function show(key,focus=true){
  refresh();
  if(focus){$('cbTitle').focus({preventScroll:true});if(matchMedia('(max-width:1000px)').matches)left.scrollIntoView({block:'start'});}
 }
-function close(focus=true){const key=selected;selected=null;document.body.classList.remove('cb-open');refreshTriggers();if(focus){const b=result.querySelector('button[data-cb-open="'+key+'"]')||all;b.focus();}}
-function trigger(parent,key,visibleLabel){
+function close(focus=true){if(dialog.open)dialog.close();modalKey=null;const key=selected;selected=null;document.body.classList.remove('cb-open');refreshTriggers();if(focus){const b=result.querySelector('button[data-cb-open="'+key+'"]')||all;b.focus();}}
+function trigger(parent,key,amount){
  if(!parent)return;parent.dataset.cbTarget=key;
- if(parent.querySelector('button[data-cb-open="'+key+'"]'))return;
- const b=node('button',visibleLabel||t('Berechnung ansehen ↗','View calculation ↗'),'cb-link');b.type='button';b.dataset.cbOpen=key;
- b.setAttribute('aria-label',title(key)+' · '+t('Berechnung ansehen und bearbeiten','View and edit calculation'));
- parent.append(b);
+ if(!amount||amount.querySelector('button[data-cb-open]'))return;
+ const b=node('button',null,'cb-amount');b.type='button';b.dataset.cbOpen=key;
+ b.setAttribute('aria-label',title(key)+': '+amount.textContent.trim()+' · '+t('Aufschlüsselung öffnen','Open breakdown'));
+ while(amount.firstChild)b.append(amount.firstChild);amount.append(b);
 }
 function refreshTriggers(){
- all.textContent=t('Alle Parameter bearbeiten','Edit all parameters');
+ all.textContent=t('Parameter bearbeiten','Edit parameters');all.setAttribute('aria-haspopup','dialog');
  toolbar.hidden=!document.body.classList.contains('guideResults');
  const cards=result.querySelectorAll('.guideTopKpi');
- trigger(cards[0],'roi');trigger(cards[1],'net');
+ trigger(cards[0],'roi',cards[0]?.querySelector('.guideTopKpiNumber'));
+ trigger(cards[1],'net',cards[1]?.querySelector('.guideTopKpiNumber'));
  const boxes=result.querySelectorAll('.guideLeanBox');
- trigger(boxes[0]?.querySelector('.guideLeanHeadline'),'recurring',t('Details ↗','Details ↗'));
- const rows=boxes[0]?.querySelectorAll('.guideLeanRow .label')||[];
- trigger(rows[0],'labor',t('Details ↗','Details ↗'));trigger(rows[1],'tech',t('Details ↗','Details ↗'));
- if(rows[0])rows[0].closest('.guideLeanRow').dataset.cbTarget='labor';if(rows[1])rows[1].closest('.guideLeanRow').dataset.cbTarget='tech';
- trigger(boxes[1]?.querySelector('.guideLeanHeadline'),'setup',t('Details ↗','Details ↗'));
- if(boxes[1])boxes[1].dataset.cbTarget='setup';
- if(boxes[0])boxes[0].dataset.cbTarget='recurring';
+ if(boxes[0]){
+  for(const col of boxes[0].querySelectorAll('.guideLeanCol'))trigger(col,'recurring',col.querySelector('strong'));
+  const rows=boxes[0].querySelectorAll('.guideLeanRow');
+  for(const [i,key] of [[0,'labor'],[1,'tech']])if(rows[i]){
+   rows[i].dataset.cbTarget=key;
+   for(const cell of rows[i].querySelectorAll('.guideLeanCell'))trigger(cell,key,cell.firstElementChild);
+  }
+  boxes[0].dataset.cbTarget='recurring';
+ }
+ if(boxes[1]){
+  boxes[1].dataset.cbTarget='setup';
+  trigger(boxes[1],'setup',boxes[1].querySelector('.guideLeanCol.future strong'));
+  for(const cell of boxes[1].querySelectorAll('.guideLeanCell'))trigger(cell,'setup',cell.firstElementChild);
+ }
  const rules=$('guideOpenRules');if(rules)rules.dataset.cbOpen='all';
  result.querySelectorAll('[data-cb-target]').forEach(el=>el.classList.toggle('cb-selected',el.dataset.cbTarget===selected));
- document.querySelectorAll('[data-cb-open]').forEach(b=>{b.setAttribute('aria-controls','costInspector');b.setAttribute('aria-expanded',String(selected===b.dataset.cbOpen));});
+ document.querySelectorAll('[data-cb-open]').forEach(b=>{b.setAttribute('aria-controls',b.dataset.cbOpen==='all'?'cbDialog':'costInspector');b.setAttribute('aria-expanded',String(selected===b.dataset.cbOpen));});
+}
+function laborParts(r,rule,future){
+ const grouped=new Map();
+ for(const b of r.breakdown||[]){
+  const step=steps.find(s=>s.id===b.id),role=staff.find(p=>String(p.id)===String(step?.role));
+  const name=role?.name||t('Mitarbeitende','Employees');
+  const mins=future?(rule?rule.breakdown?.find(x=>x.id===b.id)?.minutes:b.future):b.base;
+  if(![r.vol,mins,b.rate].every(finite))continue;
+  const amount=r.vol*mins/60*b.rate;
+  const group=grouped.get(role?.id??name)||{name,total:0,tasks:[]};group.total+=amount;group.tasks.push([b.name,amount,fmt(r.vol)+' × '+fmt(mins)+' min ÷ 60 × '+eur(b.rate)+'/h']);grouped.set(role?.id??name,group);
+ }
+ return [...grouped.values()].flatMap(g=>[[g.name,g.total,t('Rolle gesamt','Role total')],...g.tasks]);
+}
+function compact(r,rule){
+ const root=$('cbExplanation');root.replaceChildren();
+ const valid=rule?rule.ready:!r.errors?.length&&r.hasAI;
+ if(!valid){add(root,'p',t('Berechnung unvollständig. Fehlende Angaben ergänzen.','Calculation incomplete. Complete required inputs.'));return;}
+ const p=r.portfolio||{}, h=r.horizon, before=r.monthHumanBefore, after=rule?rule.human:r.monthHumanAfter;
+ const oldTech=r.monthTechBefore,newTech=rule?rule.tech:r.monthTechAfter;
+ const setup=rule?rule.setup:r.costs.setup+p.allocatedSetup, op=rule?rule.opex:r.monthAiOpex;
+ const labor=rule?(before-after)*r.realization/100:r.monthHumanBenefitToday;
+ const value=rule?labor*h:r.currentValue, investment=rule?setup+op*h:r.currentCost, net=rule?rule.net:r.currentNet, roi=rule?rule.roi:r.currentROI;
+ const techParts=rule?[[t('Bestehende Tools','Existing tools'),oldTech],[t('Regelbetrieb','Rules operations'),op]]:[[t('Verbleibende Tools','Retained tools'),newTech-op],[t('Eigener KI-Betrieb','Dedicated AI operations'),r.costs.opex],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedOpex]]:[]),[t('API-Kosten','API costs'),r.inference/h]];
+ const setupParts=rule?[[t('Regel-Einführung','Rules setup'),setup,rule.setupAssumed?fmt(rule.defaultDays)+' × '+eur(rule.dayRate):t('Eigene Angabe','User input')]]:[[t('Eigene Einführung','Dedicated setup'),r.costs.setup],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedSetup]]:[])];
+ const laborTip=[[t('Heute pro Monat','Today per month'),before],[t('Zukunft pro Monat','Future per month'),after],[t('Realisierung','Realization'),null,fmt(r.realization)+' %']];
+ const benefitParts=[[t('Personalkostenvorteil','Labor cost benefit'),labor*h],...(!rule?[[t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h],[t('Zusatznutzen','Additional benefit'),r.extra]]:[])];
+ const investmentParts=[[t('Einführung','Setup'),setup],[t('Betrieb im Zeitraum','Operations over horizon'),op*h]];
+ let tipCount=0;
+ function metric(label,n,key,parts=[],max=0,display=eur(n)){
+  const line=add(root,'div',null,'cb-compact-row');add(line,'span',label);
+  const wrap=add(line,'div',null,'cb-drill-wrap');const b=add(wrap,'button',display,'cb-amount cb-drill');b.type='button';b.dataset.cbDrill=key;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',label+': '+display+' · '+t('Details und Eingaben','Details and inputs'));
+  if(parts.length){const tip=add(wrap,'div',null,'cb-tooltip');tip.id='cb-tooltip-'+(++tipCount);tip.setAttribute('role','tooltip');b.setAttribute('aria-describedby',tip.id);add(tip,'b',label);
+   for(const [name,v,detail] of parts){const x=add(tip,'div',null,'cb-tip-row');add(x,'span',name);add(x,'strong',finite(v)?eur(v):detail||'—');if(detail&&finite(v))add(x,'small',detail);}
+  }
+  if(max>0&&finite(n)){const track=add(root,'div',null,'cb-track');track.setAttribute('aria-hidden','true');const fill=add(track,'div',null,n<0?'cb-negative':'');fill.style.width=Math.min(100,Math.abs(n)/max*100)+'%';}
+ }
+ if(rule?.assumed)add(root,'p',t('Regel-Szenario · vorläufige Annahmen','Rules scenario · provisional assumptions'),'cb-note');
+ const mx=(...a)=>Math.max(1,...a.filter(finite).map(Math.abs));
+ if(selected==='roi'||selected==='net'||selected==='all'){
+  const hero=add(root,'div',null,'cb-hero');add(hero,'small',selected==='net'?t('Nettonutzen','Net value'):'ROI');
+  const b=add(hero,'button',selected==='net'?eur(net):finite(roi)?fmt(roi,1)+' %':'—','cb-amount');b.type='button';b.dataset.cbDrill=selected==='net'?'net':'roi';b.setAttribute('aria-haspopup','dialog');
+  metric(t('Gesamtnutzen','Total value'),value,'roi',benefitParts,mx(value,investment));
+  metric(t('Personalkostenvorteil','Labor cost benefit'),labor*h,'labor',laborTip);
+  if(!rule)metric(t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h,'tech',techParts);
+  metric(t('Investition','Investment'),investment,'roi',investmentParts,mx(value,investment));
+  metric(t('Einführung','Setup'),setup,'setup',setupParts);
+  metric(t('Betrieb im Zeitraum','Operations over horizon'),op*h,'tech',techParts);
+  metric(t('Nettonutzen','Net value'),net,'net',[[t('Nutzen','Value'),value],[t('Investition abziehen','Subtract investment'),-investment]]);
+  formula(root,t('ROI = Nettonutzen ÷ Investition × 100','ROI = net value ÷ investment × 100'),investment>0?eur(net)+' ÷ '+eur(investment)+' × 100 = '+fmt(roi,1)+' %':t('Nicht definiert bei 0 € Investition.','Undefined at zero investment.'));
+ }else if(selected==='labor'||selected==='recurring'){
+  const m=mx(before,after,oldTech,newTech);
+  metric(t('Personal heute / Monat','Labor today / month'),before,'labor',laborParts(r,rule,false),m);
+  metric(t('Personal Zukunft / Monat','Labor future / month'),after,'labor',laborParts(r,rule,true),m);
+  if(selected==='recurring'){
+   metric(t('Technologie heute / Monat','Technology today / month'),oldTech,'tech',[[t('Bestehende Tools','Existing tools'),oldTech]],m);
+   metric(t('Technologie Zukunft / Monat','Technology future / month'),newTech,'tech',techParts,m);
+   metric(t('Gesamt heute / Monat','Total today / month'),before+oldTech,'recurring',[[t('Personal','Labor'),before],[t('Technologie','Technology'),oldTech]]);
+   metric(t('Gesamt Zukunft / Monat','Total future / month'),after+newTech,'recurring',[[t('Personal','Labor'),after],[t('Technologie','Technology'),newTech]]);
+  }else metric(t('Realisierbarer Vorteil / Monat','Realizable benefit / month'),labor,'labor',laborTip);
+ }else if(selected==='tech'){
+  metric(t('Heute / Monat','Today / month'),oldTech,'tech',[[t('Bestehende Tools','Existing tools'),oldTech]],mx(oldTech,newTech));
+  metric(t('Zukunft / Monat','Future / month'),newTech,'tech',techParts,mx(oldTech,newTech));
+  for(const [label,n] of techParts)metric(label,n,'tech',techParts);
+ }else if(selected==='setup'){
+  metric(t('Einführung einmalig','One-time setup'),setup,'setup',setupParts,mx(setup));
+  for(const [label,n] of setupParts)metric(label,n,'setup',setupParts);
+ }
 }
 function explain(r,rule){
- const root=$('cbExplanation');root.replaceChildren();
+ const root=$('cbDetailed');root.replaceChildren();
  if(selected==='all'){add(root,'p',t('Alle bisherigen Eingaben und erweiterten Optionen bleiben hier verfügbar.','All previous inputs and advanced options remain available here.'));return;}
  const p=r.portfolio||{}, h=r.horizon, isRule=!!rule;
  const valid=isRule?rule.ready:!r.errors?.length&&r.hasAI;
@@ -198,31 +286,35 @@ function refresh(){
  ruleView=window.roiSensitivityView?.()==='rules';
  const rule=ruleView?window.roiSensitivityRuleModel?.(r):null;
  $('cbTitle').textContent=title(selected);$('cbClose').setAttribute('aria-label',t('Details schließen','Close details'));left.setAttribute('aria-label',t('Ergebnisdetails','Result details'));
- $('cbEditTitle').textContent=selected==='all'?'':t('Relevante Parameter bearbeiten','Edit relevant parameters');
- const tabs=$('cbTabs');
- if(tabs.dataset.lang!==String(en())||tabs.dataset.selected!==selected){
-  tabs.replaceChildren();tabs.dataset.lang=String(en());tabs.dataset.selected=selected;
-  for(const key of ['roi','net','labor','tech','setup','all']){const b=add(tabs,'button',title(key),'cb-tab');b.type='button';b.dataset.cbOpen=key;b.setAttribute('aria-current',key===selected?'true':'false');b.setAttribute('aria-controls','costInspector');}
+ $('cbHint').textContent=t('Beträge auswählen, um Berechnung und Eingaben zu öffnen.','Select amounts to open calculations and inputs.');
+ compact(r,rule);
+ if(modalKey){
+  const panelKey=selected;selected=modalKey;
+  $('cbDialogTitle').textContent=title(selected);$('cbDialogClose').setAttribute('aria-label',t('Dialog schließen','Close dialog'));
+  $('cbEditTitle').textContent=selected==='all'?'':t('Relevante Parameter bearbeiten','Edit relevant parameters');
+  explain(r,rule);renderExtra(r);filterQuick();selected=panelKey;
  }
- explain(r,rule);renderExtra(r);filterQuick();
+
 }
 document.addEventListener('click',e=>{
  if(!document.body.classList.contains('guideResults'))return;
  const b=e.target.closest('[data-cb-open]');
- if(b){e.preventDefault();e.stopImmediatePropagation();show(b.dataset.cbOpen);return;}
+ if(b){e.preventDefault();e.stopImmediatePropagation();if(b.dataset.cbOpen==='all')openModal('all');else show(b.dataset.cbOpen);return;}
+ const drill=e.target.closest('[data-cb-drill]');if(drill){openModal(drill.dataset.cbDrill);return;}
+ if(e.target.closest('#cbDialogClose')){dialog.close();return;}
  if(e.target.closest('#cbClose')){close();return;}
  const target=e.target.closest('[data-cb-target]');
  if(target&&!e.target.closest('button,a,input,select,summary'))show(target.dataset.cbTarget);
 },true);
 left.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}});
-head.addEventListener('input',e=>{
+dialog.addEventListener('input',e=>{
  const id=e.target.dataset.cbField,src=id&&$(id);if(!src)return;
  if(e.target.validity?.badInput||e.target.validity?.rangeUnderflow||e.target.validity?.rangeOverflow)return;
  if(src.type==='checkbox')src.checked=e.target.checked;else src.value=e.target.value;
  src.dispatchEvent(new Event('input',{bubbles:true}));src.dispatchEvent(new Event('change',{bubbles:true}));
 });
 const resultObserver=new MutationObserver(refresh);resultObserver.observe(result,{childList:true});
-const quickObserver=new MutationObserver(()=>{if(selected)filterQuick();});quickObserver.observe(quick,{childList:true});
+const quickObserver=new MutationObserver(()=>{if(modalKey){const panelKey=selected;selected=modalKey;filterQuick();selected=panelKey;}});quickObserver.observe(quick,{childList:true});
 new MutationObserver(()=>{if(!document.body.classList.contains('guideResults')&&selected)close(false);refreshTriggers();}).observe(document.body,{attributes:true,attributeFilter:['class']});
 refreshTriggers();
 })();

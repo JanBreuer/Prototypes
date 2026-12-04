@@ -144,7 +144,9 @@ test('demo picker cancels without replacement and supports editing on mobile',as
  expect(await page.evaluate(()=>document.querySelector('#demoCasePicker').scrollWidth)).toBeLessThanOrEqual(390);
  await page.keyboard.press('Escape');await expect(page.locator('#demoCasePicker')).not.toBeVisible();
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeCloseTo(old,6);
+ await page.locator('.cb-toolbar [data-cb-open="all"]').click();
  await page.locator('#guideQuick [data-qfield="volume"]').fill('1300');
+ await page.locator('#cbDialogClose').click();
  await expect.poll(()=>page.evaluate(()=>window.latest.results.vol)).toBe(1300);
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeGreaterThan(old);
  await page.locator('#guideDemo').click();
@@ -193,37 +195,43 @@ test('demo baseline preview fits mobile and localizes',async({page})=>{
  await page.locator('[data-demo-confirm]').click();await expect(page.locator('body')).toHaveClass(/guideResults/);
 });
 
-test('cost inspector is contextual, editable and dismissible',async({page})=>{
+test('cost inspector progressively discloses calculations and live editor',async({page})=>{
  await demo(page);
- const inspector=page.locator('#costInspector');
+ const inspector=page.locator('#costInspector'), dialog=page.locator('#cbDialog');
  await expect(inspector).toBeHidden();
+ await expect(page.locator('#guideLeanResults .cb-link')).toHaveCount(0);
  await page.locator('#guideLeanResults [data-cb-open="roi"]').click();
  await expect(inspector).toBeVisible();
+ await expect(dialog).toBeHidden();
  await expect(page.locator('#cbExplanation')).toContainText('ROI');
+ await page.locator('#cbExplanation [data-cb-drill="roi"]').first().click();
+ await expect(dialog).toBeVisible();
  const old=await page.evaluate(()=>window.latest.results.currentNet);
- await inspector.locator('[data-qfield="realization"]').fill('0');
+ await dialog.locator('[data-qfield="realization"]').fill('0');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.currentNet)).toBeLessThan(old);
- await expect(inspector.locator('[data-qfield="role:1:rate"]')).not.toBeVisible();
- await page.locator('#cbClose').click();
- await expect(inspector).toBeHidden();
- await page.locator('#guideLeanResults [data-cb-open="labor"]').click();
- await expect(page.locator('#cbExplanation')).toContainText('÷ 60');
- await expect(inspector.locator('[data-qfield$=":rate"]').first()).toBeVisible();
- await page.locator('#guideEN').click();
- await expect(page.locator('#cbTitle')).toHaveText('Labor costs');
+ await page.locator('#cbDialogClose').click();
+ await expect(dialog).toBeHidden();await expect(inspector).toBeVisible();
+ await page.locator('#guideLeanResults [data-cb-open="labor"]').first().click();
+ const amount=page.locator('#cbExplanation [data-cb-drill="labor"]').first();
+ await amount.hover();await expect(page.locator('#cbExplanation .cb-tooltip').first()).toBeVisible();
+ await expect(page.locator('#cbExplanation .cb-tooltip').first()).toContainText('÷ 60');
+ await amount.click();await expect(dialog.locator('[data-qfield$=":rate"]').first()).toBeVisible();
+ await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
+ await page.locator('#guideEN').click();await expect(page.locator('#cbTitle')).toHaveText('Labor costs');
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
- await page.locator('#cbClose').focus();await page.keyboard.press('Escape');
+ await page.locator('#cbExplanation [data-cb-drill="labor"]').first().click();await expect(dialog).toBeVisible();
+ await page.locator('#cbDialogClose').click();await page.locator('#cbClose').click();
  await expect(inspector).toBeHidden();
 });
-test('cost inspector shows distinct rules scenario without changing AI engine',async({page})=>{
- await demo(page);
- const old=await page.evaluate(()=>window.latest.results.currentNet);
+test('cost inspector rules popup edits only rule scenario',async({page})=>{
+ await demo(page);const old=await page.evaluate(()=>window.latest.results.currentNet);
  await page.locator('#compareRules').click();
- await page.locator('#guideLeanResults [data-cb-open="setup"]').click();
- await expect(page.locator('#costInspector [data-qfield="rules:setup"]')).toBeVisible();
- await expect(page.locator('#costInspector [data-qfield="platform:setup"]')).not.toBeVisible();
- await page.locator('#costInspector [data-qfield="rules:setup"]').fill('1234');
- await expect(page.locator('#cbExplanation')).toContainText('1.234');
+ await page.locator('#guideLeanResults [data-cb-open="setup"]').first().click();
+ await page.locator('#cbExplanation [data-cb-drill="setup"]').first().click();
+ await expect(page.locator('#cbDialog [data-qfield="rules:setup"]')).toBeVisible();
+ await expect(page.locator('#cbDialog [data-qfield="platform:setup"]')).not.toBeVisible();
+ await page.locator('#cbDialog [data-qfield="rules:setup"]').fill('1234');
+ await expect(page.locator('#cbDetailed')).toContainText('1.234');
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeCloseTo(old,6);
 });
