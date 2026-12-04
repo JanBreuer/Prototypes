@@ -453,8 +453,8 @@ function applyParameterPages(){
  const extra=$('cbFields'),nav=$('cbParamPager');
  const contextual=modalKey!=='all';
  const roots=[quick,extra];
- for(const root of roots)for(const el of root.querySelectorAll('.cb-page-hide'))el.classList.remove('cb-page-hide');
- if(!contextual){nav.replaceChildren();return;}
+ for(const root of roots){root.classList.remove('cb-page-hide');for(const el of root.querySelectorAll('.cb-page-hide'))el.classList.remove('cb-page-hide');}
+ if(!contextual){$('cbEditTitle').textContent=t('Alle Parameter','All parameters');nav.replaceChildren();return;}
  // Use actual existing input elements; never duplicate their event handlers or model.
  const allFields=[...quick.querySelectorAll('.guideQfield'),...extra.querySelectorAll('.cb-extra')];
  const visible=allFields.filter(el=>!el.closest('.cb-hide'));
@@ -496,6 +496,7 @@ function modalLayout(r,rule){
  }
  $('cbDetailed').hidden=params;
  for(const el of [$('cbEditTitle'),$('cbFields'),quick,$('cbParamPager')])el.hidden=!params;
+ for(const el of [$('guideFullDetails'),$('guideFAQSummary')?.closest('details')])if(el)el.hidden=!params||!isAll;
  if(params){
   renderExtra(r);filterQuick();applyParameterPages();
  }else{
@@ -518,7 +519,7 @@ function refresh(){
   const panelKey=selected;selected=modalKey;
   $('cbDialogTitle').textContent=title(selected);$('cbDialogClose').setAttribute('aria-label',t('Dialog schließen','Close dialog'));
   // Resolve the heading from the selected measure even when the editor is visible.
-  const measure=measureDetails(r,rule,modalMeasure);if(measure)$('cbDialogTitle').textContent=measure.label;
+  const measure=(rule?rule.ready:!r.errors?.length&&r.hasAI)?measureDetails(r,rule,modalMeasure):null;if(measure)$('cbDialogTitle').textContent=measure.label;
   modalLayout(r,rule);selected=panelKey;
  }
 
