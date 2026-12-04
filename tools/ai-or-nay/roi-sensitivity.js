@@ -160,6 +160,7 @@
  function goto(c){
   const target=targetFor(c);if(!target)return;
   dialog.close();
+  window.openCostInspectorEditor?.();
   for(let p=target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
   target.scrollIntoView({block:'center',behavior:'smooth'});target.focus({preventScroll:true});
  }

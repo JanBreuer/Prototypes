@@ -46,9 +46,11 @@ test('perspectives reorder results without modifying calculations or inputs',asy
  await page.locator('#guideEN').click();await expect(launch(page)).toHaveAttribute('aria-label','Change customer perspective: Business unit');
  await expect(page.locator('[data-perspective-section="time"] h3')).toHaveText('Human processing effort');
  await page.locator('#compareToday').click();
+ await page.locator('.cb-toolbar [data-cb-open="all"]').click();
  await page.locator('#guideQuick [data-qfield="volume"]').fill('1300');
  await page.locator('#guideQuick [data-qfield="volume"]').press('Tab');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.vol)).toBe(1300);
+ await page.locator('#cbDialogClose').click();
  expect(await order(page)).toEqual(orders.department);
 });
 test('negative result stays visible on mobile in every role',async({page},info)=>{
@@ -95,4 +97,18 @@ test('floating persona works before and inside demo dialogs without closing them
  await page.locator('#roiSensitivityDialog .ssClose').click();
  page.once('dialog',d=>d.accept());await page.locator('#guideNew').click();
  await expect(launch(page)).toHaveAttribute('data-perspective','cfo');
+});
+
+test('cost drilldowns follow semantic metrics after persona reordering',async({page})=>{
+ await demo(page);
+ for(const role of Object.keys(orders)){
+  await choose(page,role);
+  for(const key of ['roi','net','labor','tech']){
+   const source=page.locator('[data-cost-key="'+key+'"] [data-cb-open="'+key+'"]').first();
+   await expect(source).toBeVisible();await source.click();
+   await expect(page.locator('#cbTitle')).toHaveText({roi:'ROI',net:'Nettonutzen',labor:'Personalkosten',tech:'Technologiekosten'}[key]);
+   await page.locator('#cbClose').click();
+  }
+  await expect(page.locator('[data-perspective-section="time"] [data-cb-open]')).toHaveCount(0);
+ }
 });

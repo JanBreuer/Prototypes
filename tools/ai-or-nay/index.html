@@ -3584,13 +3584,13 @@ body.guideWizard .guideCostMath{display:none!important}
    const assumed=!inputName||setupAssumed||opexAssumed||assumedTasks>0;
    return {ready:validCosts&&isNum(monthBaseline)&&isNum(monthlyTarget)&&isNum(net),human,tech,setup,opex,monthBaseline,monthlyTarget,netMonth,net,roi,assumed,assumedTasks,affectedTasks,setupAssumed,opexAssumed,defaultDays,dayRate,integrations,name,rulesName:name,targets,breakdown};
  }
- function duoRow(label,a,b,scale,format=money){const w=x=>isNum(x)?Math.max(0,Math.min(100,x/scale*100))+'%':'0%';return `<div class="guideLeanRow"><span class="label">${label}</span><div class="guideLeanCell"><div>${format(a)}</div><div class="guideLeanTrack"><div class="guideLeanFill" style="width:${w(a)}"></div></div></div><div class="guideLeanCell"><div>${format(b)}</div><div class="guideLeanTrack"><div class="guideLeanFill after" style="width:${w(b)}"></div></div></div></div>`;}
+ function duoRow(label,a,b,scale,format=money,key=""){const w=x=>isNum(x)?Math.max(0,Math.min(100,x/scale*100))+'%':'0%';return `<div class="guideLeanRow" data-cost-key="${key}"><span class="label">${label}</span><div class="guideLeanCell"><div>${format(a)}</div><div class="guideLeanTrack"><div class="guideLeanFill" style="width:${w(a)}"></div></div></div><div class="guideLeanCell"><div>${format(b)}</div><div class="guideLeanTrack"><div class="guideLeanFill after" style="width:${w(b)}"></div></div></div></div>`;}
  function metric(label,value){return `<div class="metric"><span>${label}</span><b>${value}</b></div>`;}
- function kpiCard(label,value,raw,caption,assumed=false){
+ function kpiCard(label,value,raw,caption,assumed=false,key=""){
    const kind=!isNum(raw)?'neutral':raw>0?'positive':raw<0?'negative':'neutral';
    const arrow=kind==='positive'?'▼':kind==='negative'?'▲':'•';
    const explanation=assumed?say('Vorläufiges Rules-Szenario · Annahmen rechts bearbeitbar','Indicative rules scenario · assumptions editable on right'):caption;
-   return `<div class="guideTopKpi ${kind}"><div class="guideTopKpiTitle">${label}<span aria-hidden="true">${kind==='positive'?'✓':kind==='negative'?'!':'•'}</span></div><div class="guideTopKpiNumber" aria-label="${label}: ${value}">${value} <span aria-hidden="true">${arrow}</span></div><div class="guideTopKpiFoot">${caption}</div>${assumed?`<div class="guideTopKpiSource">ⓘ ${explanation}</div>`:''}</div>`;
+   return `<div class="guideTopKpi ${kind}" data-cost-key="${key}"><div class="guideTopKpiTitle">${label}<span aria-hidden="true">${kind==='positive'?'✓':kind==='negative'?'!':'•'}</span></div><div class="guideTopKpiNumber" aria-label="${label}: ${value}">${value} <span aria-hidden="true">${arrow}</span></div><div class="guideTopKpiFoot">${caption}</div>${assumed?`<div class="guideTopKpiSource">ⓘ ${explanation}</div>`:''}</div>`;
  }
  function render(){
   if(!document.body.classList.contains('guideResults'))return;
@@ -3623,12 +3623,12 @@ body.guideWizard .guideCostMath{display:none!important}
     isRule?say('Regelbasierte Alternative mit den eingetragenen Zeiten und Kosten.','Rules-based alternative using your entered time and cost figures.'):
     say('Kostenvergleich ist vollständig. Zeitgewinn zählt nur mit seinem wirtschaftlich realisierbaren Anteil.','Cost comparison complete. Saved labor time is monetized only to the extent it can be financially realized.');
   const currentCol=say('Heute','Today');const futureCol=isRule?say('Mit Regeln','With rules'):say('Mit KI','With AI');
-  const roiCard=kpiCard(isRule?say('Regeln-ROI vs. heute','Rules ROI vs. today'):say('KI-ROI vs. heute','AI ROI vs. today'),ready&&isNum(roi)?number(roi)+' %':'—',ready?roi:null,say('Über '+number(r.horizon)+' Monate','Over '+number(r.horizon)+' months'),isRule&&rule.assumed);
-  const netCard=kpiCard(isRule?say('Nettonutzen Regeln vs. heute','Net value: rules vs. today'):say('Nettonutzen KI vs. heute','Net value: AI vs. today'),ready?money(net):'—',ready?net:null,say('Über den gewählten Zeitraum','Over selected time horizon'),isRule&&rule.assumed);
+  const roiCard=kpiCard(isRule?say('Regeln-ROI vs. heute','Rules ROI vs. today'):say('KI-ROI vs. heute','AI ROI vs. today'),ready&&isNum(roi)?number(roi)+' %':'—',ready?roi:null,say('Über '+number(r.horizon)+' Monate','Over '+number(r.horizon)+' months'),isRule&&rule.assumed,'roi');
+  const netCard=kpiCard(isRule?say('Nettonutzen Regeln vs. heute','Net value: rules vs. today'):say('Nettonutzen KI vs. heute','Net value: AI vs. today'),ready?money(net):'—',ready?net:null,say('Über den gewählten Zeitraum','Over selected time horizon'),isRule&&rule.assumed,'net');
   const topCards=`<div class="guideTopKpis" data-perspective-section="finance">${perspective==='cfo'?netCard+roiCard:roiCard+netCard}</div>`;
   const recurring=`<div class="guideLeanBox" data-perspective-section="recurring"><div class="guideLeanHeadline"><h3>${say('Laufende Kosten','Recurring costs')} <span style="color:#987e93;font-weight:600">/ ${say('Monat','month')}</span></h3><p>${say('Einheitliche Skala für alle Balken','One consistent scale for all bars')}</p></div>
    <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${money(beforeMonthly)}</strong><small>${say('Personal + Technologie','Labor + technology')}</small></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${money(afterMonthly)}</strong><small>${say('Personal + Technologie','Labor + technology')}</small></div></div>
-   <div class="guideLeanRows">${perspective==='it'?duoRow(say('Technologie','Technology'),todayTech,afterTech,scale)+duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale):duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale)+duoRow(say('Technologie','Technology'),todayTech,afterTech,scale)}</div>
+   <div class="guideLeanRows">${perspective==='it'?duoRow(say('Technologie','Technology'),todayTech,afterTech,scale,money,'tech')+duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale,money,'labor'):duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale,money,'labor')+duoRow(say('Technologie','Technology'),todayTech,afterTech,scale,money,'tech')}</div>
    <p class="guideLeanDriver">ⓘ ${say('Treiber: Vorgänge/Monat × Task-Zeit × Rollenkosten; Technologie: bestehende Tools + zusätzliche Betriebs-, Plattform- und API-Kosten.','Drivers: monthly cases × task minutes × hourly labor rates; technology: existing tools + dedicated, shared-platform and API costs.')}</p>
    ${!isRule&&p.enabled?`<p class="guideLeanDriver">${say('Davon anteiliger Plattformbetrieb','Included shared-platform operations')}: <b>${money(p.allocatedOpex)} / ${say('Monat','month')}</b> · ${say('Eigener KI-Betrieb','Dedicated AI operations')}: ${money(r.costs?.opex)} / ${say('Monat','month')}.</p>`:''}
    ${!isRule&&$('remainingTechMonthly')?.value===''?`<p class="guideLeanDriver" style="color:#98712a">⚠ ${say('Standardannahme: Bestehende Tools laufen weiter. Eine echte Ablösung rechts unter optionalen Angaben erfassen.','Default: existing tools remain in use. Record any actual replacement in optional inputs.')}</p>`:''}</div>`;
@@ -3728,4 +3728,6 @@ refresh();
 <script src="../../data/projects.js"></script>
 <script src="../../assets/js/tool-intro.js" data-tool="ai-or-nay"></script>
 <script src="operator-guidance.js"></script>
+<link rel="stylesheet" href="cost-breakdown.css">
+<script src="cost-breakdown.js"></script>
 </body></html>
