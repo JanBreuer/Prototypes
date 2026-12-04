@@ -301,3 +301,31 @@ test('labor saving dialog shows concise tasks and a separate calculation view',a
  await page.setViewportSize({width:390,height:844});
  expect(await d.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
 });
+
+test('task edit shortcuts jump directly to relevant parameters and return to calculation',async({page},info)=>{
+ await demo(page);
+ await page.locator('#guideLeanResults [data-cb-open="net"]').click();
+ await page.locator('[data-cb-measure="labor-savings-horizon"]').click();
+ const d=page.locator('#cbDialog');
+ const task=d.locator('.cb-task-choice:not(.cb-task-neutral)').first();
+ await task.click();
+ await expect(d.locator('.cb-time-grid')).toBeVisible();
+ await page.screenshot({path:info.outputPath('cost-dialog-edit-shortcuts.png')});
+ const rate=d.locator('[data-cb-edit^="role:"][data-cb-edit$=":rate"]');
+ const key=await rate.getAttribute('data-cb-edit');
+ await rate.click();
+ const rateInput=d.locator('[data-qfield="'+key+'"]');
+ await expect(rateInput).toBeFocused();
+ const old=Number(await rateInput.inputValue());
+ const previous=await page.evaluate(()=>window.latest.results.currentNet);
+ await rateInput.fill(String(old+10));
+ await expect.poll(()=>page.evaluate(()=>window.latest.results.currentNet)).not.toBe(previous);
+ await d.locator('[data-cb-action="edit-back"]').click();
+ await expect(d.locator('.cb-time-grid')).toBeVisible();
+ await d.locator('[data-cb-edit="volume"]').click();
+ await expect(d.locator('[data-qfield="volume"]')).toBeFocused();
+ await d.locator('[data-cb-action="edit-back"]').click();
+ await expect(d.locator('.cb-time-grid')).toBeVisible();
+ await d.locator('[data-cb-edit="horizon"]').click();
+ await expect(d.locator('[data-qfield="horizon"]')).toBeFocused();
+});

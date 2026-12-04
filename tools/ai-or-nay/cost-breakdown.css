@@ -147,3 +147,15 @@ body.guideResults #guideLeanDetail{display:none!important}
 #cbDialog.cb-context-dialog #cbFields{margin:8px 0}
 #cbDialog.cb-context-dialog #cbEditTitle{font-size:15px;margin:8px 0 10px}
 @media(max-width:540px){#cbDialog.cb-context-dialog{padding:14px}.cb-task-choice{padding:9px 4px;gap:8px}.cb-task-words b,.cb-task-amount strong{font-size:12px}.cb-view-tab{padding:8px 12px}.cb-calc-steps .cb-row{padding:4px 0}}
+
+/* Direct field edit shortcuts: small and quiet, keyboard accessible. */
+.cb-task-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cb-task-heading .cb-task-title{margin:8px 0 0}
+.cb-edit-icon{flex:0 0 28px;width:28px;height:28px;display:inline-grid;place-items:center;padding:0;border:0;border-radius:50%;background:#f4edf3;color:#8e416c;box-shadow:none;cursor:pointer}
+.cb-edit-icon:hover{background:#fce5f2;color:#a60055}
+.cb-edit-icon:focus-visible{outline:2px solid #a60055;outline-offset:2px}
+.cb-time-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cb-edit-row{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;align-items:center;gap:8px}
+.cb-edit-row strong{text-align:right}
+.cb-edit-back{margin-left:auto;align-self:center;white-space:nowrap;font-size:11px}
+@media(pointer:coarse){.cb-edit-icon{width:36px;height:36px;flex-basis:36px}.cb-edit-row{grid-template-columns:minmax(0,1fr) auto 36px}}
