@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
 const URL='/tools/ai-or-nay/';
 async function open(page) {
-  await page.addInitScript(() => localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1'));
+  await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:results-tour:v1','done');});
   await page.goto(URL);
   await expect(page.locator('#guideTop')).toBeVisible();
 }
