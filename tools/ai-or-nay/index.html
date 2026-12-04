@@ -2457,7 +2457,6 @@ function renderGuide(){if(!document.body.classList.contains('guideWizard'))retur
  const s=draft.stage,m=meta[s],rc=requiredCount(),optional=['optionalPrompt','optionalDetails','optionalTools','optionalExtra'].includes(s);
  const category=tr(m[0],{basics:'Getting started',case:'Use case',volume:'Volume',horizon:'Time horizon',role:'Role',compensation:'Labor costs',stepName:'Task',stepBefore:'Current effort',stepMode:'Future approach',aiShare:'AI coverage',aiFuture:'Human oversight',aiBilling:'AI costs',aiModel:'AI model',ruleFuture:'Rules-based effort',loop:'Process structure',realization:'Economic value',platform:'Cost structure',sharedCount:'Shared platform',sharedSetup:'Shared setup',sharedOpex:'Shared operations',complexity:'Implementation',integrations:'Integration',dataReady:'Data readiness',flatFee:'Contract',optionalPrompt:'Optional details',optionalDetails:'Optional details',optionalTools:'Optional details',optionalExtra:'Optional details',review:'Review'}[s]||m[0]);
  g('guidedRoot').innerHTML=`<div class="guideIntro"><div class="guideKicker">${tr('Geführte Erfassung','Guided assessment')}</div><h1 class="guideTitle">${tr('Dein KI-Business-Case Schritt für Schritt','Build your AI business case')}</h1><p class="guideSubtitle">${tr('Wir beginnen mit den wichtigsten Informationen. Unbekannte optionale Details können übersprungen werden.','Start with the essential facts. Skip any optional details you do not know.')}</p></div><div class="guideProgressPanel"><div class="guideProgressMeta"><span id="guideProgressCount">${tr('Pflichtangaben abgeschlossen','Required inputs completed')}: ${rc.done} / ${rc.total}</span><strong id="guidePct">${pct(rc.percent)}</strong></div><div class="guideProgressTrack"><div id="guideProgressFill" class="guideProgressFill" style="width:${rc.percent}%"></div></div><div class="guideProgressInputs" id="guideProgressInputs">${progressChips()}</div></div><div class="guideCard"><div class="guideStepLabel">${clean(category)} <span class="${optional?'guideOptional':'guideRequired'}">${optional?tr('Optional','Optional'):tr('Pflichtangabe','Required')}</span></div><h2 class="guideQuestion">${tr(m[1],m[2])}</h2><p class="guideDesc">${tr(m[3],m[4])}</p><div id="guideQuestionBody">${content()}</div>${advancedContent(s)}<div id="guideRequiredFeedback" class="guideRequiredFeedback" aria-live="polite"></div><div class="guideFoot"><span class="guideHint">${s==='optionalDetails'||s==='optionalPrompt'?tr('Optionale Angaben verändern nicht die Pflichtfeldquote.','Optional inputs do not affect required-input progress.'):s==='role'?tr('Rollen und Tasks direkt hier ergänzen.','Add roles and tasks here.'):s==='basics'?tr('Drei Grundangaben auf einer Seite.','Three essentials on one page.'):''}</span><div class="guideNavigation"><button id="gBack" class="guideBack" type="button" ${!draft.history.length?'disabled':''}>← ${tr('Zurück','Back')}</button><button id="gNext" class="guideNext" type="button">${s==='optionalDetails'||(s==='optionalPrompt'&&draft.optionalChoice==='no')?tr('Ergebnisse ansehen','View results'):tr('Weiter','Continue')} →</button></div></div></div>`;
- if(s==='basics')window.mountCustomerPerspectiveStart?.();
  g('gBack').addEventListener('click',prev);g('gNext').addEventListener('click',advance);updateMobileGuideDock();
  const auto=g('guideQuestionBody').querySelector('[autofocus]');if(auto)auto.focus({preventScroll:true});updateRoleReveal();showRequiredFeedback();
 }
@@ -3064,7 +3063,6 @@ function showDemoPreview(dialog,c){
  dialog.querySelector('[data-demo-close]').onclick=()=>dialog.close();
  dialog.querySelector('[data-demo-back]').onclick=()=>{showDemoPicker();dialog.querySelector('[data-demo-case="'+c.id+'"]')?.focus();};
  dialog.querySelector('[data-demo-confirm]').onclick=()=>{dialog.close();loadGuideDemo(c);};
- window.mountCustomerPerspectiveDemo?.(dialog);
  dialog.scrollTop=0;dialog.querySelector('#demoPickerTitle').focus({preventScroll:true});
 }
 function showDemoPicker(){
@@ -3083,7 +3081,6 @@ function showDemoPicker(){
  <p class="demoPickerNote">${tr('Alle Parameter sind nach dem Laden frei editierbar.','All parameters are editable after loading.')}</p>`;
  dialog.querySelector('[data-demo-close]').onclick=()=>dialog.close();
  dialog.querySelectorAll('[data-demo-case]').forEach(button=>button.onclick=()=>{const c=demoCases.find(x=>x.id===button.dataset.demoCase);showDemoPreview(dialog,c);});
- window.mountCustomerPerspectiveDemo?.(dialog);
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
@@ -3388,26 +3385,28 @@ body.guideResults .comparisonSwitch .comparisonHeading{display:none}
 body.guideResults .comparisonSwitch .comparisonExplainer{font-size:11px;margin:7px 2px 0}
 body.guideResults .comparisonSwitch .switch{width:100%;display:grid;grid-template-columns:1fr 1fr}
 .guideLeanResults{margin-top:4px;display:grid;gap:15px}
-.customerPerspective{display:none}
-.customerPerspectiveStart{margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
-.customerPerspectiveStart h2{font-size:15px;margin:0 0 4px;color:var(--ink)}
-.customerPerspectiveStart p{font-size:12px;color:var(--muted);margin:0 0 10px}
-.customerPerspectiveCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.customerPerspectiveCards button{min-width:0;min-height:64px;text-align:left;white-space:normal;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-.customerPerspectiveCards button[aria-pressed="true"]{border:2px solid #b70066;padding:9px 11px;background:#fff0f7;color:#9e0058}
-.customerPerspectiveCards strong{font-size:14px}
-.customerPerspectiveCards small{font-size:11px;font-weight:500;line-height:1.35;color:#65596c}
-.customerPerspectiveDemo{display:grid;gap:5px;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fcf9fd}
-.customerPerspectiveDemo label{font-size:12px;font-weight:750}
-.customerPerspectiveDemo select{width:100%;min-width:0;padding:8px;border:1px solid #d9d1dd;border-radius:8px;background:#fff;color:var(--ink)}
-@media(max-width:650px){.customerPerspectiveCards{grid-template-columns:repeat(2,minmax(0,1fr))}.customerPerspectiveStart{padding:10px 12px;margin-bottom:12px}.customerPerspectiveCards button{min-height:54px;padding:7px 9px}.customerPerspectiveCards button[aria-pressed="true"]{padding:6px 8px}}
-@media print{.customerPerspectiveStart,.customerPerspectiveDemo{display:none}}
-body.guideResults .customerPerspective{display:grid;gap:7px;margin:12px 0 15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.customerPerspective label{font-size:12px;font-weight:800;color:var(--ink)}
-.customerPerspective select{width:100%;min-width:0;padding:9px 10px;border:1px solid #d9d1dd;border-radius:8px;background:#fff;color:var(--ink);font-weight:700}
-.customerPerspective p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
-@media(min-width:680px){body.guideResults .customerPerspective{grid-template-columns: minmax(0,1fr) minmax(0,1fr);align-items:center}.customerPerspective p{grid-column:1/-1}}
-@media print{body.guideResults .customerPerspective{display:none}}
+#customerPersonaOpen{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483100;width:54px;height:54px;min-width:54px;min-height:54px;display:grid;place-items:center;padding:0;border:1px solid #e20074;border-radius:50%;background:#fff;color:#c60069;box-shadow:0 5px 22px #30162b24;cursor:pointer}
+#customerPersonaOpen:hover{background:#fff0f7}
+#customerPersonaOpen svg{width:30px;height:30px;pointer-events:none}
+#customerPersonaOpen:focus-visible,#customerPersonaDialog button:focus-visible{outline:3px solid #7210ad;outline-offset:3px}
+#customerPersonaDialog{box-sizing:border-box;width:min(510px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #e4dce7;border-radius:20px;padding:20px;color:#31253a;background:#fff;box-shadow:0 16px 70px #30162b44}
+#customerPersonaDialog::backdrop{background:#24182c70}
+#customerPersonaDialog .personaHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#customerPersonaDialog h2{font-size:20px;line-height:1.25;margin:0 0 5px}
+#customerPersonaDialog p{font-size:12px;line-height:1.5;color:#65596c;margin:0 0 12px}
+#customerPersonaClose{border:1px solid #e4dce7;border-radius:10px;background:#fff;color:#31253a;width:40px;height:40px;flex:none;font-size:23px;padding:0}
+.customerPersonaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#customerPersonaDialog .personaCard{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:13px 10px 12px;min-height:148px;border:1px solid #e4dce7;border-radius:14px;background:#fff;color:#31253a;cursor:pointer;text-align:center;white-space:normal}
+#customerPersonaDialog .personaCard:hover{border-color:#e20074;background:#fff8fc}
+#customerPersonaDialog .personaCard[aria-pressed="true"]{border:2px solid #b70066;padding:12px 9px 11px;background:#fff0f7}
+#customerPersonaDialog .personaCard svg{width:74px;height:74px;display:block}
+#customerPersonaDialog .personaCard strong{font-size:15px;line-height:1.25}
+#customerPersonaDialog .personaCard small{font-size:11px;line-height:1.3;font-weight:500;color:#65596c}
+.personaCheck{position:absolute;top:8px;right:9px;display:none;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;background:#b70066;font-size:13px}
+.personaCard[aria-pressed="true"] .personaCheck{display:grid}
+@media(max-width:650px){body.guideWizard #customerPersonaOpen{bottom:calc(78px + env(safe-area-inset-bottom,0px))}body.guideWizard dialog #customerPersonaOpen,body.guideResults dialog #customerPersonaOpen{bottom:calc(78px + env(safe-area-inset-bottom,0px))}#customerPersonaDialog{padding:15px}#customerPersonaDialog .personaCard{min-height:132px}#customerPersonaDialog .personaCard svg{width:62px;height:62px}}
+@media print{#customerPersonaOpen,#customerPersonaDialog{display:none!important}}
+
 .guideLeanHeadline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .guideLeanHeadline h3{margin:0;font-size:15px;color:#251936}
 .guideLeanHeadline p{margin:0;color:#786b80;font-size:11px}
@@ -3485,54 +3484,51 @@ body.guideWizard .guideCostMath{display:none!important}
    it:{name:['IT','IT'],description:['Einführung, Technologiekosten und laufender Betrieb zuerst.','Setup, technology costs and recurring operations first.'],order:['setup','recurring','finance','time']},
    department:{name:['Fachbereich','Business unit'],description:['Menschlicher Bearbeitungsaufwand und laufende Personalkosten zuerst.','Human processing effort and recurring labor costs first.'],order:['time','recurring','finance','setup']}
  };
+
  let perspective='management';
- const perspectiveBar=document.createElement('div');
- perspectiveBar.className='customerPerspective';
- perspectiveBar.innerHTML='<label for="customerPerspective" id="customerPerspectiveLabel"></label><select id="customerPerspective" aria-describedby="customerPerspectiveHint"></select><p id="customerPerspectiveHint"></p>';
- const perspectiveSelect=perspectiveBar.querySelector('select');
- for(const key of Object.keys(perspectives)){
-   const option=document.createElement('option');option.value=key;perspectiveSelect.append(option);
- }
- perspectiveSelect.value=perspective;
- lean.before(perspectiveBar);
  const shortFocus={management:['Gesamtüberblick','Overall view'],cfo:['Wirtschaftlichkeit','Financial value'],it:['Technologie & Betrieb','Technology & operations'],department:['Zeit & Produktivität','Time & productivity']};
+ // Original, dependency-free vector portraits: common palette and silhouette,
+ // role-specific accessories, no stock photos or remote image requests.
+ function portrait(key){
+   const hair={cfo:'<path d="M24 33c-3-15 7-22 17-22 12 0 18 7 17 20l-5-8c-8 2-17 1-24-3z" fill="#58425f"/>',it:'<path d="M24 34c-6-9-3-25 16-25 14 0 22 11 18 25l-5-12-9 4-13-7z" fill="#58425f"/>',department:'<path d="M22 37c-5-19 6-29 18-29 16 0 23 14 18 32l-7-13c-10-2-15-6-20-10l-6 10z" fill="#58425f"/>',management:'<path d="M23 32c-4-16 7-24 18-24 15 0 20 9 17 23l-6-9-19 1-6-4z" fill="#58425f"/>'}[key];
+   const outfit={cfo:'<path d="M29 52l11 12 11-12 5 22H24z" fill="#fff"/><path d="M40 63l-4 9 4 5 4-5z" fill="#e20074"/><path d="M29 52l-7 11 9 1-2 12m22-24 7 11-9 1 2 12" fill="none" stroke="#58425f"/>',it:'<path d="M29 53q11 17 22 0l6 23H23z" fill="#e9ddeb"/><path d="M34 59l-4 13m16-13 4 13" stroke="#b70066" fill="none"/><rect x="28" y="27" width="10" height="7" rx="3" fill="none" stroke="#58425f" stroke-width="1.7"/><rect x="42" y="27" width="10" height="7" rx="3" fill="none" stroke="#58425f" stroke-width="1.7"/><path d="M38 30h4" stroke="#58425f"/>',department:'<path d="M28 52l12 11 12-11 7 24H21z" fill="#e9ddeb"/><path d="M31 55l9 15 9-15" stroke="#b70066" fill="none" stroke-width="2"/><rect x="35" y="67" width="10" height="8" rx="2" fill="#fff" stroke="#b70066"/>',management:'<path d="M28 52l12 13 12-13 5 24H23z" fill="#fff"/><path d="M28 52l-8 12 10 1-1 11m23-24 8 12-10 1 1 11" fill="none" stroke="#58425f"/><path d="M52 62l4 4-4 4-4-4z" fill="#e20074"/>'}[key];
+   const badge={cfo:'<path d="M4 13h12M7 10v3m4-6v6m4-9v9"/>',it:'<path d="M7 5l-4 4 4 4m6-8 4 4-4 4m-2-9-2 10"/>',department:'<path d="M4 5h12v10H4zM7 8h6M7 11h4"/>',management:'<path d="M10 3v3m0 0-5 5m5-5 5 5M3 11h4v4H3zm10 0h4v4h-4z"/>'}[key];
+   return '<svg viewBox="0 0 84 84" aria-hidden="true" focusable="false"><circle cx="42" cy="42" r="39" fill="#f8eaf3"/><g transform="translate(2 2)"><path d="M13 76v-5c0-11 10-19 19-21l8 5 8-5c9 2 19 10 19 21v5z" fill="#bba5bd" stroke="#58425f" stroke-width="1.2"/><path d="M34 43v9l6 5 6-5v-9z" fill="#dcae9c"/><ellipse cx="40" cy="31" rx="15" ry="18" fill="#f0c4ae" stroke="#a57d73" stroke-width=".8"/>'+hair+'<path d="M33 35h.1m14 0h.1" stroke="#58425f" stroke-width="2.4" stroke-linecap="round"/><path d="M37 42q3 2 6 0" fill="none" stroke="#a57d73" stroke-linecap="round"/>'+outfit+'<g transform="translate(59 5)"><circle cx="10" cy="10" r="10" fill="#fff" stroke="#edc0d8"/><g fill="none" stroke="#b70066" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+badge+'</g></g></g></svg>';
+ }
+ const personaDialog=document.createElement('dialog');personaDialog.id='customerPersonaDialog';personaDialog.setAttribute('aria-labelledby','customerPersonaTitle');document.body.append(personaDialog);
+ const personaOpen=document.createElement('button');personaOpen.id='customerPersonaOpen';personaOpen.type='button';personaOpen.setAttribute('aria-haspopup','dialog');personaOpen.setAttribute('aria-controls',personaDialog.id);
+ personaOpen.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="9" r="5"/><path d="M5 27v-3a11 11 0 0 1 22 0v3H5z"/></svg>';
+ document.body.append(personaOpen);
+ // A native modal makes everything outside it inert. Move the one launcher
+ // into the active modal so it remains usable there, even after innerHTML updates.
+ function syncPersonaHost(){
+   const modal=[...document.querySelectorAll('dialog[open]')].filter(d=>d!==personaDialog).at(-1);
+   const host=modal||document.body;
+   if(personaOpen.parentNode!==host)host.append(personaOpen);
+ }
+ const personaObserver=new MutationObserver(syncPersonaHost);
+ personaObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
  function choosePerspective(key){
    if(!Object.prototype.hasOwnProperty.call(perspectives,key))return;
    perspective=key;
    renderPerspective();
    render(); // No engine call, input changes or export mutations.
  }
- perspectiveSelect.addEventListener('change',()=>choosePerspective(perspectiveSelect.value));
  function renderPerspective(){
-   $('customerPerspectiveLabel').textContent=say('Kundenperspektive','Customer perspective');
-   for(const option of perspectiveSelect.options)option.textContent=say(...perspectives[option.value].name);
-   perspectiveSelect.value=perspective;
-   $('customerPerspectiveHint').textContent=say(...perspectives[perspective].description)+' '+say('Alle Kennzahlen bleiben verfügbar.','All metrics remain available.');
-   document.querySelectorAll('#customerPerspectiveStart [data-customer-role]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.customerRole===perspective)));
-   const demoSelect=$('customerPerspectiveDemo');if(demoSelect)demoSelect.value=perspective;
+   const label=say('Kundenperspektive ändern','Change customer perspective')+': '+say(...perspectives[perspective].name);
+   personaOpen.setAttribute('aria-label',label);personaOpen.title=label;personaOpen.dataset.perspective=perspective;
+   personaDialog.querySelectorAll('[data-customer-role]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.customerRole===perspective)));
  }
- function mountStart(){
-   const intro=$('guidedRoot')?.querySelector('.guideIntro');
-   if(!intro||$('customerPerspectiveStart'))return;
-   const section=document.createElement('section');
-   section.id='customerPerspectiveStart';section.className='customerPerspectiveStart';
-   section.setAttribute('aria-labelledby','customerPerspectiveStartTitle');
-   section.innerHTML=`<h2 id="customerPerspectiveStartTitle">${say('Aus welcher Perspektive möchtest du den Case betrachten?','Which customer perspective would you like to use?')}</h2><p>${say('Optional · Wähle den Fokus für deine Demo oder deinen eigenen Case. Die Perspektive lässt sich jederzeit auf der Ergebnisseite ändern.','Optional · Choose a focus for your demo or own case. You can change the perspective on the results page at any time.')}</p><div class="customerPerspectiveCards" role="group" aria-labelledby="customerPerspectiveStartTitle">${['cfo','it','department','management'].map(key=>`<button type="button" data-customer-role="${key}" aria-pressed="${key===perspective}"><strong>${say(...perspectives[key].name)}</strong><small>${say(...shortFocus[key])}</small></button>`).join('')}</div>`;
-   section.addEventListener('click',e=>{const b=e.target.closest('[data-customer-role]');if(b)choosePerspective(b.dataset.customerRole);});
-   intro.after(section);
+ function renderPersonaDialog(){
+   personaDialog.innerHTML=`<div class="personaHead"><div><h2 id="customerPersonaTitle">${say('Kundenperspektive','Customer perspective')}</h2><p>${say('Wähle die Rolle. Die Berechnung bleibt gleich.','Choose a role. The calculation stays the same.')}</p></div><button id="customerPersonaClose" type="button" aria-label="${say('Schließen','Close')}">×</button></div><div class="customerPersonaGrid" role="group" aria-labelledby="customerPersonaTitle">${['cfo','it','department','management'].map(key=>`<button class="personaCard" type="button" data-customer-role="${key}" aria-pressed="${key===perspective}"><span class="personaCheck" aria-hidden="true">✓</span>${portrait(key)}<strong>${say(...perspectives[key].name)}</strong><small>${say(...shortFocus[key])}</small></button>`).join('')}</div>`;
  }
- function mountDemo(dialog){
-   if(dialog.querySelector('.customerPerspectiveDemo'))return;
-   const header=dialog.querySelector('.demoPickerHeader');if(!header)return;
-   const box=document.createElement('div');box.className='customerPerspectiveDemo';
-   box.innerHTML=`<label for="customerPerspectiveDemo">${say('Kundenperspektive für diese Demo','Customer perspective for this demo')}</label><select id="customerPerspectiveDemo">${Object.keys(perspectives).map(key=>`<option value="${key}">${say(...perspectives[key].name)}</option>`).join('')}</select>`;
-   const select=box.querySelector('select');select.value=perspective;
-   select.addEventListener('change',()=>choosePerspective(select.value));
-   header.after(box);
- }
- window.mountCustomerPerspectiveStart=mountStart;
- window.mountCustomerPerspectiveDemo=mountDemo;
- if(document.body.classList.contains('guideWizard')&&$('guidedRoot')?.querySelector('[data-gfield="case"]'))mountStart();
+ personaOpen.addEventListener('click',()=>{renderPersonaDialog();personaDialog.showModal();personaDialog.querySelector('[aria-pressed="true"]')?.focus();});
+ personaDialog.addEventListener('click',e=>{
+   const button=e.target.closest('[data-customer-role]');
+   if(button){choosePerspective(button.dataset.customerRole);personaDialog.close();}
+   else if(e.target.closest('#customerPersonaClose'))personaDialog.close();
+ });
+ personaDialog.addEventListener('close',()=>{syncPersonaHost();personaOpen.focus({preventScroll:true});});
  renderPerspective();
 
  // Cost provenance belongs in the results panel only, not the input/wizard.
