@@ -3108,12 +3108,13 @@ function buildQuick(){
    const humanPct=t.before>0&&t.future!==null?Math.round(t.future/t.before*100):null;
    const remainOpts=[[100,'0% / 100%'],[75,'25% / 75%'],[50,'50% / 50%'],[25,'75% / 25%'],[0,'100% / 0%']];
    const aiSaved=humanPct===null?null:Math.max(0,Math.min(100,100-humanPct));
-   const rateOption=ai?`<div class="guideQfield guideSplitQuick"><label>${tr('Zukünftige Arbeitsverteilung: KI vs. Mensch','Future distribution: AI vs. human work')}</label><strong data-quick-split="${t.id}">${splitText(t.before,aiSaved)}</strong><input type="range" min="0" max="100" step="5" value="${aiSaved??50}" data-qfield="step:${t.id}:aiSavedPct" aria-label="${tr('KI-Anteil der Arbeitszeit','Automated share of work')}"><div class="guideSplitLegend"><span>0% KI</span><span>50 / 50</span><span>100% KI</span></div></div>`:rules?quickField('step:'+t.id+':rules',tr('Regelbasierte Restzeit (min)','Time remaining with rules (min)'),t.rules,'number',null,'step="0.1"'):'';
+   const rateOption=timeMode==='staff'?(ai?quickField('step:'+t.id+':savedPct',tr('KI-Zeitersparnis (%)','AI time savings (%)'),t.savedPct,'number',null,'max="100" step="1"'):rules?quickField('step:'+t.id+':rulesSavedPct',tr('Regel-Zeitersparnis (%)','Rules time savings (%)'),t.rulesSavedPct,'number',null,'max="100" step="1"'):''):ai?`<div class="guideQfield guideSplitQuick"><label>${tr('Zukünftige Arbeitsverteilung: KI vs. Mensch','Future distribution: AI vs. human work')}</label><strong data-quick-split="${t.id}">${splitText(t.before,aiSaved)}</strong><input type="range" min="0" max="100" step="5" value="${aiSaved??50}" data-qfield="step:${t.id}:aiSavedPct" aria-label="${tr('KI-Anteil der Arbeitszeit','Automated share of work')}"><div class="guideSplitLegend"><span>0% KI</span><span>50 / 50</span><span>100% KI</span></div></div>`:rules?quickField('step:'+t.id+':rules',tr('Regelbasierte Restzeit (min)','Time remaining with rules (min)'),t.rules,'number',null,'step="0.1"'):'';
    const modelField=ai?`<div class="guideQuickGrid">${quickField('step:'+t.id+':billing',tr('KI-Abrechnung','AI billing'),t.model==='contract'?'contract':'token','select',billingOpts)}${t.model==='contract'?'':quickField('step:'+t.id+':model',tr('KI-Modell','AI model'),t.model,'select',modelOpts)}</div>`:'';
    return `<div class="guideTask"><div class="guideTaskTop"><b>${tr('Task','Task')} ${i+1}</b><button class="quickRemove" type="button" data-quick-action="removeTask" data-stepid="${t.id}" ${steps.length<=1?'disabled':''}>× ${tr('Entfernen','Remove')}</button></div>
     ${quickField('step:'+t.id+':name',tr('Task-Bezeichnung','Task name'),t.name,'text')}
     <div class="guideQuickGrid">${quickField('step:'+t.id+':before',tr('Heute (min / Vorgang)','Today (min / case)'),t.before,'number',null,'step="0.1"')}${quickField('step:'+t.id+':mode',tr('Künftige Bearbeitung','Future approach'),t.mode,'select',modeOpts)}</div>
-    ${rateOption?`<div class="guideQuickGrid">${rateOption}</div>`:''}${modelField}
+    ${timeMode==='staff'?quickField('step:'+t.id+':effortShare',tr('Task-Anteil an Rollenzeit (%)','Task share of role time (%)'),t.effortShare,'number',null,'max="100" step="1"'):''}
+    ${rateOption?`<div class="guideQuickGrid">${rateOption}</div>`:''}${ai?quickField('step:'+t.id+':share',tr('KI-Nutzungsanteil (%)','AI usage share (%)'),t.share,'number',null,'max="100" step="1"'):''}${modelField}
     </div>`;
   }).join('');
   return `<details class="guideRoleGroup" data-roleid="${p.id}" open><summary><b>👤 ${clean(p.name||tr('Neue Mitarbeiterrolle','New employee role'))}</b><small>${ownSteps.length} ${tr('Tasks','tasks')}</small></summary><div class="guideRoleBody">
@@ -3181,7 +3182,7 @@ function tweak(field,value){const v=num(value);
   else if(key==='humanPct')t.future=t.before===null||v===null?null:+(t.before*v/100).toFixed(3);else if(key==='aiSavedPct'){t.share=t.share??100;t.future=t.before===null||v===null?null:+(t.before*(100-v)/100).toFixed(3);}
   else if(key==='model')t.model=value;
   else if(key==='before'){const old=t.before,remainingShare=old>0&&t.future!==null?t.future/old:null;t.before=v;if(v!==null&&remainingShare!==null)t.future=+(v*remainingShare).toFixed(3);}
-  else if(['future','share','rules'].includes(key))t[key]=v;}
+  else if(['future','share','rules','savedPct','rulesSavedPct','effortShare'].includes(key)){if(['share','savedPct','rulesSavedPct','effortShare'].includes(key)&&v!==null&&(v<0||v>100))return;t[key]=v;}}
  else if(field.startsWith('platform:')){const key=field.split(':')[1],id=key==='mode'?'portfolioMode':key==='count'?'portfolioCount':key==='setup'?'portfolioSetup':'portfolioOpex';g(id).value=value;}
  else if(field==='tech:current')g('currentTechMonthly').value=value;
  else if(field==='single:complexity')g('complexity').value=value;

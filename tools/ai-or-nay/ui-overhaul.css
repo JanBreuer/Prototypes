@@ -53,3 +53,19 @@ body.guideResults .cb-tab,body.guideResults .cb-view-tab{white-space:nowrap;flex
 #uxResultTour .uxTourLanguages button[aria-pressed=true]{color:white;background:var(--pink,#e20074);border-color:var(--pink,#e20074)}
 #uxResultTour .uxTourFooter{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:6px}
 @media print{#uxSetupTourOpen{display:none!important}}
+
+/* Native keyboard/touch range for the existing 6–60 month horizon. */
+.cb-horizon-control{min-width:0;gap:3px}
+#cbHorizonValue{font-size:clamp(17px,2vw,22px);font-weight:750;color:#382e45;font-variant-numeric:tabular-nums;line-height:1.2}
+#cbHorizon{appearance:none;display:block;width:100%;min-width:0;height:32px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer;accent-color:#e20074;box-shadow:none}
+#cbHorizon::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,#e20074 0 var(--cb-range-progress,0%),#eee7ee var(--cb-range-progress,0%) 100%)}
+#cbHorizon::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid white;background:#e20074;box-shadow:0 0 0 1px #e20074;margin-top:-7px}
+#cbHorizon::-moz-range-track{height:6px;border-radius:99px;background:#eee7ee}
+#cbHorizon::-moz-range-progress{height:6px;border-radius:99px;background:#e20074}
+#cbHorizon::-moz-range-thumb{width:17px;height:17px;border-radius:50%;border:2px solid white;background:#e20074;box-shadow:0 0 0 1px #e20074}
+#cbHorizon:focus-visible{outline:2px solid #a60055;outline-offset:3px}
+.cb-horizon-ticks{display:grid;grid-template-columns:1fr 2fr 2fr 2fr 2fr 0;align-items:center;font-size:10px;color:#71677a;font-variant-numeric:tabular-nums;margin:0 10px}
+.cb-horizon-ticks span{transform:translateX(-50%);white-space:nowrap;justify-self:start}
+#cbAllParams{display:block;margin:10px 0 0 auto;min-height:36px;font-size:12px}
+@media(max-width:540px){.cb-horizon{grid-template-columns:minmax(0,1fr);gap:12px}.cb-horizon-control{padding:0 2px 6px;border-bottom:1px solid #eee7ee}}
+@media print{#cbHorizon,.cb-horizon-ticks{display:none!important}}

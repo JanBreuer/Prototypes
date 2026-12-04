@@ -51,7 +51,9 @@ test('mobile demo, tour, navigation and live parameters fit the viewport',async(
  const y=await nav.locator('button').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().top));
  expect(Math.max(...y)-Math.min(...y)).toBeLessThanOrEqual(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
- await page.locator('.cb-toolbar [data-cb-open="all"]').click();
+ await page.locator('[data-cb-time="time-today"]').first().click();
+ await page.locator('#cbDialog [data-cb-action="parameters"]').click();
+ await page.locator('#cbAllParams').click();
  const editor=page.locator('#cbDialog #guideQuick');await expect(editor).toBeVisible();
  const volume=editor.locator('[data-qfield="volume"]');
  await expect(volume).toHaveAccessibleName('Vorgänge pro Monat');
@@ -83,4 +85,51 @@ test('setup tour replaces old info, is localized and can be reopened without edi
  await page.locator('#uxSetupTourOpen').click();await expect(tour).toBeVisible();
  await page.keyboard.press('Escape');await expect(tour).toBeHidden();
  await expect(page.locator('#uxSetupTourOpen')).toBeFocused();
+});
+
+test('minutes drill down in every perspective and match exact engine times for AI and rules',async({page},info)=>{
+ await open(page);await load(page);await page.locator('#uxResultTour [data-tour=skip]').click();
+ await expect(page.locator('.cb-toolbar')).toHaveCount(0);
+ const dialog=page.locator('#cbDialog'),time=page.locator('[data-perspective-section="time"]');
+ for(const role of ['management','cfo','it','department']){
+  await page.locator('#customerPersonaOpen').click();await page.locator('[data-customer-role="'+role+'"]').click();
+  for(const future of [false,true]){
+   const expected=await page.evaluate(future=>future?window.latest.results.after:window.latest.results.before,future);
+   const key=future?'time-future':'time-today';
+   await expect(time.locator('[data-cb-time="'+key+'"]')).toHaveCount(2);
+   await time.locator('[data-cb-time="'+key+'"]').first().click();
+   await expect(dialog).toBeVisible();
+   expect(Number(await dialog.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(expected,8);
+   await expect(dialog.locator('.cb-task-choice').first()).toBeVisible();
+   await dialog.locator('.cb-task-choice').first().click();
+   await expect(dialog.locator('.cb-time-grid')).toBeVisible();
+   await expect(dialog.locator('.cb-calc-steps')).toContainText('min');
+   if(role==='management'&&future)await page.screenshot({path:info.outputPath('management-time-task.png'),animations:'disabled'});
+   await dialog.locator('#cbDialogClose').click();
+   if(await page.locator('#cbClose').isVisible())await page.locator('#cbClose').click();
+  }
+ }
+ await page.locator('#compareRules').click();
+ const expected=await page.evaluate(()=>window.roiSensitivityRuleModel(window.latest.results).breakdown.reduce((sum,b)=>sum+b.minutes,0));
+ await time.locator('[data-cb-time="time-future"]').last().click();
+ expect(Number(await dialog.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(expected,8);
+ await dialog.locator('.cb-task-choice').first().click();await expect(dialog.locator('.cb-time-grid')).toContainText('Mit Regeln');
+ await dialog.locator('#cbDialogClose').click();
+ if(await page.locator('#cbClose').isVisible())await page.locator('#cbClose').click();
+ await page.locator('#guideEN').click();await time.locator('[data-cb-time="time-future"]').first().click();
+ await expect(dialog.locator('#cbDialogTitle')).toHaveText('Processing time with rules');
+ await page.keyboard.press('Escape');
+});
+test('horizon range has exact limits, updates live and is keyboard accessible',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});await open(page);await load(page);await page.locator('#uxResultTour [data-tour=skip]').click();
+ const range=page.locator('#cbHorizon');
+ await expect(range).toHaveAttribute('type','range');await expect(range).toHaveAttribute('min','6');await expect(range).toHaveAttribute('max','60');await expect(range).toHaveAttribute('step','1');
+ const monthNet=await page.evaluate(()=>window.latest.results.currentMonthNet);
+ await range.fill('59');await expect(range).toHaveAttribute('aria-valuetext','59 Monate');await expect(page.locator('#cbHorizonValue')).toHaveText('59 Monate');
+ await range.press('ArrowRight');await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(60);
+ expect(await page.evaluate(()=>window.latest.results.currentMonthNet)).toBeCloseTo(monthNet,8);
+ await range.press('Home');await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(6);
+ await page.locator('#guideEN').click();await expect(range).toHaveAttribute('aria-valuetext','6 months');
+ await page.screenshot({path:info.outputPath('mobile-horizon-range.png'),animations:'disabled'});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
 });

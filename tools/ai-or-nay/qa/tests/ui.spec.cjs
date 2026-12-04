@@ -145,7 +145,9 @@ test('demo picker cancels without replacement and supports editing on mobile',as
  expect(await page.evaluate(()=>document.querySelector('#demoCasePicker').scrollWidth)).toBeLessThanOrEqual(390);
  await page.keyboard.press('Escape');await expect(page.locator('#demoCasePicker')).not.toBeVisible();
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeCloseTo(old,6);
- await page.locator('.cb-toolbar [data-cb-open="all"]').click();
+ await page.locator('[data-cb-time="time-today"]').first().click();
+ await page.locator('#cbDialog [data-cb-action="parameters"]').click();
+ await page.locator('#cbAllParams').click();
  await page.locator('#guideQuick [data-qfield="volume"]').fill('1300');
  await page.locator('#cbDialogClose').click();
  await expect.poll(()=>page.evaluate(()=>window.latest.results.vol)).toBe(1300);
@@ -251,7 +253,7 @@ test('horizon and exact clicked measure stay consistent with engine and hover',a
  const horizon=page.locator('#cbHorizon');
  await expect(horizon).toBeVisible();
  const initial=await page.evaluate(()=>window.latest.results);
- await horizon.selectOption('12');
+ await horizon.fill('12');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(12);
  const r=await page.evaluate(()=>window.latest.results);
  expect(r.currentMonthNet).toBeCloseTo(initial.currentMonthNet,6);
@@ -269,7 +271,7 @@ test('horizon and exact clicked measure stay consistent with engine and hover',a
  await page.locator('[data-cb-measure="operations-horizon"]').click();
  expect(Number(await page.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(r.monthAiOpex*12,6);
  await page.locator('#cbDialogClose').click();
- await horizon.selectOption('60');
+ await horizon.press('End');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(60);
  await page.locator('#guideEN').click();
  await expect(page.locator('#cbHorizonLabel')).toHaveText('Time horizon');
