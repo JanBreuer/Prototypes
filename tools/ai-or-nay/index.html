@@ -2457,6 +2457,7 @@ function renderGuide(){if(!document.body.classList.contains('guideWizard'))retur
  const s=draft.stage,m=meta[s],rc=requiredCount(),optional=['optionalPrompt','optionalDetails','optionalTools','optionalExtra'].includes(s);
  const category=tr(m[0],{basics:'Getting started',case:'Use case',volume:'Volume',horizon:'Time horizon',role:'Role',compensation:'Labor costs',stepName:'Task',stepBefore:'Current effort',stepMode:'Future approach',aiShare:'AI coverage',aiFuture:'Human oversight',aiBilling:'AI costs',aiModel:'AI model',ruleFuture:'Rules-based effort',loop:'Process structure',realization:'Economic value',platform:'Cost structure',sharedCount:'Shared platform',sharedSetup:'Shared setup',sharedOpex:'Shared operations',complexity:'Implementation',integrations:'Integration',dataReady:'Data readiness',flatFee:'Contract',optionalPrompt:'Optional details',optionalDetails:'Optional details',optionalTools:'Optional details',optionalExtra:'Optional details',review:'Review'}[s]||m[0]);
  g('guidedRoot').innerHTML=`<div class="guideIntro"><div class="guideKicker">${tr('Geführte Erfassung','Guided assessment')}</div><h1 class="guideTitle">${tr('Dein KI-Business-Case Schritt für Schritt','Build your AI business case')}</h1><p class="guideSubtitle">${tr('Wir beginnen mit den wichtigsten Informationen. Unbekannte optionale Details können übersprungen werden.','Start with the essential facts. Skip any optional details you do not know.')}</p></div><div class="guideProgressPanel"><div class="guideProgressMeta"><span id="guideProgressCount">${tr('Pflichtangaben abgeschlossen','Required inputs completed')}: ${rc.done} / ${rc.total}</span><strong id="guidePct">${pct(rc.percent)}</strong></div><div class="guideProgressTrack"><div id="guideProgressFill" class="guideProgressFill" style="width:${rc.percent}%"></div></div><div class="guideProgressInputs" id="guideProgressInputs">${progressChips()}</div></div><div class="guideCard"><div class="guideStepLabel">${clean(category)} <span class="${optional?'guideOptional':'guideRequired'}">${optional?tr('Optional','Optional'):tr('Pflichtangabe','Required')}</span></div><h2 class="guideQuestion">${tr(m[1],m[2])}</h2><p class="guideDesc">${tr(m[3],m[4])}</p><div id="guideQuestionBody">${content()}</div>${advancedContent(s)}<div id="guideRequiredFeedback" class="guideRequiredFeedback" aria-live="polite"></div><div class="guideFoot"><span class="guideHint">${s==='optionalDetails'||s==='optionalPrompt'?tr('Optionale Angaben verändern nicht die Pflichtfeldquote.','Optional inputs do not affect required-input progress.'):s==='role'?tr('Rollen und Tasks direkt hier ergänzen.','Add roles and tasks here.'):s==='basics'?tr('Drei Grundangaben auf einer Seite.','Three essentials on one page.'):''}</span><div class="guideNavigation"><button id="gBack" class="guideBack" type="button" ${!draft.history.length?'disabled':''}>← ${tr('Zurück','Back')}</button><button id="gNext" class="guideNext" type="button">${s==='optionalDetails'||(s==='optionalPrompt'&&draft.optionalChoice==='no')?tr('Ergebnisse ansehen','View results'):tr('Weiter','Continue')} →</button></div></div></div>`;
+ if(s==='basics')window.mountCustomerPerspectiveStart?.();
  g('gBack').addEventListener('click',prev);g('gNext').addEventListener('click',advance);updateMobileGuideDock();
  const auto=g('guideQuestionBody').querySelector('[autofocus]');if(auto)auto.focus({preventScroll:true});updateRoleReveal();showRequiredFeedback();
 }
@@ -3063,6 +3064,7 @@ function showDemoPreview(dialog,c){
  dialog.querySelector('[data-demo-close]').onclick=()=>dialog.close();
  dialog.querySelector('[data-demo-back]').onclick=()=>{showDemoPicker();dialog.querySelector('[data-demo-case="'+c.id+'"]')?.focus();};
  dialog.querySelector('[data-demo-confirm]').onclick=()=>{dialog.close();loadGuideDemo(c);};
+ window.mountCustomerPerspectiveDemo?.(dialog);
  dialog.scrollTop=0;dialog.querySelector('#demoPickerTitle').focus({preventScroll:true});
 }
 function showDemoPicker(){
@@ -3081,6 +3083,7 @@ function showDemoPicker(){
  <p class="demoPickerNote">${tr('Alle Parameter sind nach dem Laden frei editierbar.','All parameters are editable after loading.')}</p>`;
  dialog.querySelector('[data-demo-close]').onclick=()=>dialog.close();
  dialog.querySelectorAll('[data-demo-case]').forEach(button=>button.onclick=()=>{const c=demoCases.find(x=>x.id===button.dataset.demoCase);showDemoPreview(dialog,c);});
+ window.mountCustomerPerspectiveDemo?.(dialog);
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
@@ -3386,6 +3389,19 @@ body.guideResults .comparisonSwitch .comparisonExplainer{font-size:11px;margin:7
 body.guideResults .comparisonSwitch .switch{width:100%;display:grid;grid-template-columns:1fr 1fr}
 .guideLeanResults{margin-top:4px;display:grid;gap:15px}
 .customerPerspective{display:none}
+.customerPerspectiveStart{margin:0 0 16px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.customerPerspectiveStart h2{font-size:15px;margin:0 0 4px;color:var(--ink)}
+.customerPerspectiveStart p{font-size:12px;color:var(--muted);margin:0 0 10px}
+.customerPerspectiveCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.customerPerspectiveCards button{min-width:0;min-height:64px;text-align:left;white-space:normal;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.customerPerspectiveCards button[aria-pressed="true"]{border:2px solid #b70066;padding:9px 11px;background:#fff0f7;color:#9e0058}
+.customerPerspectiveCards strong{font-size:14px}
+.customerPerspectiveCards small{font-size:11px;font-weight:500;line-height:1.35;color:#65596c}
+.customerPerspectiveDemo{display:grid;gap:5px;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fcf9fd}
+.customerPerspectiveDemo label{font-size:12px;font-weight:750}
+.customerPerspectiveDemo select{width:100%;min-width:0;padding:8px;border:1px solid #d9d1dd;border-radius:8px;background:#fff;color:var(--ink)}
+@media(max-width:650px){.customerPerspectiveCards{grid-template-columns:repeat(2,minmax(0,1fr))}.customerPerspectiveStart{padding:10px 12px;margin-bottom:12px}.customerPerspectiveCards button{min-height:54px;padding:7px 9px}.customerPerspectiveCards button[aria-pressed="true"]{padding:6px 8px}}
+@media print{.customerPerspectiveStart,.customerPerspectiveDemo{display:none}}
 body.guideResults .customerPerspective{display:grid;gap:7px;margin:12px 0 15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .customerPerspective label{font-size:12px;font-weight:800;color:var(--ink)}
 .customerPerspective select{width:100%;min-width:0;padding:9px 10px;border:1px solid #d9d1dd;border-radius:8px;background:#fff;color:var(--ink);font-weight:700}
@@ -3479,17 +3495,45 @@ body.guideWizard .guideCostMath{display:none!important}
  }
  perspectiveSelect.value=perspective;
  lean.before(perspectiveBar);
- perspectiveSelect.addEventListener('change',()=>{
-   if(!Object.prototype.hasOwnProperty.call(perspectives,perspectiveSelect.value))return;
-   perspective=perspectiveSelect.value;
+ const shortFocus={management:['Gesamtüberblick','Overall view'],cfo:['Wirtschaftlichkeit','Financial value'],it:['Technologie & Betrieb','Technology & operations'],department:['Zeit & Produktivität','Time & productivity']};
+ function choosePerspective(key){
+   if(!Object.prototype.hasOwnProperty.call(perspectives,key))return;
+   perspective=key;
+   renderPerspective();
    render(); // No engine call, input changes or export mutations.
- });
+ }
+ perspectiveSelect.addEventListener('change',()=>choosePerspective(perspectiveSelect.value));
  function renderPerspective(){
    $('customerPerspectiveLabel').textContent=say('Kundenperspektive','Customer perspective');
    for(const option of perspectiveSelect.options)option.textContent=say(...perspectives[option.value].name);
    perspectiveSelect.value=perspective;
    $('customerPerspectiveHint').textContent=say(...perspectives[perspective].description)+' '+say('Alle Kennzahlen bleiben verfügbar.','All metrics remain available.');
+   document.querySelectorAll('#customerPerspectiveStart [data-customer-role]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.customerRole===perspective)));
+   const demoSelect=$('customerPerspectiveDemo');if(demoSelect)demoSelect.value=perspective;
  }
+ function mountStart(){
+   const intro=$('guidedRoot')?.querySelector('.guideIntro');
+   if(!intro||$('customerPerspectiveStart'))return;
+   const section=document.createElement('section');
+   section.id='customerPerspectiveStart';section.className='customerPerspectiveStart';
+   section.setAttribute('aria-labelledby','customerPerspectiveStartTitle');
+   section.innerHTML=`<h2 id="customerPerspectiveStartTitle">${say('Aus welcher Perspektive möchtest du den Case betrachten?','Which customer perspective would you like to use?')}</h2><p>${say('Optional · Wähle den Fokus für deine Demo oder deinen eigenen Case. Die Perspektive lässt sich jederzeit auf der Ergebnisseite ändern.','Optional · Choose a focus for your demo or own case. You can change the perspective on the results page at any time.')}</p><div class="customerPerspectiveCards" role="group" aria-labelledby="customerPerspectiveStartTitle">${['cfo','it','department','management'].map(key=>`<button type="button" data-customer-role="${key}" aria-pressed="${key===perspective}"><strong>${say(...perspectives[key].name)}</strong><small>${say(...shortFocus[key])}</small></button>`).join('')}</div>`;
+   section.addEventListener('click',e=>{const b=e.target.closest('[data-customer-role]');if(b)choosePerspective(b.dataset.customerRole);});
+   intro.after(section);
+ }
+ function mountDemo(dialog){
+   if(dialog.querySelector('.customerPerspectiveDemo'))return;
+   const header=dialog.querySelector('.demoPickerHeader');if(!header)return;
+   const box=document.createElement('div');box.className='customerPerspectiveDemo';
+   box.innerHTML=`<label for="customerPerspectiveDemo">${say('Kundenperspektive für diese Demo','Customer perspective for this demo')}</label><select id="customerPerspectiveDemo">${Object.keys(perspectives).map(key=>`<option value="${key}">${say(...perspectives[key].name)}</option>`).join('')}</select>`;
+   const select=box.querySelector('select');select.value=perspective;
+   select.addEventListener('change',()=>choosePerspective(select.value));
+   header.after(box);
+ }
+ window.mountCustomerPerspectiveStart=mountStart;
+ window.mountCustomerPerspectiveDemo=mountDemo;
+ if(document.body.classList.contains('guideWizard')&&$('guidedRoot')?.querySelector('[data-gfield="case"]'))mountStart();
+ renderPerspective();
 
  // Cost provenance belongs in the results panel only, not the input/wizard.
  function attachBreakdown(){layersNode=layersNode||$('guideCostLayers');const root=$('guideCostBreakdownBody');if(root&&layersNode&&layersNode.parentElement!==root)root.appendChild(layersNode);}
@@ -3628,7 +3672,7 @@ body.guideWizard .guideCostMath{display:none!important}
  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
  // The model's existing rules-only handler was compared incrementally; the new view is rules vs today.
  document.addEventListener('click',e=>{if(e.target.closest('[data-demo-confirm]')||e.target.id==='guideNew')view='ai';},true);
- const langEvents=['guideDE','guideEN'];langEvents.forEach(id=>$(id)?.addEventListener('click',()=>{if(originalCompare)originalCompare.textContent=say('Regeln vs. heute','Rules vs. today');render();}));
+ const langEvents=['guideDE','guideEN'];langEvents.forEach(id=>$(id)?.addEventListener('click',()=>{if(originalCompare)originalCompare.textContent=say('Regeln vs. heute','Rules vs. today');renderPerspective();render();}));
  window.guideRenderLean=render;
  window.roiSensitivityRuleModel=ruleModel;
  window.roiSensitivityView=()=>view;

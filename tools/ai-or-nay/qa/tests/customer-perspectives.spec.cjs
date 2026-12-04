@@ -68,3 +68,39 @@ test('negative result stays visible on mobile in every role',async({page},info)=
  }
  await page.screenshot({path:info.outputPath('mobile-perspective.png'),animations:'disabled'});
 });
+
+test('start persona is optional and persists into demo picker, preview and results',async({page},info)=>{
+ await page.addInitScript(()=>localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1'));
+ await page.goto('/tools/ai-or-nay/');
+ await page.locator('#guideDE').click();
+ const start=page.locator('#customerPerspectiveStart');
+ await expect(start).toBeVisible();
+ await expect(start.locator('[data-customer-role="management"]')).toHaveAttribute('aria-pressed','true');
+ await start.locator('[data-customer-role="cfo"]').click();
+ await expect(start.locator('[data-customer-role="cfo"]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#guideEN').click();
+ await expect(start.locator('[data-customer-role="department"]')).toContainText('Business unit');
+ await expect(start.locator('[data-customer-role="cfo"]')).toHaveAttribute('aria-pressed','true');
+ await page.setViewportSize({width:390,height:844});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ await page.screenshot({path:info.outputPath('mobile-start-persona.png'),animations:'disabled'});
+ await page.locator('#guideDemo').click();
+ const demoSelect=page.locator('#customerPerspectiveDemo');
+ await expect(demoSelect).toHaveValue('cfo');
+ await demoSelect.selectOption('it');
+ await page.locator('#demoCasePicker [data-demo-case="it"]').click();
+ await expect(demoSelect).toHaveValue('it');
+ await demoSelect.selectOption('department');
+ await page.locator('[data-demo-confirm]').click();
+ await expect(page.locator('#customerPerspective')).toHaveValue('department');
+ expect(await order(page)).toEqual(orders.department);
+ await expect(start).toBeHidden();
+ await page.locator('#customerPerspective').selectOption('cfo');
+ page.once('dialog',d=>d.accept());
+ await page.locator('#guideNew').click();
+ await expect(start).toBeVisible();
+ await expect(start.locator('[data-customer-role="cfo"]')).toHaveAttribute('aria-pressed','true');
+ await page.locator('#guideDemo').click();
+ await expect(demoSelect).toHaveValue('cfo');
+ await page.locator('[data-demo-close]').click();
+});
