@@ -11,7 +11,7 @@ async function evaluateCase(page, modify) {
   return page.evaluate(d => { loadData(d); return window.latest.results; }, d);
 }
 test.beforeEach(async ({page}) => {
-  await page.addInitScript(() => localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1'));
+  await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:setup-tour:v1','done');});
   await page.goto('/tools/ai-or-nay/');
   await page.waitForFunction(() => !!window.latest && typeof loadData === 'function');
 });

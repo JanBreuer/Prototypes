@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 const url='/tools/ai-or-nay/';
 async function start(page){
- await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:results-tour:v1','done');localStorage.setItem('magenta-lab-lang','de');});
+ await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:setup-tour:v1','done');localStorage.setItem('ai-or-nay:results-tour:v1','done');localStorage.setItem('magenta-lab-lang','de');});
  await page.goto(url);
  const b=page.locator('#operatorOpen');await expect(b).toBeVisible();await b.click();
  await expect(page.locator('#operatorBriefing')).toBeVisible();

@@ -12,9 +12,6 @@
 #guidedRoot .guideMissingField{border-color:#a52f51!important;outline:1px solid #a52f51;outline-offset:1px}
 #guideRequiredFeedback .guideMissingHeading{color:#8b2442}
 #guideRequiredFeedback button{min-height:36px;text-align:left}
-#guideQuick .uxQuickCore{padding:14px;border:1px solid var(--line,#e7e1e9);border-radius:12px;background:#fcfafc;margin:12px 0}
-#guideQuick .uxQuickCore h3{margin:0 0 4px;font-size:13px}
-#guideQuick .uxQuickCore .guideQfield{margin:8px 0}
 #guideQuick .guideQfield label{line-height:1.35;font-weight:650}
 #guideQuick .guideQfield input:not([type=range]),#guideQuick .guideQfield select{min-height:42px;border-color:#d6ccd9;box-shadow:none}
 #guideQuick .guideQfield input:hover,#guideQuick .guideQfield select:hover{border-color:var(--pink,#e20074)}
@@ -42,7 +39,17 @@ body.guideResults .comparisonSwitch .switch button{flex:1 0 auto;white-space:now
 @media(max-width:540px){#uxResultTour .uxTourCard{padding:15px}#uxResultTour h2{font-size:18px}#uxResultTour p{font-size:13px}}
 @media print{#uxResultNav,#uxResultTour{display:none!important}}
 
-/* Compatible with the separate cost-inspector feature if it is approved later. */
+/* Keep the integrated inspector navigation on one line. */
 body.guideResults .cb-tabs,body.guideResults .cb-modal-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:thin}
 body.guideResults .cb-tab,body.guideResults .cb-view-tab{white-space:nowrap;flex:0 0 auto}
 #guideLeanResults .guideTopKpi{scroll-margin-top:110px}
+
+#guideQuick:not(.cb-context)>.guideQfield{padding:10px 12px;border:1px solid var(--line,#e7e1e9);border-radius:10px;background:#fcfafc;margin:8px 0}
+#cbDialog .guideQfield input:not([type=range]),#cbDialog .guideQfield select{min-height:44px}
+#uxSetupTourOpen{min-height:44px;left:max(15px,env(safe-area-inset-left,0px));bottom:calc(15px + env(safe-area-inset-bottom,0px))}
+#uxSetupTourOpen[hidden],#uxResultNav[hidden]{display:none!important}
+#uxResultTour .uxTourLanguages{display:flex;gap:4px;align-items:center}
+#uxResultTour .uxTourLanguages button{min-width:36px;padding:5px 8px;min-height:32px}
+#uxResultTour .uxTourLanguages button[aria-pressed=true]{color:white;background:var(--pink,#e20074);border-color:var(--pink,#e20074)}
+#uxResultTour .uxTourFooter{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:6px}
+@media print{#uxSetupTourOpen{display:none!important}}
