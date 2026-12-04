@@ -238,3 +238,32 @@ test('cost inspector rules popup edits only rule scenario',async({page})=>{
  await expect(page.locator('#cbDetailed')).toContainText('1.234');
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeCloseTo(old,6);
 });
+
+test('horizon and exact clicked measure stay consistent with engine and hover',async({page})=>{
+ await demo(page);
+ const horizon=page.locator('#cbHorizon');
+ await expect(horizon).toBeVisible();
+ const initial=await page.evaluate(()=>window.latest.results);
+ await horizon.selectOption('12');
+ await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(12);
+ const r=await page.evaluate(()=>window.latest.results);
+ expect(r.currentMonthNet).toBeCloseTo(initial.currentMonthNet,6);
+ expect(r.currentNet).toBeCloseTo(r.currentMonthNet*12-r.costs.setup-r.portfolio.allocatedSetup,6);
+ expect(await page.locator('#cbPayback').innerText()).not.toBe('—');
+ await page.locator('#guideLeanResults [data-cb-open="net"]').click();
+ const value=page.locator('[data-cb-measure="labor-savings-horizon"]');
+ await value.hover();
+ const expected=r.monthHumanBenefitToday*12;
+ await value.click();
+ await expect(page.locator('#cbDialog')).toBeVisible();
+ await expect(page.locator('#cbDialogTitle')).toContainText('Personalkostenvorteil');
+ expect(Number(await page.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(expected,6);
+ await page.locator('#cbDialogClose').click();
+ await page.locator('[data-cb-measure="operations-horizon"]').click();
+ expect(Number(await page.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(r.monthAiOpex*12,6);
+ await page.locator('#cbDialogClose').click();
+ await horizon.selectOption('60');
+ await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(60);
+ await page.locator('#guideEN').click();
+ await expect(page.locator('#cbHorizonLabel')).toHaveText('Time horizon');
+});

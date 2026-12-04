@@ -84,3 +84,23 @@ body.guideResults #guideLeanDetail{display:none!important}
 
 #guideOpenRules{display:none!important}
 .cb-drill-wrap:has(.cb-tooltip):hover,.cb-drill-wrap:focus-within{z-index:11}
+
+.cb-horizon{display:grid;grid-template-columns:minmax(135px,.75fr) minmax(0,1.25fr);gap:18px;align-items:center;margin:10px 0 6px;padding:12px 14px;border:1px solid #e8dfe8;background:#fff;border-radius:12px}
+.cb-horizon[hidden]{display:none}
+.cb-horizon-control{display:grid;gap:5px}
+.cb-horizon-control label,.cb-payback>span{font-size:11px;font-weight:650;color:#65596c}
+.cb-horizon-control select{width:100%;min-width:0;padding:7px 10px;border:1px solid #ded5df;border-radius:8px;background:#fff;color:#382e45;font:inherit;font-weight:700}
+.cb-payback{display:grid;gap:3px;min-width:0}
+.cb-payback strong{font-size:18px;font-variant-numeric:tabular-nums;line-height:1.15}
+.cb-payback small{font-size:10px;color:#65596c;overflow-wrap:anywhere}
+.cb-horizon[data-status=positive] .cb-payback strong{color:#16784e}
+.cb-horizon[data-status=negative] .cb-payback strong{color:#bb2946}
+.cb-payback-track{position:relative;background:#eee7ee;height:5px;border-radius:6px;margin:6px 5px 2px 0}
+#cbPaybackProgress{background:#d49abf;height:100%;border-radius:6px}
+#cbPaybackMarker{position:absolute;top:-3px;height:11px;width:3px;background:#382e45;border-radius:2px;transform:translateX(-50%)}
+#cbPaybackMarker[hidden]{display:none}
+.cb-tip-subtotal{background:#f8f3f8;font-weight:700;padding:8px;border-radius:5px;margin-top:8px}
+.cb-tip-component{padding-left:12px;border-left:2px solid #eadce8}
+#cbDetailed .cb-hero strong{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:540px){.cb-horizon{gap:10px;padding:10px;grid-template-columns:minmax(110px,.9fr) minmax(0,1.1fr)}.cb-payback strong{font-size:15px}}
+@media print{.cb-horizon-control select{appearance:none}}

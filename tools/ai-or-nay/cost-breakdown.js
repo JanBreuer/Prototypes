@@ -11,7 +11,7 @@ const eur=n=>finite(n)?new Intl.NumberFormat(en()?'en-GB':'de-DE',{style:'curren
 const times=(a,b)=>finite(a)&&finite(b)?a*b:null;
 const titles={roi:['ROI','ROI'],net:['Nettonutzen','Net value'],recurring:['Laufende Kosten','Recurring costs'],labor:['Personalkosten','Labor costs'],tech:['Technologiekosten','Technology costs'],setup:['Einführungskosten','Setup costs'],all:['Alle Parameter','All parameters']};
 const title=k=>t(...titles[k]);
-let selected=null, modalKey=null, ruleView=false, lastFieldSignature='', returnFocus=null;
+let selected=null, modalKey=null, modalMeasure=null, ruleView=false, lastFieldSignature='', returnFocus=null;
 left.id='costInspector';
 left.setAttribute('aria-label',t('Ergebnisdetails','Result details'));
 const head=document.createElement('section');
@@ -22,17 +22,43 @@ const dialog=document.createElement('dialog');dialog.id='cbDialog';dialog.setAtt
 dialog.innerHTML='<div class="cb-dialog-head"><h2 id="cbDialogTitle" tabindex="-1"></h2><button type="button" class="cb-close" id="cbDialogClose">×</button></div><div id="cbDetailed"></div><h3 id="cbEditTitle"></h3><div id="cbFields"></div>';
 document.body.append(dialog);
 for(const el of [quick,$('guideFullDetails'),$('guideFAQSummary')?.closest('details')])if(el)dialog.append(el);
-dialog.addEventListener('close',()=>{modalKey=null;lastFieldSignature='';const b=returnFocus;returnFocus=null;if(b?.isConnected)b.focus();else if(selected){const replacement=b?.dataset?.cbDrill&&[...$('cbExplanation').querySelectorAll('[data-cb-drill]')].find(x=>x.getAttribute('aria-label')===b.getAttribute('aria-label'));(replacement||$('cbTitle')).focus();}});
+dialog.addEventListener('close',()=>{modalKey=null;modalMeasure=null;lastFieldSignature='';const b=returnFocus;returnFocus=null;if(b?.isConnected)b.focus();else if(selected){const replacement=b?.dataset?.cbDrill&&[...$('cbExplanation').querySelectorAll('[data-cb-drill]')].find(x=>x.getAttribute('aria-label')===b.getAttribute('aria-label'));(replacement||$('cbTitle')).focus();}});
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
-function openModal(key,focus=true){
+function openModal(key,focus=true,measure=null){
  if(!selected)show(key==='all'?'roi':key,false);
- modalKey=key;returnFocus=document.activeElement;lastFieldSignature='';refresh();
+ modalKey=key;modalMeasure=measure;returnFocus=document.activeElement;lastFieldSignature='';refresh();
  if(!dialog.open)dialog.showModal();
  if(focus)$('cbDialogTitle').focus({preventScroll:true});
 }
 window.openCostInspectorEditor=()=>openModal('all',false);
 const toolbar=document.createElement('div');toolbar.className='cb-toolbar';
-const all=document.createElement('button');all.type='button';all.dataset.cbOpen='all';all.className='cb-link';toolbar.append(all);result.before(toolbar);
+const all=document.createElement('button');all.type='button';all.dataset.cbOpen='all';all.className='cb-link';const horizonBar=document.createElement('section');horizonBar.className='cb-horizon';horizonBar.id='cbHorizonBar';
+horizonBar.innerHTML='<div class="cb-horizon-control"><label for="cbHorizon" id="cbHorizonLabel"></label><select id="cbHorizon"></select></div><div class="cb-payback"><span id="cbPaybackLabel"></span><strong id="cbPayback"></strong><small id="cbPaybackStatus"></small><div class="cb-payback-track" aria-hidden="true"><div id="cbPaybackProgress"></div><i id="cbPaybackMarker"></i></div></div>';
+toolbar.append(all);result.before(toolbar);toolbar.before(horizonBar);
+$('cbHorizon').addEventListener('change',e=>{setRange('horizon',Number(e.target.value));const q=quick.querySelector('[data-qfield="horizon"]');if(q)q.value=e.target.value;});
+function updateHorizon(r,rule){
+ const select=$('cbHorizon'),h=r.horizon,valid=rule?rule.ready:!r.errors?.length&&r.hasAI;
+ $('cbHorizonLabel').textContent=t('Betrachtungszeitraum','Time horizon');
+ if(select.dataset.lang!==String(en())){
+  select.replaceChildren();select.dataset.lang=String(en());
+  for(let m=6;m<=60;m++){const o=node('option',m+' '+t('Monate','months'));o.value=String(m);select.append(o);}
+ }
+ if(!finite(h)||h<6||h>60||!Number.isInteger(h)){if(!select.querySelector('option[value=""]')){const o=node('option','—');o.value='';select.prepend(o);}select.value='';}else select.value=String(h);
+ const q=quick.querySelector('[data-qfield="horizon"]');if(q&&document.activeElement!==q&&finite(h))q.value=String(h);
+ const setup=rule?rule.setup:r.costs?.setup+(r.portfolio?.allocatedSetup??0),monthly=rule?rule.netMonth:r.currentMonthNet,net=rule?rule.net:r.currentNet;
+ const reached=valid&&finite(net)&&net>=-1e-8;
+ const payback=valid&&finite(setup)&&finite(monthly)?(setup===0&&monthly>=0?0:monthly>0?setup/monthly:null):null;
+ $('cbPaybackLabel').textContent=t('Amortisation','Payback');
+ $('cbPayback').textContent=!valid?'—':payback===null?t('Nicht erreicht','Not reached'):payback===0?t('Sofort','Immediate'):fmt(payback,1)+' '+t('Monate','months');
+ let status=!valid?t('Angaben vervollständigen','Complete inputs'):payback===null?t('Kein positiver monatlicher Nettoeffekt','No positive monthly net benefit'):reached?t('Im Zeitraum amortisiert','Paid back within horizon'):t('Noch nicht amortisiert','Not yet paid back');
+ if(valid&&finite(net))status+=' · '+t('Nettonutzen: ','Net value: ')+eur(net);
+ $('cbPaybackStatus').textContent=status;
+ horizonBar.dataset.status=!valid?'neutral':reached?'positive':'negative';
+ const scale=Math.max(60,finite(h)?h:0,finite(payback)?payback:0);
+ $('cbPaybackProgress').style.width=(finite(h)?h/scale*100:0)+'%';
+ $('cbPaybackMarker').hidden=!finite(payback);$('cbPaybackMarker').style.left=(finite(payback)?payback/scale*100:0)+'%';
+ $('cbPaybackMarker').title=t('Amortisationsgrenze','Break-even')+': '+$('cbPayback').textContent;
+}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 function add(parent,tag,text,cls){const n=node(tag,text,cls);parent.append(n);return n;}
 function row(parent,label,value,detail){const r=add(parent,'div',null,'cb-row');const words=add(r,'div');add(words,'span',label);if(detail)add(words,'small',detail);add(r,'strong',value);return r;}
@@ -43,7 +69,7 @@ function show(key,focus=true){
  refresh();
  if(focus){$('cbTitle').focus({preventScroll:true});if(matchMedia('(max-width:1000px)').matches)left.scrollIntoView({block:'start'});}
 }
-function close(focus=true){if(dialog.open)dialog.close();modalKey=null;const key=selected;selected=null;document.body.classList.remove('cb-open');refreshTriggers();if(focus){const b=result.querySelector('button[data-cb-open="'+key+'"]')||all;b.focus();}}
+function close(focus=true){if(dialog.open)dialog.close();modalKey=null;modalMeasure=null;const key=selected;selected=null;document.body.classList.remove('cb-open');refreshTriggers();if(focus){const b=result.querySelector('button[data-cb-open="'+key+'"]')||all;b.focus();}}
 function trigger(parent,key,amount){
  if(!parent)return;parent.dataset.cbTarget=key;
  if(!amount||amount.querySelector('button[data-cb-open]'))return;
@@ -53,7 +79,7 @@ function trigger(parent,key,amount){
 }
 function refreshTriggers(){
  all.textContent=t('Parameter bearbeiten','Edit parameters');all.setAttribute('aria-haspopup','dialog');
- toolbar.hidden=!document.body.classList.contains('guideResults');
+ toolbar.hidden=!document.body.classList.contains('guideResults');horizonBar.hidden=toolbar.hidden;
  const cards=result.querySelectorAll('.guideTopKpi');
  trigger(cards[0],'roi',cards[0]?.querySelector('.guideTopKpiNumber'));
  trigger(cards[1],'net',cards[1]?.querySelector('.guideTopKpiNumber'));
@@ -116,11 +142,11 @@ function compact(r,rule){
  const benefitParts=[[t('Personalkostenvorteil','Labor cost benefit'),labor*h],...(!rule?[[t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h],[t('Zusatznutzen','Additional benefit'),r.extra]]:[])];
  const investmentParts=[[t('Einführung','Setup'),setup],[t('Betrieb im Zeitraum','Operations over horizon'),op*h]];
  let tipCount=0;
- function metric(label,n,key,parts=[],max=0,display=eur(n)){
+ function metric(label,n,key,parts=[],max=0,display=eur(n),measure=null){
   const line=add(root,'div',null,'cb-compact-row');add(line,'span',label);
-  const wrap=add(line,'div',null,'cb-drill-wrap');const b=add(wrap,'button',display,'cb-amount cb-drill');b.type='button';b.dataset.cbDrill=key;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',label+': '+display+' · '+t('Details und Eingaben','Details and inputs'));
+  const wrap=add(line,'div',null,'cb-drill-wrap');const b=add(wrap,'button',display,'cb-amount cb-drill');b.type='button';b.dataset.cbDrill=key;if(measure)b.dataset.cbMeasure=measure;b.setAttribute('aria-haspopup','dialog');b.setAttribute('aria-label',label+': '+display+' · '+t('Details und Eingaben','Details and inputs'));
   if(parts.length){const tip=add(wrap,'div',null,'cb-tooltip');tip.id='cb-tooltip-'+(++tipCount);tip.setAttribute('role','tooltip');b.setAttribute('aria-describedby',tip.id);add(tip,'b',label);
-   for(const [name,v,detail] of parts){const x=add(tip,'div',null,'cb-tip-row');add(x,'span',name);add(x,'strong',finite(v)?eur(v):detail||'—');if(detail&&finite(v))add(x,'small',detail);}
+   for(const [name,v,detail] of parts){const x=add(tip,'div',null,'cb-tip-row');if(detail===t('Rolle gesamt','Role total'))x.classList.add('cb-tip-subtotal');else if(detail)x.classList.add('cb-tip-component');add(x,'span',name);add(x,'strong',finite(v)?eur(v):detail||'—');if(detail&&finite(v))add(x,'small',detail);}
   }
   if(max>0&&finite(n)){const track=add(root,'div',null,'cb-track');track.setAttribute('aria-hidden','true');const fill=add(track,'div',null,n<0?'cb-negative':'');fill.style.width=Math.min(100,Math.abs(n)/max*100)+'%';}
  }
@@ -129,32 +155,65 @@ function compact(r,rule){
  if(selected==='roi'||selected==='net'||selected==='all'){
   const hero=add(root,'div',null,'cb-hero');add(hero,'small',selected==='net'?t('Nettonutzen','Net value'):'ROI');
   const b=add(hero,'button',selected==='net'?eur(net):finite(roi)?fmt(roi,1)+' %':'—','cb-amount');b.type='button';b.dataset.cbDrill=selected==='net'?'net':'roi';b.setAttribute('aria-haspopup','dialog');
-  metric(t('Gesamtnutzen','Total value'),value,'roi',benefitParts,mx(value,investment));
-  metric(t('Personalkostenvorteil','Labor cost benefit'),labor*h,'labor',laborSavingsParts(r,rule,h));
-  if(!rule)metric(t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h,'tech',[[t('Bisherige Tools im Zeitraum','Previous tools over horizon'),oldTech*h],[t('Verbleibende Tools abziehen','Subtract retained tools'),-(newTech-op)*h]]);
-  metric(t('Investition','Investment'),investment,'roi',investmentParts,mx(value,investment));
+  metric(t('Gesamtnutzen','Total value'),value,'roi',benefitParts,mx(value,investment),eur(value),'value');
+  metric(t('Personalkostenvorteil','Labor cost benefit'),labor*h,'labor',laborSavingsParts(r,rule,h),0,eur(labor*h),'labor-savings-horizon');
+  if(!rule)metric(t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h,'tech',[[t('Bisherige Tools im Zeitraum','Previous tools over horizon'),oldTech*h],[t('Verbleibende Tools abziehen','Subtract retained tools'),-(newTech-op)*h]],0,eur(r.monthlyToolSaving*h),'tech-savings-horizon');
+  metric(t('Investition','Investment'),investment,'roi',investmentParts,mx(value,investment),eur(investment),'investment');
   metric(t('Einführung','Setup'),setup,'setup',setupParts);
-  metric(t('Betrieb im Zeitraum','Operations over horizon'),op*h,'tech',rule?[[t('Regelbetrieb im Zeitraum','Rules operations over horizon'),op*h]]:[[t('Eigener KI-Betrieb','Dedicated AI operations'),r.costs.opex*h],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedOpex*h]]:[]),[t('API-Kosten','API costs'),r.inference]]);
+  metric(t('Betrieb im Zeitraum','Operations over horizon'),op*h,'tech',rule?[[t('Regelbetrieb im Zeitraum','Rules operations over horizon'),op*h]]:[[t('Eigener KI-Betrieb','Dedicated AI operations'),r.costs.opex*h],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedOpex*h]]:[]),[t('API-Kosten','API costs'),r.inference]],0,eur(op*h),'operations-horizon');
   metric(t('Nettonutzen','Net value'),net,'net',[[t('Nutzen','Value'),value],[t('Investition abziehen','Subtract investment'),-investment]]);
   formula(root,t('ROI = Nettonutzen ÷ Investition × 100','ROI = net value ÷ investment × 100'),investment>0?eur(net)+' ÷ '+eur(investment)+' × 100 = '+fmt(roi,1)+' %':t('Nicht definiert bei 0 € Investition.','Undefined at zero investment.'));
  }else if(selected==='labor'||selected==='recurring'){
   const m=mx(before,after,oldTech,newTech);
-  metric(t('Personal heute / Monat','Labor today / month'),before,'labor',laborParts(r,rule,false),m);
-  metric(t('Personal Zukunft / Monat','Labor future / month'),after,'labor',laborParts(r,rule,true),m);
+  metric(t('Personal heute / Monat','Labor today / month'),before,'labor',laborParts(r,rule,false),m,eur(before),'labor-today');
+  metric(t('Personal Zukunft / Monat','Labor future / month'),after,'labor',laborParts(r,rule,true),m,eur(after),'labor-future');
   if(selected==='recurring'){
-   metric(t('Technologie heute / Monat','Technology today / month'),oldTech,'tech',[[t('Bestehende Tools','Existing tools'),oldTech]],m);
-   metric(t('Technologie Zukunft / Monat','Technology future / month'),newTech,'tech',techParts,m);
-   metric(t('Gesamt heute / Monat','Total today / month'),before+oldTech,'recurring',[[t('Personal','Labor'),before],[t('Technologie','Technology'),oldTech]]);
-   metric(t('Gesamt Zukunft / Monat','Total future / month'),after+newTech,'recurring',[[t('Personal','Labor'),after],[t('Technologie','Technology'),newTech]]);
-  }else metric(t('Realisierbarer Vorteil / Monat','Realizable benefit / month'),labor,'labor',laborTip);
+   metric(t('Technologie heute / Monat','Technology today / month'),oldTech,'tech',[[t('Bestehende Tools','Existing tools'),oldTech]],m,eur(oldTech),'tech-today');
+   metric(t('Technologie Zukunft / Monat','Technology future / month'),newTech,'tech',techParts,m,eur(newTech),'tech-future');
+   metric(t('Gesamt heute / Monat','Total today / month'),before+oldTech,'recurring',[[t('Personal','Labor'),before],[t('Technologie','Technology'),oldTech]],0,eur(before+oldTech),'recurring-today');
+   metric(t('Gesamt Zukunft / Monat','Total future / month'),after+newTech,'recurring',[[t('Personal','Labor'),after],[t('Technologie','Technology'),newTech]],0,eur(after+newTech),'recurring-future');
+  }else metric(t('Realisierbarer Vorteil / Monat','Realizable benefit / month'),labor,'labor',laborTip,0,eur(labor),'labor-savings-month');
  }else if(selected==='tech'){
-  metric(t('Heute / Monat','Today / month'),oldTech,'tech',[[t('Bestehende Tools','Existing tools'),oldTech]],mx(oldTech,newTech));
-  metric(t('Zukunft / Monat','Future / month'),newTech,'tech',techParts,mx(oldTech,newTech));
-  for(const [label,n] of techParts)metric(label,n,'tech',techParts);
+  metric(t('Heute / Monat','Today / month'),oldTech,'tech',[[t('Bestehende Tools','Existing tools'),oldTech]],mx(oldTech,newTech),eur(oldTech),'tech-today');
+  metric(t('Zukunft / Monat','Future / month'),newTech,'tech',techParts,mx(oldTech,newTech),eur(newTech),'tech-future');
+  for(const [i,[label,n]] of techParts.entries())metric(label,n,'tech',[[label,n]],0,eur(n),'tech-part-'+i);
  }else if(selected==='setup'){
   metric(t('Einführung einmalig','One-time setup'),setup,'setup',setupParts,mx(setup));
-  for(const [label,n] of setupParts)metric(label,n,'setup',setupParts);
+  for(const [i,[label,n]] of setupParts.entries())metric(label,n,'setup',[[label,n]],0,eur(n),'setup-part-'+i);
  }
+}
+// Hover and dialog share the exact same financial measure and period.
+function measureDetails(r,rule,key){
+ const p=r.portfolio||{},h=r.horizon,before=r.monthHumanBefore,after=rule?rule.human:r.monthHumanAfter;
+ const oldTech=r.monthTechBefore,newTech=rule?rule.tech:r.monthTechAfter,setup=rule?rule.setup:r.costs.setup+p.allocatedSetup,op=rule?rule.opex:r.monthAiOpex;
+ const labor=rule?(before-after)*r.realization/100:r.monthHumanBenefitToday;
+ const techParts=rule?[[t('Bestehende Tools','Existing tools'),oldTech],[t('Regelbetrieb','Rules operations'),op]]:[[t('Verbleibende Tools','Retained tools'),newTech-op],[t('Eigener KI-Betrieb','Dedicated AI operations'),r.costs.opex],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedOpex]]:[]),[t('API-Kosten','API costs'),r.inference/h]];
+ const setupParts=rule?[[t('Regel-Einführung','Rules setup'),setup,rule.setupAssumed?fmt(rule.defaultDays)+' × '+eur(rule.dayRate):t('Eigene Angabe','User input')]]:[[t('Eigene Einführung','Dedicated setup'),r.costs.setup],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedSetup]]:[])];
+ const month=t('pro Monat','per month'),period=fmt(h)+' '+t('Monate','months');
+ const mk=(label,total,parts,unit,note='')=>({label,total,parts,unit,note});
+ if(key==='labor-savings-horizon'||key==='labor-savings-month'){
+  const months=key.endsWith('horizon')?h:1;
+  return mk(t('Realisierbarer Personalkostenvorteil','Realizable labor cost benefit'),labor*months,laborSavingsParts(r,rule,months),months===1?month:period,eur(before-after)+' / '+t('Monat','month')+' × '+fmt(r.realization)+' % × '+fmt(months)+' = '+eur(labor*months));
+ }
+ if(key==='labor-today'||key==='labor-future'){
+  const future=key.endsWith('future');
+  return mk(future?t('Personalkosten Zukunft','Future labor costs'):t('Personalkosten heute','Current labor costs'),future?after:before,laborParts(r,rule,future),month);
+ }
+ if(key==='tech-savings-horizon')return mk(t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h,[[t('Bisherige Tools im Zeitraum','Previous tools over horizon'),oldTech*h],[t('Verbleibende Tools abziehen','Subtract retained tools'),-(newTech-op)*h]],period);
+ if(key==='operations-horizon')return mk(t('Betrieb im Zeitraum','Operations over horizon'),op*h,rule?[[t('Regelbetrieb','Rules operations'),op*h]]:[[t('Eigener KI-Betrieb','Dedicated AI operations'),r.costs.opex*h],...(p.enabled?[[t('Plattformanteil','Platform allocation'),p.allocatedOpex*h]]:[]),[t('API-Kosten','API costs'),r.inference]],period);
+ if(key==='value')return mk(t('Gesamtnutzen','Total value'),rule?labor*h:r.currentValue,[[t('Personalkostenvorteil','Labor cost benefit'),labor*h],...(!rule?[[t('Technologieeinsparung','Technology savings'),r.monthlyToolSaving*h],[t('Zusatznutzen','Additional benefit'),r.extra]]:[])],period);
+ if(key==='investment')return mk(t('Investition','Investment'),rule?setup+op*h:r.currentCost,[[t('Einführung','Setup'),setup],[t('Betrieb im Zeitraum','Operations over horizon'),op*h]],period);
+ if(key==='tech-today')return mk(t('Technologiekosten heute','Current technology costs'),oldTech,[[t('Bestehende Tools','Existing tools'),oldTech]],month);
+ if(key==='tech-future')return mk(t('Technologiekosten Zukunft','Future technology costs'),newTech,techParts,month);
+ if(key==='recurring-today'||key==='recurring-future'){
+  const future=key.endsWith('future'),a=future?after:before,b=future?newTech:oldTech;
+  return mk(future?t('Laufende Kosten Zukunft','Future recurring costs'):t('Laufende Kosten heute','Current recurring costs'),a+b,[[t('Personal','Labor'),a],[t('Technologie','Technology'),b]],month);
+ }
+ if(key?.startsWith('tech-part-')||key?.startsWith('setup-part-')){
+  const isTech=key.startsWith('tech'),part=(isTech?techParts:setupParts)[Number(key.split('-').at(-1))];
+  if(part)return mk(part[0],part[1],[part],isTech?month:t('einmalig','one-time'));
+ }
+ return null;
 }
 function explain(r,rule){
  const root=$('cbDetailed');root.replaceChildren();
@@ -162,6 +221,17 @@ function explain(r,rule){
  const p=r.portfolio||{}, h=r.horizon, isRule=!!rule;
  const valid=isRule?rule.ready:!r.errors?.length&&r.hasAI;
  if(!valid){add(root,'p',t('Die Berechnung ist noch nicht vollständig. Bitte fehlende Pflichtangaben ergänzen.','Calculation is incomplete. Please complete the required inputs.'),'cb-note');return;}
+ const measure=measureDetails(r,rule,modalMeasure);
+ if(measure){
+  $('cbDialogTitle').textContent=measure.label;
+  const hero=add(root,'div',null,'cb-hero');add(hero,'small',measure.unit);const amount=add(hero,'strong',eur(measure.total));amount.id='cbMeasureTotal';amount.dataset.value=String(measure.total);
+  if(modalMeasure?.startsWith('labor-savings'))add(root,'p',t('Ersparnis je Task nach Realisierungsquote. Rollenbeträge sind Zwischensummen, keine zusätzlichen Kosten.','Savings per task after realization. Role amounts are subtotals, not additional costs.'));
+  else if(modalMeasure?.startsWith('labor-'))add(root,'p',t('Rollenbeträge sind Zwischensummen der darunter eingerückten Tasks.','Role amounts are subtotals of the indented tasks below.'));
+  for(const [label,n,detail] of measure.parts){const item=row(root,label,eur(n),detail);if(detail===t('Rolle gesamt','Role total'))item.classList.add('cb-tip-subtotal');else if(modalMeasure?.startsWith('labor-'))item.classList.add('cb-tip-component');}
+  if(measure.note)formula(root,t('Rechenweg','Calculation'),measure.note);
+  if(rule?.assumed)add(root,'p',t('Regel-Szenario · vorläufige Annahmen','Rules scenario · provisional assumptions'),'cb-note');
+  return;
+ }
  const before=r.monthHumanBefore, after=isRule?rule.human:r.monthHumanAfter;
  const oldTech=r.monthTechBefore,newTech=isRule?rule.tech:r.monthTechAfter;
  const setup=isRule?rule.setup:r.costs.setup+p.allocatedSetup;
@@ -294,10 +364,12 @@ function filterQuick(){
 }
 function refresh(){
  refreshTriggers();
- if(!selected||!document.body.classList.contains('guideResults'))return;
+ if(!document.body.classList.contains('guideResults'))return;
  const r=window.latest?.results;if(!r)return;
  ruleView=window.roiSensitivityView?.()==='rules';
  const rule=ruleView?window.roiSensitivityRuleModel?.(r):null;
+ updateHorizon(r,rule);
+ if(!selected)return;
  $('cbTitle').textContent=title(selected);$('cbClose').setAttribute('aria-label',t('Details schließen','Close details'));left.setAttribute('aria-label',t('Ergebnisdetails','Result details'));
  $('cbHint').textContent=t('Beträge auswählen, um Berechnung und Eingaben zu öffnen.','Select amounts to open calculations and inputs.');
  compact(r,rule);
@@ -313,7 +385,7 @@ document.addEventListener('click',e=>{
  if(!document.body.classList.contains('guideResults'))return;
  const b=e.target.closest('[data-cb-open]');
  if(b){e.preventDefault();e.stopImmediatePropagation();if(b.dataset.cbOpen==='all')openModal('all');else show(b.dataset.cbOpen);return;}
- const drill=e.target.closest('[data-cb-drill]');if(drill){openModal(drill.dataset.cbDrill);return;}
+ const drill=e.target.closest('[data-cb-drill]');if(drill){openModal(drill.dataset.cbDrill,true,drill.dataset.cbMeasure||null);return;}
  if(e.target.closest('#cbDialogClose')){dialog.close();return;}
  if(e.target.closest('#cbClose')){close();return;}
  const target=e.target.closest('[data-cb-target]');
@@ -329,5 +401,5 @@ dialog.addEventListener('input',e=>{
 const resultObserver=new MutationObserver(refresh);resultObserver.observe(result,{childList:true});
 const quickObserver=new MutationObserver(()=>{if(modalKey){const panelKey=selected;selected=modalKey;filterQuick();selected=panelKey;}});quickObserver.observe(quick,{childList:true});
 new MutationObserver(()=>{if(!document.body.classList.contains('guideResults')&&selected)close(false);refreshTriggers();}).observe(document.body,{attributes:true,attributeFilter:['class']});
-refreshTriggers();
+refresh();
 })();
