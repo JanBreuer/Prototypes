@@ -3385,6 +3385,13 @@ body.guideResults .comparisonSwitch .comparisonHeading{display:none}
 body.guideResults .comparisonSwitch .comparisonExplainer{font-size:11px;margin:7px 2px 0}
 body.guideResults .comparisonSwitch .switch{width:100%;display:grid;grid-template-columns:1fr 1fr}
 .guideLeanResults{margin-top:4px;display:grid;gap:15px}
+.customerPerspective{display:none}
+body.guideResults .customerPerspective{display:grid;gap:7px;margin:12px 0 15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.customerPerspective label{font-size:12px;font-weight:800;color:var(--ink)}
+.customerPerspective select{width:100%;min-width:0;padding:9px 10px;border:1px solid #d9d1dd;border-radius:8px;background:#fff;color:var(--ink);font-weight:700}
+.customerPerspective p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(min-width:680px){body.guideResults .customerPerspective{grid-template-columns: minmax(0,1fr) minmax(0,1fr);align-items:center}.customerPerspective p{grid-column:1/-1}}
+@media print{body.guideResults .customerPerspective{display:none}}
 .guideLeanHeadline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .guideLeanHeadline h3{margin:0;font-size:15px;color:#251936}
 .guideLeanHeadline p{margin:0;color:#786b80;font-size:11px}
@@ -3455,6 +3462,35 @@ body.guideWizard .guideCostMath{display:none!important}
  let layersNode=null;
  const panel=document.querySelector('.resultsPanel');const comparison=panel?.querySelector('.comparisonSwitch');
  if(comparison)comparison.insertAdjacentElement('afterend',lean);
+ // Presentation preferences are deliberately independent of the case and its export.
+ const perspectives={
+   management:{name:['Management','Management'],description:['Gesamtwirtschaftlichkeit und Prozesswirkung im Überblick.','Overall economics and process impact at a glance.'],order:['finance','time','recurring','setup']},
+   cfo:{name:['CFO','CFO'],description:['Nettonutzen, ROI und finanzielle Belastung über den gewählten Zeitraum.','Net value, ROI and financial burden over the selected horizon.'],order:['finance','recurring','setup','time']},
+   it:{name:['IT','IT'],description:['Einführung, Technologiekosten und laufender Betrieb zuerst.','Setup, technology costs and recurring operations first.'],order:['setup','recurring','finance','time']},
+   department:{name:['Fachbereich','Business unit'],description:['Menschlicher Bearbeitungsaufwand und laufende Personalkosten zuerst.','Human processing effort and recurring labor costs first.'],order:['time','recurring','finance','setup']}
+ };
+ let perspective='management';
+ const perspectiveBar=document.createElement('div');
+ perspectiveBar.className='customerPerspective';
+ perspectiveBar.innerHTML='<label for="customerPerspective" id="customerPerspectiveLabel"></label><select id="customerPerspective" aria-describedby="customerPerspectiveHint"></select><p id="customerPerspectiveHint"></p>';
+ const perspectiveSelect=perspectiveBar.querySelector('select');
+ for(const key of Object.keys(perspectives)){
+   const option=document.createElement('option');option.value=key;perspectiveSelect.append(option);
+ }
+ perspectiveSelect.value=perspective;
+ lean.before(perspectiveBar);
+ perspectiveSelect.addEventListener('change',()=>{
+   if(!Object.prototype.hasOwnProperty.call(perspectives,perspectiveSelect.value))return;
+   perspective=perspectiveSelect.value;
+   render(); // No engine call, input changes or export mutations.
+ });
+ function renderPerspective(){
+   $('customerPerspectiveLabel').textContent=say('Kundenperspektive','Customer perspective');
+   for(const option of perspectiveSelect.options)option.textContent=say(...perspectives[option.value].name);
+   perspectiveSelect.value=perspective;
+   $('customerPerspectiveHint').textContent=say(...perspectives[perspective].description)+' '+say('Alle Kennzahlen bleiben verfügbar.','All metrics remain available.');
+ }
+
  // Cost provenance belongs in the results panel only, not the input/wizard.
  function attachBreakdown(){layersNode=layersNode||$('guideCostLayers');const root=$('guideCostBreakdownBody');if(root&&layersNode&&layersNode.parentElement!==root)root.appendChild(layersNode);}
  function ruleModel(r,snapshot=null){
@@ -3508,7 +3544,7 @@ body.guideWizard .guideCostMath{display:none!important}
    const assumed=!inputName||setupAssumed||opexAssumed||assumedTasks>0;
    return {ready:validCosts&&isNum(monthBaseline)&&isNum(monthlyTarget)&&isNum(net),human,tech,setup,opex,monthBaseline,monthlyTarget,netMonth,net,roi,assumed,assumedTasks,affectedTasks,setupAssumed,opexAssumed,defaultDays,dayRate,integrations,name,rulesName:name,targets,breakdown};
  }
- function duoRow(label,a,b,scale){const w=x=>isNum(x)?Math.max(0,Math.min(100,x/scale*100))+'%':'0%';return `<div class="guideLeanRow"><span class="label">${label}</span><div class="guideLeanCell"><div>${money(a)}</div><div class="guideLeanTrack"><div class="guideLeanFill" style="width:${w(a)}"></div></div></div><div class="guideLeanCell"><div>${money(b)}</div><div class="guideLeanTrack"><div class="guideLeanFill after" style="width:${w(b)}"></div></div></div></div>`;}
+ function duoRow(label,a,b,scale,format=money){const w=x=>isNum(x)?Math.max(0,Math.min(100,x/scale*100))+'%':'0%';return `<div class="guideLeanRow"><span class="label">${label}</span><div class="guideLeanCell"><div>${format(a)}</div><div class="guideLeanTrack"><div class="guideLeanFill" style="width:${w(a)}"></div></div></div><div class="guideLeanCell"><div>${format(b)}</div><div class="guideLeanTrack"><div class="guideLeanFill after" style="width:${w(b)}"></div></div></div></div>`;}
  function metric(label,value){return `<div class="metric"><span>${label}</span><b>${value}</b></div>`;}
  function kpiCard(label,value,raw,caption,assumed=false){
    const kind=!isNum(raw)?'neutral':raw>0?'positive':raw<0?'negative':'neutral';
@@ -3520,6 +3556,7 @@ body.guideWizard .guideCostMath{display:none!important}
   if(!document.body.classList.contains('guideResults'))return;
   const r=window.latest?.results;if(!r)return;
   attachBreakdown();
+  renderPerspective();
   const isRule=view==='rules',rule=ruleModel(r);
   const rComplete=!(r.errors?.length);
   const todayTech=isNum(r.monthTechBefore)?r.monthTechBefore:($('currentTechMonthly')?.value===''?null:Number($('currentTechMonthly')?.value));
@@ -3546,17 +3583,34 @@ body.guideWizard .guideCostMath{display:none!important}
     isRule?say('Regelbasierte Alternative mit den eingetragenen Zeiten und Kosten.','Rules-based alternative using your entered time and cost figures.'):
     say('Kostenvergleich ist vollständig. Zeitgewinn zählt nur mit seinem wirtschaftlich realisierbaren Anteil.','Cost comparison complete. Saved labor time is monetized only to the extent it can be financially realized.');
   const currentCol=say('Heute','Today');const futureCol=isRule?say('Mit Regeln','With rules'):say('Mit KI','With AI');
-  const topCards=`<div class="guideTopKpis">${kpiCard(isRule?say('Regeln-ROI vs. heute','Rules ROI vs. today'):say('KI-ROI vs. heute','AI ROI vs. today'),ready&&isNum(roi)?number(roi)+' %':'—',ready?roi:null,say('Über '+number(r.horizon)+' Monate','Over '+number(r.horizon)+' months'),isRule&&rule.assumed)}${kpiCard(isRule?say('Nettonutzen Regeln vs. heute','Net value: rules vs. today'):say('Nettonutzen KI vs. heute','Net value: AI vs. today'),ready?money(net):'—',ready?net:null,say('Über den gewählten Zeitraum','Over selected time horizon'),isRule&&rule.assumed)}</div>`;
-  let body=topCards+`<div class="guideLeanBox"><div class="guideLeanHeadline"><h3>${say('Laufende Kosten','Recurring costs')} <span style="color:#987e93;font-weight:600">/ ${say('Monat','month')}</span></h3><p>${say('Einheitliche Skala für alle Balken','One consistent scale for all bars')}</p></div>
+  const roiCard=kpiCard(isRule?say('Regeln-ROI vs. heute','Rules ROI vs. today'):say('KI-ROI vs. heute','AI ROI vs. today'),ready&&isNum(roi)?number(roi)+' %':'—',ready?roi:null,say('Über '+number(r.horizon)+' Monate','Over '+number(r.horizon)+' months'),isRule&&rule.assumed);
+  const netCard=kpiCard(isRule?say('Nettonutzen Regeln vs. heute','Net value: rules vs. today'):say('Nettonutzen KI vs. heute','Net value: AI vs. today'),ready?money(net):'—',ready?net:null,say('Über den gewählten Zeitraum','Over selected time horizon'),isRule&&rule.assumed);
+  const topCards=`<div class="guideTopKpis" data-perspective-section="finance">${perspective==='cfo'?netCard+roiCard:roiCard+netCard}</div>`;
+  const recurring=`<div class="guideLeanBox" data-perspective-section="recurring"><div class="guideLeanHeadline"><h3>${say('Laufende Kosten','Recurring costs')} <span style="color:#987e93;font-weight:600">/ ${say('Monat','month')}</span></h3><p>${say('Einheitliche Skala für alle Balken','One consistent scale for all bars')}</p></div>
    <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${money(beforeMonthly)}</strong><small>${say('Personal + Technologie','Labor + technology')}</small></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${money(afterMonthly)}</strong><small>${say('Personal + Technologie','Labor + technology')}</small></div></div>
-   <div class="guideLeanRows">${duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale)}${duoRow(say('Technologie','Technology'),todayTech,afterTech,scale)}</div>
+   <div class="guideLeanRows">${perspective==='it'?duoRow(say('Technologie','Technology'),todayTech,afterTech,scale)+duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale):duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale)+duoRow(say('Technologie','Technology'),todayTech,afterTech,scale)}</div>
    <p class="guideLeanDriver">ⓘ ${say('Treiber: Vorgänge/Monat × Task-Zeit × Rollenkosten; Technologie: bestehende Tools + zusätzliche Betriebs-, Plattform- und API-Kosten.','Drivers: monthly cases × task minutes × hourly labor rates; technology: existing tools + dedicated, shared-platform and API costs.')}</p>
    ${!isRule&&p.enabled?`<p class="guideLeanDriver">${say('Davon anteiliger Plattformbetrieb','Included shared-platform operations')}: <b>${money(p.allocatedOpex)} / ${say('Monat','month')}</b> · ${say('Eigener KI-Betrieb','Dedicated AI operations')}: ${money(r.costs?.opex)} / ${say('Monat','month')}.</p>`:''}
-   ${!isRule&&$('remainingTechMonthly')?.value===''?`<p class="guideLeanDriver" style="color:#98712a">⚠ ${say('Standardannahme: Bestehende Tools laufen weiter. Eine echte Ablösung rechts unter optionalen Angaben erfassen.','Default: existing tools remain in use. Record any actual replacement in optional inputs.')}</p>`:''}</div>
-   <div class="guideLeanBox"><div class="guideLeanHeadline"><h3>${say('Einmalige Einführungskosten','One-time setup costs')}</h3><p>${say('Keine Vermischung mit monatlichen Kosten','Not mixed into monthly costs')}</p></div>
+   ${!isRule&&$('remainingTechMonthly')?.value===''?`<p class="guideLeanDriver" style="color:#98712a">⚠ ${say('Standardannahme: Bestehende Tools laufen weiter. Eine echte Ablösung rechts unter optionalen Angaben erfassen.','Default: existing tools remain in use. Record any actual replacement in optional inputs.')}</p>`:''}</div>`;
+  const setupBlock=`<div class="guideLeanBox" data-perspective-section="setup"><div class="guideLeanHeadline"><h3>${say('Einmalige Einführungskosten','One-time setup costs')}</h3><p>${say('Keine Vermischung mit monatlichen Kosten','Not mixed into monthly costs')}</p></div>
    <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${money(0)}</strong><small>${say('Keine neue Einführung im Ist-Vergleich','No new setup in current baseline')}</small></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${money(targetSetup)}</strong><small>${isRule?say('Einführung der Regelalternative','Rules solution setup'):say('Use-Case-Einführung + zugeteilter Plattformanteil','Dedicated setup + allocated platform setup')}</small></div></div>
    <div class="guideLeanRows">${duoRow(say('Einführung','Setup'),0,targetSetup,oneScale)}</div>
    ${!isRule&&p.enabled?`<p class="guideLeanDriver">ⓘ ${say('Plattform insgesamt','Full platform')}: ${money(p.setup)} · ${say('davon diesem Use Case zugerechnet','allocated to this use case')}: ${money(p.allocatedSetup)}. ${say('Diese Gesamtkosten nicht doppelt buchen.','Do not count the full platform twice.')}</p>`:''}</div>`;
+
+  // Display the engine's existing human minutes per case. The separate rules
+  // scenario already exposes per-step minutes; sum those solely for display.
+  const baselineMinutes=rComplete&&isNum(r.before)?r.before:null;
+  const targetMinutes=!rComplete?null:isRule
+    ?(rule.ready&&rule.breakdown?.length&&rule.breakdown.every(b=>isNum(b.minutes))?rule.breakdown.reduce((sum,b)=>sum+b.minutes,0):null)
+    :(isNum(r.after)?r.after:null);
+  const timeScale=Math.max(1,baselineMinutes??0,targetMinutes??0);
+  const timeValue=n=>isNum(n)?number(n)+' min':'—';
+  const timeBlock=`<div class="guideLeanBox" data-perspective-section="time"><div class="guideLeanHeadline"><h3>${say('Menschlicher Bearbeitungsaufwand','Human processing effort')}</h3><p>${say('Minuten pro Vorgang','Minutes per case')}</p></div>
+   <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${timeValue(baselineMinutes)}</strong></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${timeValue(targetMinutes)}</strong></div></div>
+   <div class="guideLeanRows">${duoRow(say('Bearbeitungszeit','Processing time'),baselineMinutes,targetMinutes,timeScale,timeValue)}</div>
+   <p class="guideLeanDriver">${say('Zeitgewinn ist nicht automatisch eine Geldeinsparung.','Time saved is not automatically a cash saving.')} ${isNum(r.realization)?say('Finanziell realisierbarer Anteil: ','Financially realizable share: ')+number(r.realization)+' %.':''} ${isRule&&rule.assumed?say('Regel-Szenario mit vorläufigen Annahmen.','Rules scenario with provisional assumptions.'):''}</p></div>`;
+  const sections={finance:topCards,recurring,setup:setupBlock,time:timeBlock};
+  let body=perspectives[perspective].order.map(key=>sections[key]).join('');
   const assumptions=isRule&&rule.assumed?`<div class="guideAutoNote">${say('Transparente vorläufige Annahmen','Transparent provisional assumptions')}: ${say('Für geeignete Tasks zunächst 25 % Zeitersparnis, sonst unverändert','Initially 25% labor-time reduction on eligible tasks, others unchanged')}; ${say('Einführung','setup')} ${number(rule.defaultDays)} ${say('Tage','days')} × ${money(rule.dayRate)} = ${money(rule.defaultDays*rule.dayRate)}; ${say('Betrieb','operations')} ${money(120)} / ${say('Monat','month')}. ${say('Eingetragene eigene Werte überschreiben diese Defaults.','Your entered figures override these defaults.')}</div>`:'';
   body+=assumptions+`<div class="guideLeanStatus ${ready&&!isRule?'success':''}">${note}${isRule?` <button type="button" id="guideOpenRules" class="guideInlineEdit" style="margin:8px 0 0;display:block">${say('Szenarioannahmen rechts bearbeiten','Edit scenario assumptions on the right')}</button>`:''}</div>`;
 
