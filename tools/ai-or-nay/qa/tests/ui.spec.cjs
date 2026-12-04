@@ -192,3 +192,38 @@ test('demo baseline preview fits mobile and localizes',async({page})=>{
  await expect(page.locator('[data-demo-metric="share"]')).toContainText('58 %');
  await page.locator('[data-demo-confirm]').click();await expect(page.locator('body')).toHaveClass(/guideResults/);
 });
+
+test('cost inspector is contextual, editable and dismissible',async({page})=>{
+ await demo(page);
+ const inspector=page.locator('#costInspector');
+ await expect(inspector).toBeHidden();
+ await page.locator('#guideLeanResults [data-cb-open="roi"]').click();
+ await expect(inspector).toBeVisible();
+ await expect(page.locator('#cbExplanation')).toContainText('ROI');
+ const old=await page.evaluate(()=>window.latest.results.currentNet);
+ await inspector.locator('[data-qfield="realization"]').fill('0');
+ await expect.poll(()=>page.evaluate(()=>window.latest.results.currentNet)).toBeLessThan(old);
+ await expect(inspector.locator('[data-qfield="role:1:rate"]')).not.toBeVisible();
+ await page.locator('#cbClose').click();
+ await expect(inspector).toBeHidden();
+ await page.locator('#guideLeanResults [data-cb-open="labor"]').click();
+ await expect(page.locator('#cbExplanation')).toContainText('÷ 60');
+ await expect(inspector.locator('[data-qfield$=":rate"]').first()).toBeVisible();
+ await page.locator('#guideEN').click();
+ await expect(page.locator('#cbTitle')).toHaveText('Labor costs');
+ await page.setViewportSize({width:390,height:844});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
+ await page.locator('#cbClose').focus();await page.keyboard.press('Escape');
+ await expect(inspector).toBeHidden();
+});
+test('cost inspector shows distinct rules scenario without changing AI engine',async({page})=>{
+ await demo(page);
+ const old=await page.evaluate(()=>window.latest.results.currentNet);
+ await page.locator('#compareRules').click();
+ await page.locator('#guideLeanResults [data-cb-open="setup"]').click();
+ await expect(page.locator('#costInspector [data-qfield="rules:setup"]')).toBeVisible();
+ await expect(page.locator('#costInspector [data-qfield="platform:setup"]')).not.toBeVisible();
+ await page.locator('#costInspector [data-qfield="rules:setup"]').fill('1234');
+ await expect(page.locator('#cbExplanation')).toContainText('1.234');
+ expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeCloseTo(old,6);
+});
