@@ -41,3 +41,8 @@ body.guideResults .comparisonSwitch .switch button{flex:1 0 auto;white-space:now
 .uxTourActions button,.uxTourHead button{min-height:42px}
 @media(max-width:540px){#uxResultTour .uxTourCard{padding:15px}#uxResultTour h2{font-size:18px}#uxResultTour p{font-size:13px}}
 @media print{#uxResultNav,#uxResultTour{display:none!important}}
+
+/* Compatible with the separate cost-inspector feature if it is approved later. */
+body.guideResults .cb-tabs,body.guideResults .cb-modal-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+body.guideResults .cb-tab,body.guideResults .cb-view-tab{white-space:nowrap;flex:0 0 auto}
+#guideLeanResults .guideTopKpi{scroll-margin-top:110px}
