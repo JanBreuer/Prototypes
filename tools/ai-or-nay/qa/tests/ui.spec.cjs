@@ -329,3 +329,35 @@ test('task edit shortcuts jump directly to relevant parameters and return to cal
  await d.locator('[data-cb-edit="horizon"]').click();
  await expect(d.locator('[data-qfield="horizon"]')).toBeFocused();
 });
+
+test('hover is exclusive and financial totals drill down within a single dialog',async({page},info)=>{
+ await demo(page);await page.locator('#guideLeanResults [data-cb-open="net"]').click();
+ const value=page.locator('#cbExplanation [data-cb-measure="value"]');
+ const labor=page.locator('#cbExplanation [data-cb-measure="labor-savings-horizon"]');
+ await value.focus();
+ await expect(page.locator('#cbExplanation .cb-tooltip:visible')).toHaveCount(1);
+ await labor.hover();
+ await expect(page.locator('#cbExplanation .cb-tooltip:visible')).toHaveCount(1);
+ await expect(page.locator('#cbExplanation .cb-tip-active .cb-tooltip')).toContainText('Personalkostenvorteil');
+ await page.keyboard.press('Escape');
+ await expect(page.locator('#cbExplanation .cb-tooltip:visible')).toHaveCount(0);
+ await page.locator('#cbExplanation [data-cb-measure="net-total"]').first().click();
+ const d=page.locator('#cbDialog');
+ await expect(d.locator('#cbDialogTitle')).toHaveText('Nettonutzen');
+ await d.locator('[data-cb-child-measure="value"]').click();
+ await expect(d.locator('#cbDialogTitle')).toHaveText('Gesamtnutzen');
+ await d.locator('[data-cb-child-measure="labor-savings-horizon"]').click();
+ await expect(d.locator('.cb-task-choice').first()).toBeVisible();
+ await d.locator('.cb-task-choice').first().click();
+ await expect(d.locator('.cb-time-grid')).toBeVisible();
+ await d.locator('[data-cb-action="overview"]').last().click();
+ await d.locator('[data-cb-action="drill-back"]').click();
+ await expect(d.locator('#cbDialogTitle')).toHaveText('Gesamtnutzen');
+ await d.locator('[data-cb-action="drill-back"]').click();
+ await d.locator('[data-cb-child-measure="investment"]').click();
+ await expect(d.locator('#cbDialogTitle')).toHaveText('Investition');
+ await page.screenshot({path:info.outputPath('cost-dialog-investment-drilldown.png')});
+ await d.locator('[data-cb-child-measure="setup-total"]').click();
+ await expect(d.locator('#cbDialogTitle')).toHaveText('Einführungskosten');
+ await expect(page.locator('dialog[open]')).toHaveCount(1);
+});
