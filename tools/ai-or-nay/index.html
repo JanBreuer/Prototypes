@@ -2412,13 +2412,13 @@ function missingRequired(){
 function showRequiredFeedback(scroll=false){
  const holder=g('guideRequiredFeedback');if(!holder)return;
  const items=missingRequired();const valid=stageValid();
- g('guidedRoot')?.querySelectorAll('.guideMissingField').forEach(el=>el.classList.remove('guideMissingField'));
- items.forEach(item=>{const el=g('guidedRoot')?.querySelector(item.selector);if(el&&el.offsetParent!==null)el.classList.add('guideMissingField');});
+ g('guidedRoot')?.querySelectorAll('.guideMissingField').forEach(el=>{el.classList.remove('guideMissingField');el.removeAttribute('aria-invalid');});
+ items.forEach(item=>{const el=g('guidedRoot')?.querySelector(item.selector);if(el&&el.offsetParent!==null){el.classList.add('guideMissingField');if(el.matches('input,select,textarea'))el.setAttribute('aria-invalid','true');}});
  holder.hidden=valid;
  holder.innerHTML=valid?'':`<div class="guideMissingHeading">⚠ ${tr('Noch erforderlich, um fortzufahren','To continue, please complete')} (${items.length})</div><div class="guideMissingList">${items.map((item,i)=>`<button type="button" data-guide-missing="${i}">${clean(item.label)} ↗</button>`).join('')}</div><p class="guideMissingHint">${tr('Nur Pflichtfelder dieser Seite. Advanced ist vollständig freiwillig.','Only required inputs on this page. Advanced fields are completely optional.')}</p>`;
  g('gNext')?.setAttribute('data-incomplete',String(!valid));
  g('gNext')?.classList.toggle('needsInput',!valid);
- if(scroll&&items.length){const target=g('guidedRoot')?.querySelector(items[0].selector);if(target){target.scrollIntoView({block:'center',behavior:'smooth'});target.classList.add('guideAttention');setTimeout(()=>target.classList.remove('guideAttention'),1500);}}
+ if(scroll&&items.length){const target=g('guidedRoot')?.querySelector(items[0].selector);if(target){target.scrollIntoView({block:'center',behavior:'smooth'});const field=target.matches('input,select,textarea,button')?target:target.querySelector('input:not([type=hidden]),select,textarea,button');field?.focus({preventScroll:true});target.classList.add('guideAttention');setTimeout(()=>target.classList.remove('guideAttention'),1500);}}
 }
 function mobileGuided(){return window.matchMedia('(max-width:700px)').matches&&document.body.classList.contains('guideWizard');}
 function updateMobileGuideDock(){
@@ -3074,10 +3074,11 @@ function showDemoPicker(){
  dialog.dataset.stage='selection';
  const label={positive:tr('Klar positiv','Clearly positive'),borderline:tr('Grenzwertig','Borderline'),negative:tr('Negativ','Negative')};
  const local=x=>x[L()==='en'?1:0];
- const money=n=>new Intl.NumberFormat(L()==='en'?'en-IE':'de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+ const demoIcons={it:'M5 5h14v11H5z M9 20h6 M12 16v4',meeting:'M5 5h14v10H9l-4 4z M9 9h6',customer:'M4 13v-2a8 8 0 0 1 16 0v2 M4 13h4v5H4z M16 13h4v5h-4z M16 20h-4',software:'M8 6l-5 6 5 6 M16 6l5 6-5 6 M14 4l-4 16',invoice:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',ba:'M4 19V5h16 M8 15l4-4 3 2 5-6',knowledge:'M4 5h7v14H4z M13 5h7v14h-7z',report:'M5 3h10l4 4v14H5z M9 16v-4 M13 16V9 M16 16v-3',bid:'M4 8h16v12H4z M8 8V5h8v3 M4 13h16',contract:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4',hr:'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-3a6 6 0 0 1 12 0v3 M16 6h5 M18 3v6',quality:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M8 12l3 3 5-6'};
+ const illustration=c=>'<span class="uxDemoIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(demoIcons[c.id]||demoIcons.report)+'"/></svg></span>';
  dialog.innerHTML=`<div class="demoPickerHeader"><h2 id="demoPickerTitle">${tr('Demo-Use-Case auswählen','Choose a demo use case')}</h2><button type="button" data-demo-close aria-label="${tr('Schließen','Close')}">×</button></div>
- <p class="demoPickerNote">${tr('Alle Werte sind illustrative Annahmen, keine Kunden- oder Benchmarkdaten. Einstufung bezieht sich auf KI vs. heute über 24 Monate (grenzwertig: ROI innerhalb ±15 %). Erst die Berechnung ersetzt die aktuellen Eingaben; bei Bedarf vorher speichern.','All values are illustrative assumptions, not customer or benchmark data. Categories refer to AI vs. today over 24 months (borderline: ROI within ±15%). Calculating replaces current inputs; save first if needed.')}</p>
- ${Object.entries(label).map(([band,title])=>`<section class="demoPickerGroup"><h3>${title}</h3><div class="demoPickerGrid">${demoCases.filter(c=>c.band===band).map(c=>`<button type="button" data-demo-case="${c.id}"><strong>${clean(local(c.name))}</strong><small>${clean(local(c.area))} · ${c.volume.toLocaleString(L())} ${tr('Teamvorgänge/Monat','team cases/month')} · ${c.team} ${tr('Personen (Annahme)','people (assumed)')}</small><span>${clean(local(c.description))}</span><small>${money(c.setup)} ${tr('Einführung','setup')} · ${money(c.ops+c.fee)}${tr('/Monat KI-Betrieb','/month AI operations')}</small></button>`).join('')}</div></section>`).join('')}
+ <p class="demoPickerNote">${tr('Fiktive Szenarien · KI vs. heute, 24 Monate · grenzwertig: ±15 % ROI. Erst die Berechnung ersetzt deine Eingaben.','Illustrative scenarios · AI vs. today, 24 months · borderline: ±15% ROI. Calculating replaces your inputs.')}</p>
+ ${Object.entries(label).map(([band,title])=>`<section class="demoPickerGroup"><h3>${title}</h3><div class="demoPickerGrid">${demoCases.filter(c=>c.band===band).map(c=>`<button type="button" data-demo-case="${c.id}">${illustration(c)}<span class="uxDemoCopy"><strong>${clean(local(c.name))}</strong><small>${clean(local(c.area))}</small><small>${c.volume.toLocaleString(L())} ${tr('Fälle/Monat','cases/month')} · ${c.team} ${tr('Personen','people')}</small></span><span class="uxDemoArrow" aria-hidden="true">›</span></button>`).join('')}</div></section>`).join('')}
  <p class="demoPickerNote">${tr('Alle Parameter sind nach dem Laden frei editierbar.','All parameters are editable after loading.')}</p>`;
  dialog.querySelector('[data-demo-close]').onclick=()=>dialog.close();
  dialog.querySelectorAll('[data-demo-case]').forEach(button=>button.onclick=()=>{const c=demoCases.find(x=>x.id===button.dataset.demoCase);showDemoPreview(dialog,c);});
@@ -3087,7 +3088,7 @@ function showDemoPicker(){
 
 function quickField(key,title,value,type='number',opts=null,extra=''){
  const entry=opts?`<select data-qfield="${clean(key)}">${opts.map(([v,label])=>`<option value="${clean(v)}" ${String(v)===String(value)?'selected':''}>${clean(label)}</option>`).join('')}</select>`:`<input type="${type}" data-qfield="${clean(key)}" value="${clean(value??'')}" ${type==='number'?'min="0"':''} ${extra}>`;
- return `<div class="guideQfield"><label>${clean(title)}</label>${entry}</div>`;
+ const id="quick-"+encodeURIComponent(key);return `<div class="guideQfield"><label for="${id}">${clean(title)}</label>${entry.replace("data-qfield=",`id="${id}" data-qfield=`)}</div>`;
 }
 function buildQuick(){
  const quick=g('guideQuick');if(!quick)return;
@@ -3107,12 +3108,13 @@ function buildQuick(){
    const humanPct=t.before>0&&t.future!==null?Math.round(t.future/t.before*100):null;
    const remainOpts=[[100,'0% / 100%'],[75,'25% / 75%'],[50,'50% / 50%'],[25,'75% / 25%'],[0,'100% / 0%']];
    const aiSaved=humanPct===null?null:Math.max(0,Math.min(100,100-humanPct));
-   const rateOption=ai?`<div class="guideQfield guideSplitQuick"><label>${tr('Zukünftige Arbeitsverteilung: KI vs. Mensch','Future distribution: AI vs. human work')}</label><strong data-quick-split="${t.id}">${splitText(t.before,aiSaved)}</strong><input type="range" min="0" max="100" step="5" value="${aiSaved??50}" data-qfield="step:${t.id}:aiSavedPct" aria-label="${tr('KI-Anteil der Arbeitszeit','Automated share of work')}"><div class="guideSplitLegend"><span>0% KI</span><span>50 / 50</span><span>100% KI</span></div></div>`:rules?quickField('step:'+t.id+':rules',tr('Regelbasierte Restzeit (min)','Time remaining with rules (min)'),t.rules,'number',null,'step="0.1"'):'';
+   const rateOption=timeMode==='staff'?(ai?quickField('step:'+t.id+':savedPct',tr('KI-Zeitersparnis (%)','AI time savings (%)'),t.savedPct,'number',null,'max="100" step="1"'):rules?quickField('step:'+t.id+':rulesSavedPct',tr('Regel-Zeitersparnis (%)','Rules time savings (%)'),t.rulesSavedPct,'number',null,'max="100" step="1"'):''):ai?`<div class="guideQfield guideSplitQuick"><label>${tr('Zukünftige Arbeitsverteilung: KI vs. Mensch','Future distribution: AI vs. human work')}</label><strong data-quick-split="${t.id}">${splitText(t.before,aiSaved)}</strong><input type="range" min="0" max="100" step="5" value="${aiSaved??50}" data-qfield="step:${t.id}:aiSavedPct" aria-label="${tr('KI-Anteil der Arbeitszeit','Automated share of work')}"><div class="guideSplitLegend"><span>0% KI</span><span>50 / 50</span><span>100% KI</span></div></div>`:rules?quickField('step:'+t.id+':rules',tr('Regelbasierte Restzeit (min)','Time remaining with rules (min)'),t.rules,'number',null,'step="0.1"'):'';
    const modelField=ai?`<div class="guideQuickGrid">${quickField('step:'+t.id+':billing',tr('KI-Abrechnung','AI billing'),t.model==='contract'?'contract':'token','select',billingOpts)}${t.model==='contract'?'':quickField('step:'+t.id+':model',tr('KI-Modell','AI model'),t.model,'select',modelOpts)}</div>`:'';
    return `<div class="guideTask"><div class="guideTaskTop"><b>${tr('Task','Task')} ${i+1}</b><button class="quickRemove" type="button" data-quick-action="removeTask" data-stepid="${t.id}" ${steps.length<=1?'disabled':''}>× ${tr('Entfernen','Remove')}</button></div>
     ${quickField('step:'+t.id+':name',tr('Task-Bezeichnung','Task name'),t.name,'text')}
     <div class="guideQuickGrid">${quickField('step:'+t.id+':before',tr('Heute (min / Vorgang)','Today (min / case)'),t.before,'number',null,'step="0.1"')}${quickField('step:'+t.id+':mode',tr('Künftige Bearbeitung','Future approach'),t.mode,'select',modeOpts)}</div>
-    ${rateOption?`<div class="guideQuickGrid">${rateOption}</div>`:''}${modelField}
+    ${timeMode==='staff'?quickField('step:'+t.id+':effortShare',tr('Task-Anteil an Rollenzeit (%)','Task share of role time (%)'),t.effortShare,'number',null,'max="100" step="1"'):''}
+    ${rateOption?`<div class="guideQuickGrid">${rateOption}</div>`:''}${ai?quickField('step:'+t.id+':share',tr('KI-Nutzungsanteil (%)','AI usage share (%)'),t.share,'number',null,'max="100" step="1"'):''}${modelField}
     </div>`;
   }).join('');
   return `<details class="guideRoleGroup" data-roleid="${p.id}" open><summary><b>👤 ${clean(p.name||tr('Neue Mitarbeiterrolle','New employee role'))}</b><small>${ownSteps.length} ${tr('Tasks','tasks')}</small></summary><div class="guideRoleBody">
@@ -3180,7 +3182,7 @@ function tweak(field,value){const v=num(value);
   else if(key==='humanPct')t.future=t.before===null||v===null?null:+(t.before*v/100).toFixed(3);else if(key==='aiSavedPct'){t.share=t.share??100;t.future=t.before===null||v===null?null:+(t.before*(100-v)/100).toFixed(3);}
   else if(key==='model')t.model=value;
   else if(key==='before'){const old=t.before,remainingShare=old>0&&t.future!==null?t.future/old:null;t.before=v;if(v!==null&&remainingShare!==null)t.future=+(v*remainingShare).toFixed(3);}
-  else if(['future','share','rules'].includes(key))t[key]=v;}
+  else if(['future','share','rules','savedPct','rulesSavedPct','effortShare'].includes(key)){if(['share','savedPct','rulesSavedPct','effortShare'].includes(key)&&v!==null&&(v<0||v>100))return;t[key]=v;}}
  else if(field.startsWith('platform:')){const key=field.split(':')[1],id=key==='mode'?'portfolioMode':key==='count'?'portfolioCount':key==='setup'?'portfolioSetup':'portfolioOpex';g(id).value=value;}
  else if(field==='tech:current')g('currentTechMonthly').value=value;
  else if(field==='single:complexity')g('complexity').value=value;
@@ -3502,7 +3504,7 @@ body.guideWizard .guideCostMath{display:none!important}
  // A native modal makes everything outside it inert. Move the one launcher
  // into the active modal so it remains usable there, even after innerHTML updates.
  function syncPersonaHost(){
-   const modal=[...document.querySelectorAll('dialog[open]')].filter(d=>d!==personaDialog).at(-1);
+   const modal=[...document.querySelectorAll('dialog[open]')].filter(d=>d!==personaDialog&&d.id!=='uxResultTour').at(-1);
    const host=modal||document.body;
    if(personaOpen.parentNode!==host)host.append(personaOpen);
  }
@@ -3726,8 +3728,9 @@ refresh();
 <!-- Portfolio introduction: presentation only; no change to business logic. -->
 <link rel="stylesheet" href="../../assets/css/tool-intro.css">
 <script src="../../data/projects.js"></script>
-<script src="../../assets/js/tool-intro.js" data-tool="ai-or-nay"></script>
 <script src="operator-guidance.js"></script>
 <link rel="stylesheet" href="cost-breakdown.css">
 <script src="cost-breakdown.js"></script>
+<link rel="stylesheet" href="ui-overhaul.css">
+<script src="ui-overhaul.js"></script>
 </body></html>

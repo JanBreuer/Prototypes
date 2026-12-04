@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs/promises');
 const URL='/tools/ai-or-nay/';
 async function open(page) {
-  await page.addInitScript(() => localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1'));
+  await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:setup-tour:v1','done');localStorage.setItem('ai-or-nay:results-tour:v1','done');});
   await page.goto(URL);
   await expect(page.locator('#guideTop')).toBeVisible();
 }
@@ -21,14 +21,15 @@ async function download(page,action) {
 }
 test('first visit intro opens and can be dismissed',async({page})=>{
   await page.goto(URL);
-  await expect(page.locator('.intro-overlay')).toBeVisible();
-  await page.locator('[data-intro-dismiss]').click();
-  await expect(page.locator('.intro-overlay')).toBeHidden();
+  const tour=page.locator('#uxResultTour[data-tour-mode="setup"]');
+  await expect(tour).toBeVisible();
+  await tour.locator('[data-tour="skip"]').click();
+  await expect(tour).toBeHidden();
   await expect(page.locator('#guidedRoot')).toBeVisible();
 });
 test('intro dismissal persists across reload',async({page})=>{
-  await page.goto(URL); await page.locator('[data-intro-dismiss]').click();
-  await page.reload(); await expect(page.locator('.intro-overlay')).toBeHidden();
+  await page.goto(URL); await page.locator('#uxResultTour [data-tour="skip"]').click();
+  await page.reload(); await expect(page.locator('#uxResultTour')).toBeHidden();
 });
 test('blank wizard blocks progression',async({page})=>{
   await open(page); await page.locator('#gNext').click();
@@ -144,7 +145,9 @@ test('demo picker cancels without replacement and supports editing on mobile',as
  expect(await page.evaluate(()=>document.querySelector('#demoCasePicker').scrollWidth)).toBeLessThanOrEqual(390);
  await page.keyboard.press('Escape');await expect(page.locator('#demoCasePicker')).not.toBeVisible();
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeCloseTo(old,6);
- await page.locator('.cb-toolbar [data-cb-open="all"]').click();
+ await page.locator('[data-cb-time="time-today"]').first().click();
+ await page.locator('#cbDialog [data-cb-action="parameters"]').click();
+ await page.locator('#cbAllParams').click();
  await page.locator('#guideQuick [data-qfield="volume"]').fill('1300');
  await page.locator('#cbDialogClose').click();
  await expect.poll(()=>page.evaluate(()=>window.latest.results.vol)).toBe(1300);
@@ -250,7 +253,7 @@ test('horizon and exact clicked measure stay consistent with engine and hover',a
  const horizon=page.locator('#cbHorizon');
  await expect(horizon).toBeVisible();
  const initial=await page.evaluate(()=>window.latest.results);
- await horizon.selectOption('12');
+ await horizon.fill('12');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(12);
  const r=await page.evaluate(()=>window.latest.results);
  expect(r.currentMonthNet).toBeCloseTo(initial.currentMonthNet,6);
@@ -268,7 +271,7 @@ test('horizon and exact clicked measure stay consistent with engine and hover',a
  await page.locator('[data-cb-measure="operations-horizon"]').click();
  expect(Number(await page.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(r.monthAiOpex*12,6);
  await page.locator('#cbDialogClose').click();
- await horizon.selectOption('60');
+ await horizon.press('End');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.horizon)).toBe(60);
  await page.locator('#guideEN').click();
  await expect(page.locator('#cbHorizonLabel')).toHaveText('Time horizon');

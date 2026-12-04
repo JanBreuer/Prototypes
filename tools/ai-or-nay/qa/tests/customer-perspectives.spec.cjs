@@ -5,7 +5,7 @@ const snapshot=page=>page.evaluate(()=>JSON.stringify({input:serialize(),result:
 const launch=page=>page.locator('#customerPersonaOpen');
 const popup=page=>page.locator('#customerPersonaDialog');
 async function open(page){
- await page.addInitScript(()=>localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1'));
+ await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:setup-tour:v1','done');localStorage.setItem('ai-or-nay:results-tour:v1','done');});
  await page.goto('/tools/ai-or-nay/');
  await page.locator('#guideDE').click();
  await expect(launch(page)).toBeVisible();
@@ -46,7 +46,9 @@ test('perspectives reorder results without modifying calculations or inputs',asy
  await page.locator('#guideEN').click();await expect(launch(page)).toHaveAttribute('aria-label','Change customer perspective: Business unit');
  await expect(page.locator('[data-perspective-section="time"] h3')).toHaveText('Human processing effort');
  await page.locator('#compareToday').click();
- await page.locator('.cb-toolbar [data-cb-open="all"]').click();
+ await page.locator('[data-cb-time="time-today"]').first().click();
+ await page.locator('#cbDialog [data-cb-action="parameters"]').click();
+ await page.locator('#cbAllParams').click();
  await page.locator('#guideQuick [data-qfield="volume"]').fill('1300');
  await page.locator('#guideQuick [data-qfield="volume"]').press('Tab');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.vol)).toBe(1300);
