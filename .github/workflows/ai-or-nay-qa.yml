@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [develop, main]
   push:
-    branches: [develop, 'feature/ai-or-nay-*', 'fix/ai-or-nay-*']
+    branches: [develop, 'feature/customer-perspectives', 'feature/ai-or-nay-*', 'fix/ai-or-nay-*']
   workflow_dispatch:
 permissions:
   contents: read
@@ -73,6 +73,7 @@ jobs:
       (github.head_ref == 'feature/demo-use-cases' ||
       github.head_ref == 'feature/operator-guidance' ||
       github.head_ref == 'feature/roi-sensitivity' ||
+      github.head_ref == 'feature/customer-perspectives' ||
       startsWith(github.head_ref, 'feature/ai-or-nay-') ||
       startsWith(github.head_ref, 'fix/ai-or-nay-') ||
       (github.head_ref == 'develop' && github.base_ref == 'main')) }}
