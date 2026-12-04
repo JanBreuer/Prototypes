@@ -42,3 +42,5 @@ body.guideResults #guideLeanDetail{display:none!important}
 #guideQuick.cb-context>.guideKicker,#guideQuick.cb-context>h2,#guideQuick.cb-context>p,#guideQuick.cb-context>.guideQuickActions,#guideQuick.cb-context .guideQuickActions,#guideQuick.cb-context .quickRemove,#guideQuick.cb-context #guideRulesKpis,#guideQuick.cb-context [data-quick-action=showRules]{display:none!important}
 @media(max-width:1000px){body.guideResults.cb-open #inputView>#costInspector{display:block!important;width:100%;scroll-margin-top:85px}body.guideResults #inputView>.right{width:100%}.cb-row strong{white-space:normal;text-align:right}}
 @media print{body.guideResults #inputView>#costInspector,.cb-toolbar,.cb-link{display:none!important}}
+
+.guideLeanRow[data-cb-target]{cursor:pointer;border-radius:8px}.guideLeanRow[data-cb-target]:hover{background:#f8edf5}.guideTopKpi.cb-selected,.guideLeanRow.cb-selected,.guideLeanBox.cb-selected{outline:2px solid #e20074;outline-offset:2px}

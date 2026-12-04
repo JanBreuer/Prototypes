@@ -16,7 +16,7 @@ left.id='costInspector';
 left.setAttribute('aria-label',t('Ergebnisdetails','Result details'));
 const head=document.createElement('section');
 head.id='costInspectorHead';
-head.innerHTML='<div class="cb-heading"><h2 id="cbTitle" tabindex="-1"></h2><button type="button" id="cbClose" class="cb-close">×</button></div><div id="cbTabs" class="cb-tabs"></div><div id="cbExplanation"></div><div id="cbFields"></div><h3 id="cbEditTitle"></h3>';
+head.innerHTML='<div class="cb-heading"><h2 id="cbTitle" tabindex="-1"></h2><button type="button" id="cbClose" class="cb-close">×</button></div><div id="cbTabs" class="cb-tabs"></div><div id="cbExplanation"></div><h3 id="cbEditTitle"></h3><div id="cbFields"></div>';
 left.prepend(head);
 const toolbar=document.createElement('div');toolbar.className='cb-toolbar';
 const all=document.createElement('button');all.type='button';all.dataset.cbOpen='all';all.className='cb-link';toolbar.append(all);result.before(toolbar);
@@ -47,10 +47,12 @@ function refreshTriggers(){
  trigger(boxes[0]?.querySelector('.guideLeanHeadline'),'recurring',t('Details ↗','Details ↗'));
  const rows=boxes[0]?.querySelectorAll('.guideLeanRow .label')||[];
  trigger(rows[0],'labor',t('Details ↗','Details ↗'));trigger(rows[1],'tech',t('Details ↗','Details ↗'));
+ if(rows[0])rows[0].closest('.guideLeanRow').dataset.cbTarget='labor';if(rows[1])rows[1].closest('.guideLeanRow').dataset.cbTarget='tech';
  trigger(boxes[1]?.querySelector('.guideLeanHeadline'),'setup',t('Details ↗','Details ↗'));
  if(boxes[1])boxes[1].dataset.cbTarget='setup';
  if(boxes[0])boxes[0].dataset.cbTarget='recurring';
  const rules=$('guideOpenRules');if(rules)rules.dataset.cbOpen='all';
+ result.querySelectorAll('[data-cb-target]').forEach(el=>el.classList.toggle('cb-selected',el.dataset.cbTarget===selected));
  document.querySelectorAll('[data-cb-open]').forEach(b=>{b.setAttribute('aria-controls','costInspector');b.setAttribute('aria-expanded',String(selected===b.dataset.cbOpen));});
 }
 function explain(r,rule){
@@ -99,7 +101,7 @@ function explain(r,rule){
    row(root,t('Verbleibende Tools','Retained tools'),eur(newTech-op),$('remainingTechMonthly')?.value===''?t('Annahme: unverändert','Assumption: unchanged'):null);
    row(root,t('Eigener KI-Betrieb (inkl. separatem Vertrag)','Dedicated AI operations (incl. separate contract)'),eur(r.costs.opex));
    if(p.enabled)row(root,t('Anteiliger Plattformbetrieb','Allocated platform operations'),eur(p.allocatedOpex),eur(p.opex)+' × '+fmt(p.share*100)+' %');
-   row(root,t('Variable API-Kosten','Variable API costs'),eur(r.inference/h),fmt(r.vol)+' × '+eur(r.requestPerProcess)+' '+t('pro Vorgang (gerundet)','per case (rounded)'));
+   row(root,t('Variable API-Kosten','Variable API costs'),eur(r.inference/h),fmt(r.vol)+' × '+fmt(r.requestPerProcess,8)+' € '+t('pro Vorgang (gerundet)','per case (rounded)'));
   }
   bars(root,[[t('Heute pro Monat','Today per month'),oldTech],[t('Zukunft pro Monat','Future per month'),newTech]]);
   formula(root,t('Technologiekosten pro Monat','Technology costs per month'),eur(newTech));
@@ -170,7 +172,9 @@ function filterQuick(){
  for(const field of quick.querySelectorAll('.guideQfield')){
   const key=field.querySelector('[data-qfield]')?.dataset.qfield||'';
   let keep=isAll||((financial||labor)&&['volume','realization'].includes(key))||(financial&&key==='horizon');
-  if(labor&&(/^(role:|step:)/.test(key)))keep=true;
+  if(labor&&key.startsWith('role:'))keep=true;
+  if(labor&&key.startsWith('step:')&&!/:(billing|model)$/.test(key)&&(!ruleView||/:(before|mode|name)$/.test(key)))keep=true;
+  if(!ruleView&&tech&&key.startsWith('step:')&&/:(name|billing|model)$/.test(key))keep=true;
   if(ruleView&&labor&&key.startsWith('rules:step:'))keep=true;
   if(ruleView&&tech&&key==='rules:opex')keep=true;
   if(ruleView&&setup&&key==='rules:setup')keep=true;
@@ -180,7 +184,7 @@ function filterQuick(){
   if(!ruleView&&tech&&key==='volume')keep=true;
   hide(field,!keep);
  }
- for(const group of quick.querySelectorAll('.guideRoleGroup'))hide(group,!isAll&&!labor);
+ for(const group of quick.querySelectorAll('.guideRoleGroup'))hide(group,!isAll&&!labor&&!(tech&&!ruleView));
  hide(rules,!isAll&&!(ruleView&&(labor||tech||setup)));hide(costs,!isAll&&(ruleView||!(tech||setup)));
  hide($('guideInfrastructureOptions'),!isAll);hide($('guideFullDetails'),!isAll);hide($('guideFAQSummary')?.closest('details'),!isAll);
  if(!isAll){if(rules&&!rules.classList.contains('cb-hide'))rules.open=true;if(costs&&!costs.classList.contains('cb-hide'))costs.open=true;}
