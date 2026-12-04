@@ -82,23 +82,24 @@ function trigger(parent,key,amount){
 function refreshTriggers(){
  all.textContent=t('Parameter bearbeiten','Edit parameters');all.setAttribute('aria-haspopup','dialog');
  toolbar.hidden=!document.body.classList.contains('guideResults');horizonBar.hidden=toolbar.hidden;
- const cards=result.querySelectorAll('.guideTopKpi');
- trigger(cards[0],'roi',cards[0]?.querySelector('.guideTopKpiNumber'));
- trigger(cards[1],'net',cards[1]?.querySelector('.guideTopKpiNumber'));
- const boxes=result.querySelectorAll('.guideLeanBox');
- if(boxes[0]){
-  for(const col of boxes[0].querySelectorAll('.guideLeanCol'))trigger(col,'recurring',col.querySelector('strong'));
-  const rows=boxes[0].querySelectorAll('.guideLeanRow');
-  for(const [i,key] of [[0,'labor'],[1,'tech']])if(rows[i]){
-   rows[i].dataset.cbTarget=key;
-   for(const cell of rows[i].querySelectorAll('.guideLeanCell'))trigger(cell,key,cell.firstElementChild);
-  }
-  boxes[0].dataset.cbTarget='recurring';
+ // The persona view can reorder both cards and cost rows. Use semantic keys, never positions.
+ for(const key of ['roi','net']){
+  const card=result.querySelector('.guideTopKpi[data-cost-key="'+key+'"]');
+  trigger(card,key,card?.querySelector('.guideTopKpiNumber'));
  }
- if(boxes[1]){
-  boxes[1].dataset.cbTarget='setup';
-  trigger(boxes[1],'setup',boxes[1].querySelector('.guideLeanCol.future strong'));
-  for(const cell of boxes[1].querySelectorAll('.guideLeanCell'))trigger(cell,'setup',cell.firstElementChild);
+ const recurring=result.querySelector('[data-perspective-section="recurring"]');
+ const setupBox=result.querySelector('[data-perspective-section="setup"]');
+ if(recurring){
+  for(const col of recurring.querySelectorAll('.guideLeanCol'))trigger(col,'recurring',col.querySelector('strong'));
+  for(const key of ['labor','tech']){
+   const row=recurring.querySelector('.guideLeanRow[data-cost-key="'+key+'"]');if(!row)continue;
+   row.dataset.cbTarget=key;for(const cell of row.querySelectorAll('.guideLeanCell'))trigger(cell,key,cell.firstElementChild);
+  }
+  recurring.dataset.cbTarget='recurring';
+ }
+ if(setupBox){
+  setupBox.dataset.cbTarget='setup';trigger(setupBox,'setup',setupBox.querySelector('.guideLeanCol.future strong'));
+  for(const cell of setupBox.querySelectorAll('.guideLeanCell'))trigger(cell,'setup',cell.firstElementChild);
  }
  const rules=$('guideOpenRules');if(rules)rules.dataset.cbOpen='all';
  result.querySelectorAll('[data-cb-target]').forEach(el=>el.classList.toggle('cb-selected',el.dataset.cbTarget===selected));

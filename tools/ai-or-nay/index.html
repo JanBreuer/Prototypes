@@ -3385,6 +3385,28 @@ body.guideResults .comparisonSwitch .comparisonHeading{display:none}
 body.guideResults .comparisonSwitch .comparisonExplainer{font-size:11px;margin:7px 2px 0}
 body.guideResults .comparisonSwitch .switch{width:100%;display:grid;grid-template-columns:1fr 1fr}
 .guideLeanResults{margin-top:4px;display:grid;gap:15px}
+#customerPersonaOpen{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483100;width:54px;height:54px;min-width:54px;min-height:54px;display:grid;place-items:center;padding:0;border:1px solid #e20074;border-radius:50%;background:#fff;color:#c60069;box-shadow:0 5px 22px #30162b24;cursor:pointer}
+#customerPersonaOpen:hover{background:#fff0f7}
+#customerPersonaOpen svg{width:30px;height:30px;pointer-events:none}
+#customerPersonaOpen:focus-visible,#customerPersonaDialog button:focus-visible{outline:3px solid #7210ad;outline-offset:3px}
+#customerPersonaDialog{box-sizing:border-box;width:min(510px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #e4dce7;border-radius:20px;padding:20px;color:#31253a;background:#fff;box-shadow:0 16px 70px #30162b44}
+#customerPersonaDialog::backdrop{background:#24182c70}
+#customerPersonaDialog .personaHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#customerPersonaDialog h2{font-size:20px;line-height:1.25;margin:0 0 5px}
+#customerPersonaDialog p{font-size:12px;line-height:1.5;color:#65596c;margin:0 0 12px}
+#customerPersonaClose{border:1px solid #e4dce7;border-radius:10px;background:#fff;color:#31253a;width:40px;height:40px;flex:none;font-size:23px;padding:0}
+.customerPersonaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#customerPersonaDialog .personaCard{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:13px 10px 12px;min-height:148px;border:1px solid #e4dce7;border-radius:14px;background:#fff;color:#31253a;cursor:pointer;text-align:center;white-space:normal}
+#customerPersonaDialog .personaCard:hover{border-color:#e20074;background:#fff8fc}
+#customerPersonaDialog .personaCard[aria-pressed="true"]{border:2px solid #b70066;padding:12px 9px 11px;background:#fff0f7}
+#customerPersonaDialog .personaCard svg{width:74px;height:74px;display:block}
+#customerPersonaDialog .personaCard strong{font-size:15px;line-height:1.25}
+#customerPersonaDialog .personaCard small{font-size:11px;line-height:1.3;font-weight:500;color:#65596c}
+.personaCheck{position:absolute;top:8px;right:9px;display:none;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;background:#b70066;font-size:13px}
+.personaCard[aria-pressed="true"] .personaCheck{display:grid}
+@media(max-width:650px){body.guideWizard #customerPersonaOpen{bottom:calc(78px + env(safe-area-inset-bottom,0px))}body.guideWizard dialog #customerPersonaOpen,body.guideResults dialog #customerPersonaOpen{bottom:calc(78px + env(safe-area-inset-bottom,0px))}#customerPersonaDialog{padding:15px}#customerPersonaDialog .personaCard{min-height:132px}#customerPersonaDialog .personaCard svg{width:62px;height:62px}}
+@media print{#customerPersonaOpen,#customerPersonaDialog{display:none!important}}
+
 .guideLeanHeadline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .guideLeanHeadline h3{margin:0;font-size:15px;color:#251936}
 .guideLeanHeadline p{margin:0;color:#786b80;font-size:11px}
@@ -3455,6 +3477,60 @@ body.guideWizard .guideCostMath{display:none!important}
  let layersNode=null;
  const panel=document.querySelector('.resultsPanel');const comparison=panel?.querySelector('.comparisonSwitch');
  if(comparison)comparison.insertAdjacentElement('afterend',lean);
+ // Presentation preferences are deliberately independent of the case and its export.
+ const perspectives={
+   management:{name:['Management','Management'],description:['Gesamtwirtschaftlichkeit und Prozesswirkung im Überblick.','Overall economics and process impact at a glance.'],order:['finance','time','recurring','setup']},
+   cfo:{name:['CFO','CFO'],description:['Nettonutzen, ROI und finanzielle Belastung über den gewählten Zeitraum.','Net value, ROI and financial burden over the selected horizon.'],order:['finance','recurring','setup','time']},
+   it:{name:['IT','IT'],description:['Einführung, Technologiekosten und laufender Betrieb zuerst.','Setup, technology costs and recurring operations first.'],order:['setup','recurring','finance','time']},
+   department:{name:['Fachbereich','Business unit'],description:['Menschlicher Bearbeitungsaufwand und laufende Personalkosten zuerst.','Human processing effort and recurring labor costs first.'],order:['time','recurring','finance','setup']}
+ };
+
+ let perspective='management';
+ const shortFocus={management:['Gesamtüberblick','Overall view'],cfo:['Wirtschaftlichkeit','Financial value'],it:['Technologie & Betrieb','Technology & operations'],department:['Zeit & Produktivität','Time & productivity']};
+ // Original, dependency-free vector portraits: common palette and silhouette,
+ // role-specific accessories, no stock photos or remote image requests.
+ function portrait(key){
+   const hair={cfo:'<path d="M24 33c-3-15 7-22 17-22 12 0 18 7 17 20l-5-8c-8 2-17 1-24-3z" fill="#58425f"/>',it:'<path d="M24 34c-6-9-3-25 16-25 14 0 22 11 18 25l-5-12-9 4-13-7z" fill="#58425f"/>',department:'<path d="M22 37c-5-19 6-29 18-29 16 0 23 14 18 32l-7-13c-10-2-15-6-20-10l-6 10z" fill="#58425f"/>',management:'<path d="M23 32c-4-16 7-24 18-24 15 0 20 9 17 23l-6-9-19 1-6-4z" fill="#58425f"/>'}[key];
+   const outfit={cfo:'<path d="M29 52l11 12 11-12 5 22H24z" fill="#fff"/><path d="M40 63l-4 9 4 5 4-5z" fill="#e20074"/><path d="M29 52l-7 11 9 1-2 12m22-24 7 11-9 1 2 12" fill="none" stroke="#58425f"/>',it:'<path d="M29 53q11 17 22 0l6 23H23z" fill="#e9ddeb"/><path d="M34 59l-4 13m16-13 4 13" stroke="#b70066" fill="none"/><rect x="28" y="27" width="10" height="7" rx="3" fill="none" stroke="#58425f" stroke-width="1.7"/><rect x="42" y="27" width="10" height="7" rx="3" fill="none" stroke="#58425f" stroke-width="1.7"/><path d="M38 30h4" stroke="#58425f"/>',department:'<path d="M28 52l12 11 12-11 7 24H21z" fill="#e9ddeb"/><path d="M31 55l9 15 9-15" stroke="#b70066" fill="none" stroke-width="2"/><rect x="35" y="67" width="10" height="8" rx="2" fill="#fff" stroke="#b70066"/>',management:'<path d="M28 52l12 13 12-13 5 24H23z" fill="#fff"/><path d="M28 52l-8 12 10 1-1 11m23-24 8 12-10 1 1 11" fill="none" stroke="#58425f"/><path d="M52 62l4 4-4 4-4-4z" fill="#e20074"/>'}[key];
+   const badge={cfo:'<path d="M4 13h12M7 10v3m4-6v6m4-9v9"/>',it:'<path d="M7 5l-4 4 4 4m6-8 4 4-4 4m-2-9-2 10"/>',department:'<path d="M4 5h12v10H4zM7 8h6M7 11h4"/>',management:'<path d="M10 3v3m0 0-5 5m5-5 5 5M3 11h4v4H3zm10 0h4v4h-4z"/>'}[key];
+   return '<svg viewBox="0 0 84 84" aria-hidden="true" focusable="false"><circle cx="42" cy="42" r="39" fill="#f8eaf3"/><g transform="translate(2 2)"><path d="M13 76v-5c0-11 10-19 19-21l8 5 8-5c9 2 19 10 19 21v5z" fill="#bba5bd" stroke="#58425f" stroke-width="1.2"/><path d="M34 43v9l6 5 6-5v-9z" fill="#dcae9c"/><ellipse cx="40" cy="31" rx="15" ry="18" fill="#f0c4ae" stroke="#a57d73" stroke-width=".8"/>'+hair+'<path d="M33 35h.1m14 0h.1" stroke="#58425f" stroke-width="2.4" stroke-linecap="round"/><path d="M37 42q3 2 6 0" fill="none" stroke="#a57d73" stroke-linecap="round"/>'+outfit+'<g transform="translate(59 5)"><circle cx="10" cy="10" r="10" fill="#fff" stroke="#edc0d8"/><g fill="none" stroke="#b70066" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+badge+'</g></g></g></svg>';
+ }
+ const personaDialog=document.createElement('dialog');personaDialog.id='customerPersonaDialog';personaDialog.setAttribute('aria-labelledby','customerPersonaTitle');document.body.append(personaDialog);
+ const personaOpen=document.createElement('button');personaOpen.id='customerPersonaOpen';personaOpen.type='button';personaOpen.setAttribute('aria-haspopup','dialog');personaOpen.setAttribute('aria-controls',personaDialog.id);
+ personaOpen.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="9" r="5"/><path d="M5 27v-3a11 11 0 0 1 22 0v3H5z"/></svg>';
+ document.body.append(personaOpen);
+ // A native modal makes everything outside it inert. Move the one launcher
+ // into the active modal so it remains usable there, even after innerHTML updates.
+ function syncPersonaHost(){
+   const modal=[...document.querySelectorAll('dialog[open]')].filter(d=>d!==personaDialog).at(-1);
+   const host=modal||document.body;
+   if(personaOpen.parentNode!==host)host.append(personaOpen);
+ }
+ const personaObserver=new MutationObserver(syncPersonaHost);
+ personaObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+ function choosePerspective(key){
+   if(!Object.prototype.hasOwnProperty.call(perspectives,key))return;
+   perspective=key;
+   renderPerspective();
+   render(); // No engine call, input changes or export mutations.
+ }
+ function renderPerspective(){
+   const label=say('Kundenperspektive ändern','Change customer perspective')+': '+say(...perspectives[perspective].name);
+   personaOpen.setAttribute('aria-label',label);personaOpen.title=label;personaOpen.dataset.perspective=perspective;
+   personaDialog.querySelectorAll('[data-customer-role]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.customerRole===perspective)));
+ }
+ function renderPersonaDialog(){
+   personaDialog.innerHTML=`<div class="personaHead"><div><h2 id="customerPersonaTitle">${say('Kundenperspektive','Customer perspective')}</h2><p>${say('Wähle die Rolle. Die Berechnung bleibt gleich.','Choose a role. The calculation stays the same.')}</p></div><button id="customerPersonaClose" type="button" aria-label="${say('Schließen','Close')}">×</button></div><div class="customerPersonaGrid" role="group" aria-labelledby="customerPersonaTitle">${['cfo','it','department','management'].map(key=>`<button class="personaCard" type="button" data-customer-role="${key}" aria-pressed="${key===perspective}"><span class="personaCheck" aria-hidden="true">✓</span>${portrait(key)}<strong>${say(...perspectives[key].name)}</strong><small>${say(...shortFocus[key])}</small></button>`).join('')}</div>`;
+ }
+ personaOpen.addEventListener('click',()=>{renderPersonaDialog();personaDialog.showModal();personaDialog.querySelector('[aria-pressed="true"]')?.focus();});
+ personaDialog.addEventListener('click',e=>{
+   const button=e.target.closest('[data-customer-role]');
+   if(button){choosePerspective(button.dataset.customerRole);personaDialog.close();}
+   else if(e.target.closest('#customerPersonaClose'))personaDialog.close();
+ });
+ personaDialog.addEventListener('close',()=>{syncPersonaHost();personaOpen.focus({preventScroll:true});});
+ renderPerspective();
+
  // Cost provenance belongs in the results panel only, not the input/wizard.
  function attachBreakdown(){layersNode=layersNode||$('guideCostLayers');const root=$('guideCostBreakdownBody');if(root&&layersNode&&layersNode.parentElement!==root)root.appendChild(layersNode);}
  function ruleModel(r,snapshot=null){
@@ -3508,18 +3584,19 @@ body.guideWizard .guideCostMath{display:none!important}
    const assumed=!inputName||setupAssumed||opexAssumed||assumedTasks>0;
    return {ready:validCosts&&isNum(monthBaseline)&&isNum(monthlyTarget)&&isNum(net),human,tech,setup,opex,monthBaseline,monthlyTarget,netMonth,net,roi,assumed,assumedTasks,affectedTasks,setupAssumed,opexAssumed,defaultDays,dayRate,integrations,name,rulesName:name,targets,breakdown};
  }
- function duoRow(label,a,b,scale){const w=x=>isNum(x)?Math.max(0,Math.min(100,x/scale*100))+'%':'0%';return `<div class="guideLeanRow"><span class="label">${label}</span><div class="guideLeanCell"><div>${money(a)}</div><div class="guideLeanTrack"><div class="guideLeanFill" style="width:${w(a)}"></div></div></div><div class="guideLeanCell"><div>${money(b)}</div><div class="guideLeanTrack"><div class="guideLeanFill after" style="width:${w(b)}"></div></div></div></div>`;}
+ function duoRow(label,a,b,scale,format=money,key=""){const w=x=>isNum(x)?Math.max(0,Math.min(100,x/scale*100))+'%':'0%';return `<div class="guideLeanRow" data-cost-key="${key}"><span class="label">${label}</span><div class="guideLeanCell"><div>${format(a)}</div><div class="guideLeanTrack"><div class="guideLeanFill" style="width:${w(a)}"></div></div></div><div class="guideLeanCell"><div>${format(b)}</div><div class="guideLeanTrack"><div class="guideLeanFill after" style="width:${w(b)}"></div></div></div></div>`;}
  function metric(label,value){return `<div class="metric"><span>${label}</span><b>${value}</b></div>`;}
- function kpiCard(label,value,raw,caption,assumed=false){
+ function kpiCard(label,value,raw,caption,assumed=false,key=""){
    const kind=!isNum(raw)?'neutral':raw>0?'positive':raw<0?'negative':'neutral';
    const arrow=kind==='positive'?'▼':kind==='negative'?'▲':'•';
    const explanation=assumed?say('Vorläufiges Rules-Szenario · Annahmen rechts bearbeitbar','Indicative rules scenario · assumptions editable on right'):caption;
-   return `<div class="guideTopKpi ${kind}"><div class="guideTopKpiTitle">${label}<span aria-hidden="true">${kind==='positive'?'✓':kind==='negative'?'!':'•'}</span></div><div class="guideTopKpiNumber" aria-label="${label}: ${value}">${value} <span aria-hidden="true">${arrow}</span></div><div class="guideTopKpiFoot">${caption}</div>${assumed?`<div class="guideTopKpiSource">ⓘ ${explanation}</div>`:''}</div>`;
+   return `<div class="guideTopKpi ${kind}" data-cost-key="${key}"><div class="guideTopKpiTitle">${label}<span aria-hidden="true">${kind==='positive'?'✓':kind==='negative'?'!':'•'}</span></div><div class="guideTopKpiNumber" aria-label="${label}: ${value}">${value} <span aria-hidden="true">${arrow}</span></div><div class="guideTopKpiFoot">${caption}</div>${assumed?`<div class="guideTopKpiSource">ⓘ ${explanation}</div>`:''}</div>`;
  }
  function render(){
   if(!document.body.classList.contains('guideResults'))return;
   const r=window.latest?.results;if(!r)return;
   attachBreakdown();
+  renderPerspective();
   const isRule=view==='rules',rule=ruleModel(r);
   const rComplete=!(r.errors?.length);
   const todayTech=isNum(r.monthTechBefore)?r.monthTechBefore:($('currentTechMonthly')?.value===''?null:Number($('currentTechMonthly')?.value));
@@ -3546,17 +3623,34 @@ body.guideWizard .guideCostMath{display:none!important}
     isRule?say('Regelbasierte Alternative mit den eingetragenen Zeiten und Kosten.','Rules-based alternative using your entered time and cost figures.'):
     say('Kostenvergleich ist vollständig. Zeitgewinn zählt nur mit seinem wirtschaftlich realisierbaren Anteil.','Cost comparison complete. Saved labor time is monetized only to the extent it can be financially realized.');
   const currentCol=say('Heute','Today');const futureCol=isRule?say('Mit Regeln','With rules'):say('Mit KI','With AI');
-  const topCards=`<div class="guideTopKpis">${kpiCard(isRule?say('Regeln-ROI vs. heute','Rules ROI vs. today'):say('KI-ROI vs. heute','AI ROI vs. today'),ready&&isNum(roi)?number(roi)+' %':'—',ready?roi:null,say('Über '+number(r.horizon)+' Monate','Over '+number(r.horizon)+' months'),isRule&&rule.assumed)}${kpiCard(isRule?say('Nettonutzen Regeln vs. heute','Net value: rules vs. today'):say('Nettonutzen KI vs. heute','Net value: AI vs. today'),ready?money(net):'—',ready?net:null,say('Über den gewählten Zeitraum','Over selected time horizon'),isRule&&rule.assumed)}</div>`;
-  let body=topCards+`<div class="guideLeanBox"><div class="guideLeanHeadline"><h3>${say('Laufende Kosten','Recurring costs')} <span style="color:#987e93;font-weight:600">/ ${say('Monat','month')}</span></h3><p>${say('Einheitliche Skala für alle Balken','One consistent scale for all bars')}</p></div>
+  const roiCard=kpiCard(isRule?say('Regeln-ROI vs. heute','Rules ROI vs. today'):say('KI-ROI vs. heute','AI ROI vs. today'),ready&&isNum(roi)?number(roi)+' %':'—',ready?roi:null,say('Über '+number(r.horizon)+' Monate','Over '+number(r.horizon)+' months'),isRule&&rule.assumed,'roi');
+  const netCard=kpiCard(isRule?say('Nettonutzen Regeln vs. heute','Net value: rules vs. today'):say('Nettonutzen KI vs. heute','Net value: AI vs. today'),ready?money(net):'—',ready?net:null,say('Über den gewählten Zeitraum','Over selected time horizon'),isRule&&rule.assumed,'net');
+  const topCards=`<div class="guideTopKpis" data-perspective-section="finance">${perspective==='cfo'?netCard+roiCard:roiCard+netCard}</div>`;
+  const recurring=`<div class="guideLeanBox" data-perspective-section="recurring"><div class="guideLeanHeadline"><h3>${say('Laufende Kosten','Recurring costs')} <span style="color:#987e93;font-weight:600">/ ${say('Monat','month')}</span></h3><p>${say('Einheitliche Skala für alle Balken','One consistent scale for all bars')}</p></div>
    <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${money(beforeMonthly)}</strong><small>${say('Personal + Technologie','Labor + technology')}</small></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${money(afterMonthly)}</strong><small>${say('Personal + Technologie','Labor + technology')}</small></div></div>
-   <div class="guideLeanRows">${duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale)}${duoRow(say('Technologie','Technology'),todayTech,afterTech,scale)}</div>
+   <div class="guideLeanRows">${perspective==='it'?duoRow(say('Technologie','Technology'),todayTech,afterTech,scale,money,'tech')+duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale,money,'labor'):duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale,money,'labor')+duoRow(say('Technologie','Technology'),todayTech,afterTech,scale,money,'tech')}</div>
    <p class="guideLeanDriver">ⓘ ${say('Treiber: Vorgänge/Monat × Task-Zeit × Rollenkosten; Technologie: bestehende Tools + zusätzliche Betriebs-, Plattform- und API-Kosten.','Drivers: monthly cases × task minutes × hourly labor rates; technology: existing tools + dedicated, shared-platform and API costs.')}</p>
    ${!isRule&&p.enabled?`<p class="guideLeanDriver">${say('Davon anteiliger Plattformbetrieb','Included shared-platform operations')}: <b>${money(p.allocatedOpex)} / ${say('Monat','month')}</b> · ${say('Eigener KI-Betrieb','Dedicated AI operations')}: ${money(r.costs?.opex)} / ${say('Monat','month')}.</p>`:''}
-   ${!isRule&&$('remainingTechMonthly')?.value===''?`<p class="guideLeanDriver" style="color:#98712a">⚠ ${say('Standardannahme: Bestehende Tools laufen weiter. Eine echte Ablösung rechts unter optionalen Angaben erfassen.','Default: existing tools remain in use. Record any actual replacement in optional inputs.')}</p>`:''}</div>
-   <div class="guideLeanBox"><div class="guideLeanHeadline"><h3>${say('Einmalige Einführungskosten','One-time setup costs')}</h3><p>${say('Keine Vermischung mit monatlichen Kosten','Not mixed into monthly costs')}</p></div>
+   ${!isRule&&$('remainingTechMonthly')?.value===''?`<p class="guideLeanDriver" style="color:#98712a">⚠ ${say('Standardannahme: Bestehende Tools laufen weiter. Eine echte Ablösung rechts unter optionalen Angaben erfassen.','Default: existing tools remain in use. Record any actual replacement in optional inputs.')}</p>`:''}</div>`;
+  const setupBlock=`<div class="guideLeanBox" data-perspective-section="setup"><div class="guideLeanHeadline"><h3>${say('Einmalige Einführungskosten','One-time setup costs')}</h3><p>${say('Keine Vermischung mit monatlichen Kosten','Not mixed into monthly costs')}</p></div>
    <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${money(0)}</strong><small>${say('Keine neue Einführung im Ist-Vergleich','No new setup in current baseline')}</small></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${money(targetSetup)}</strong><small>${isRule?say('Einführung der Regelalternative','Rules solution setup'):say('Use-Case-Einführung + zugeteilter Plattformanteil','Dedicated setup + allocated platform setup')}</small></div></div>
    <div class="guideLeanRows">${duoRow(say('Einführung','Setup'),0,targetSetup,oneScale)}</div>
    ${!isRule&&p.enabled?`<p class="guideLeanDriver">ⓘ ${say('Plattform insgesamt','Full platform')}: ${money(p.setup)} · ${say('davon diesem Use Case zugerechnet','allocated to this use case')}: ${money(p.allocatedSetup)}. ${say('Diese Gesamtkosten nicht doppelt buchen.','Do not count the full platform twice.')}</p>`:''}</div>`;
+
+  // Display the engine's existing human minutes per case. The separate rules
+  // scenario already exposes per-step minutes; sum those solely for display.
+  const baselineMinutes=rComplete&&isNum(r.before)?r.before:null;
+  const targetMinutes=!rComplete?null:isRule
+    ?(rule.ready&&rule.breakdown?.length&&rule.breakdown.every(b=>isNum(b.minutes))?rule.breakdown.reduce((sum,b)=>sum+b.minutes,0):null)
+    :(isNum(r.after)?r.after:null);
+  const timeScale=Math.max(1,baselineMinutes??0,targetMinutes??0);
+  const timeValue=n=>isNum(n)?number(n)+' min':'—';
+  const timeBlock=`<div class="guideLeanBox" data-perspective-section="time"><div class="guideLeanHeadline"><h3>${say('Menschlicher Bearbeitungsaufwand','Human processing effort')}</h3><p>${say('Minuten pro Vorgang','Minutes per case')}</p></div>
+   <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${timeValue(baselineMinutes)}</strong></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${timeValue(targetMinutes)}</strong></div></div>
+   <div class="guideLeanRows">${duoRow(say('Bearbeitungszeit','Processing time'),baselineMinutes,targetMinutes,timeScale,timeValue)}</div>
+   <p class="guideLeanDriver">${say('Zeitgewinn ist nicht automatisch eine Geldeinsparung.','Time saved is not automatically a cash saving.')} ${isNum(r.realization)?say('Finanziell realisierbarer Anteil: ','Financially realizable share: ')+number(r.realization)+' %.':''} ${isRule&&rule.assumed?say('Regel-Szenario mit vorläufigen Annahmen.','Rules scenario with provisional assumptions.'):''}</p></div>`;
+  const sections={finance:topCards,recurring,setup:setupBlock,time:timeBlock};
+  let body=perspectives[perspective].order.map(key=>sections[key]).join('');
   const assumptions=isRule&&rule.assumed?`<div class="guideAutoNote">${say('Transparente vorläufige Annahmen','Transparent provisional assumptions')}: ${say('Für geeignete Tasks zunächst 25 % Zeitersparnis, sonst unverändert','Initially 25% labor-time reduction on eligible tasks, others unchanged')}; ${say('Einführung','setup')} ${number(rule.defaultDays)} ${say('Tage','days')} × ${money(rule.dayRate)} = ${money(rule.defaultDays*rule.dayRate)}; ${say('Betrieb','operations')} ${money(120)} / ${say('Monat','month')}. ${say('Eingetragene eigene Werte überschreiben diese Defaults.','Your entered figures override these defaults.')}</div>`:'';
   body+=assumptions+`<div class="guideLeanStatus ${ready&&!isRule?'success':''}">${note}${isRule?` <button type="button" id="guideOpenRules" class="guideInlineEdit" style="margin:8px 0 0;display:block">${say('Szenarioannahmen rechts bearbeiten','Edit scenario assumptions on the right')}</button>`:''}</div>`;
 
@@ -3574,7 +3668,7 @@ body.guideWizard .guideCostMath{display:none!important}
  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
  // The model's existing rules-only handler was compared incrementally; the new view is rules vs today.
  document.addEventListener('click',e=>{if(e.target.closest('[data-demo-confirm]')||e.target.id==='guideNew')view='ai';},true);
- const langEvents=['guideDE','guideEN'];langEvents.forEach(id=>$(id)?.addEventListener('click',()=>{if(originalCompare)originalCompare.textContent=say('Regeln vs. heute','Rules vs. today');render();}));
+ const langEvents=['guideDE','guideEN'];langEvents.forEach(id=>$(id)?.addEventListener('click',()=>{if(originalCompare)originalCompare.textContent=say('Regeln vs. heute','Rules vs. today');renderPerspective();render();}));
  window.guideRenderLean=render;
  window.roiSensitivityRuleModel=ruleModel;
  window.roiSensitivityView=()=>view;
