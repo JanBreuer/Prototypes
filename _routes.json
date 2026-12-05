@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "include": [
+    "/api/ai-or-nay/cases",
+    "/api/ai-or-nay/cases/*"
+  ],
+  "exclude": []
+}

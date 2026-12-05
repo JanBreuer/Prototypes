@@ -11,6 +11,9 @@
  const unavailable=()=>t('Bibliothek momentan nicht verfügbar. Deine Eingaben bleiben erhalten. JSON-Export weiterhin möglich.','Library unavailable. Your inputs are unchanged. JSON export remains available.');
  async function api(path='',options={}){
   const res=await fetch('/api/ai-or-nay/cases'+path,{...options,headers:{'Content-Type':'application/json',...options.headers},cache:'no-store'});
+  if(res.status===429||res.status===409)throw Error(t('Speicherlimit erreicht. Bitte exportiere den Case als JSON.','Storage limit reached. Please export the case as JSON.'));
+  if(res.status===400||res.status===413)throw Error(t('Dieser Case enthält nicht unterstützte Daten oder ist zu groß. JSON-Export bleibt möglich.','This case contains unsupported data or is too large. JSON export remains available.'));
+  if(res.status===403)throw Error(t('Bearbeitungsschlüssel ungültig.','Invalid edit key.'));
   if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error(unavailable());
   return res.json();
  }
@@ -49,7 +52,7 @@
     const card=node('article',null,'caseCard');card.append(node('h3',c.title),node('p',c.author+' · '+new Date(c.updatedAt).toLocaleDateString(window.appLanguage==='en'?'en-GB':'de-DE')));
     if(c.description)card.append(node('p',c.description));const metrics=node('div',null,'caseMetrics'),s=c.summary||{};
     for(const [label,value] of [['ROI',fmt(s.roi,'%')],[t('Nettonutzen','Net value'),fmt(s.net,'EUR')],[t('Amortisation','Payback'),fmt(s.payback,t('Mon.','mo.'))]]){const m=node('div');m.append(node('small',label),node('strong',value));metrics.append(m);}
-    card.append(metrics,node('small',t('KI vs. heute','AI vs. today')+(s.horizon?' · '+s.horizon+' '+t('Monate','months'):'')));
+    card.append(metrics,node('small',t('KI vs. heute · ungeprüfte Nutzereingabe','AI vs. today · user-provided estimate')+(s.horizon?' · '+s.horizon+' '+t('Monate','months'):'')));
     const a=node('div',null,'caseActions');a.append(btn(t('Öffnen','Open'),()=>openCase(c,false,msg),'guideAccent'),btn(t('Duplizieren','Duplicate'),()=>openCase(c,true,msg)));
     if(keyFor(c.id))a.append(btn(t('Löschen','Delete'),async()=>{if(!confirm(t('Use Case löschen?','Delete use case?')))return;try{await api('/'+encodeURIComponent(c.id),{method:'DELETE',headers:{'X-Edit-Key':keyFor(c.id)}});remember(c.id,'');if(active?.id===c.id)active=null;load();}catch(e){msg.textContent=e.message;}}));
     else a.append(btn(t('Schlüssel eingeben','Enter edit key'),()=>{const key=prompt(t('Bearbeitungsschlüssel','Edit key'));if(key){remember(c.id,key.trim());load();}}));

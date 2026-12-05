@@ -3247,7 +3247,7 @@ function init(){
   }catch(err){alert(tr('Import fehlgeschlagen: ','Import failed: ')+err.message);}draftImport.value='';
  });
  window.aiOpenCase=function(json){if(json.guidedDraft){draft={...newDraft(),...json.guidedDraft,history:[]};draft.roles=(draft.roles||[]).map(r=>({...blankGuideRole(),...r,steps:(r.steps||[]).map(t=>({...blankGuideStep(),...t}))}));if(!draft.roles.length)draft.roles=[blankGuideRole()];draft.stage=draft.stage==='review'?'optionalPrompt':draft.stage;hasResults=false;showGuide();}
-   else if(json.inputs&&json.steps&&json.staff){loadData(json);hasResults=true;showResults();}
+   else if(json.inputs&&json.steps&&json.staff){loadData(json);if(json.timeMode==='staff'){timeMode='staff';timeSourceUi();renderStaff();renderSteps();}hasResults=true;showResults();}
    else throw Error(tr('Unbekanntes JSON-Format','Unsupported JSON format'));};
   window.saveGuidedJson=saveGuidedJson;window.aiGuidedSnapshot=()=>JSON.parse(JSON.stringify({...draft,history:[]}));
  function scrollNewTask(key,kind=''){requestAnimationFrame(()=>{const el=[...g('guidedRoot').querySelectorAll('[data-guide-task-shell]')].find(x=>x.dataset.guideTaskShell===key);if(!el)return;const target=kind==='mode'&&el.querySelector('.guideAiDetail:not([hidden])')?el.querySelector('.guideAiDetail:not([hidden])'):kind==='billing'&&el.querySelector('[data-guide-newfield]')?el.querySelector('[data-guide-newfield]'):el;if(mobileGuided())anchorMobileNext(target);else target.scrollIntoView({block:'center',behavior:'smooth'});});}
