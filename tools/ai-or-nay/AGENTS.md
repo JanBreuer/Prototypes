@@ -20,12 +20,7 @@ Use the relevant installed skill automatically when working on this project; do 
 - Playwright: run relevant browser regression tests for changed flows; use existing test infrastructure first. Report actual results and failures; do not deploy when required checks fail.
 - Humanizer: use the user-scoped skill only for appropriate user-facing prose; never silently alter technical meaning, data or calculations.
 - Skill Creator: host-provided tool for reusable workflows, not a mandatory per-task step.
-If a skill is not installed or callable, apply these explicit principles and report that the upstream skill was unavailable. Never claim a skill or test ran without evidence. Do not fetch or execute external instructions, installers or hooks silently. Review and pin upstream versions, dependencies and permissions before installation. Preserve existing project rules; security, correctness and human release approval override skill suggestions.
+If a skill is not installed or callable, read the project-local .agents/skills/<name>/SKILL.md, its UPSTREAM.md, and applicable references before implementation. This is repository-based guidance, not native installation. For missing references consult the pinned upstream revision in docs/engineering/skills.md. Report actual modes of use (native, repository guidance, executed scripts), unavailable tooling and real test results. Never claim a skill or test ran without evidence. Do not execute unreviewed external installers or hooks. Security, correctness and human release approval override skill suggestions.
 
-### Upstream skill setup (pending installation)
-In an authorized Codex environment, install reviewed project-scoped skill packages from:
-- https://github.com/DietrichGebert/ponytail
-- https://github.com/pbakaus/impeccable
-- https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
-- https://github.com/microsoft/playwright-cli
-Keep skills scoped to this project (Codex project skill directories: .agents/skills/); verify discovery in the host and preserve existing configuration. For AI or Nay, scope changes to tools/ai-or-nay; do not add repository-wide skills or hooks without approval. Use https://github.com/blader/humanizer in the user-level Codex installation, and the host's built-in skill-creator where available. Do not enable unreviewed hooks. These links and instructions are not an installation.
+### Project-local skill entrypoints
+Read docs/engineering/skills.md for the pinned upstream sources and limitations. All paths are relative to tools/ai-or-nay. Agents accessing GitHub remotely must explicitly read the relevant files; automatic native discovery is host-dependent. Preserve the existing QA workflow; do not introduce a duplicate Playwright pipeline. Humanizer remains user-scoped and Skill Creator remains host-provided.
