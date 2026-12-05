@@ -3,13 +3,15 @@ const {DatabaseSync}=require('node:sqlite');
 const fs=require('node:fs');const path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 test('API stores public cases, filters by alias, checks keys and caps writes',async()=>{
- const source=fs.readFileSync(path.resolve(root,'storage/pages-function.js'),'utf8');
- const {onRequest}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const {onRequest}=await import(require('node:url').pathToFileURL(path.resolve(root,'storage/pages-function.js')).href);
  const sqlite=new DatabaseSync(':memory:');sqlite.exec(fs.readFileSync(path.resolve(root,'storage/schema.sql'),'utf8'));
  const db={prepare(sql){const stmt=sqlite.prepare(sql);return {bind(...args){return {first:async()=>stmt.get(...args)||null,all:async()=>({results:stmt.all(...args)}),run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}})};}};}};
  const origin='https://example.test';
  const req=(method='GET',id='',body,key='',query='')=>onRequest({env:{AI_OR_NAY_CASES:db},params:{path:id?[id]:[]},request:new Request(origin+'/api/ai-or-nay/cases'+(id?'/'+id:'')+query,{method,headers:{Origin:origin,'Content-Type':'application/json',...(key?{'X-Edit-Key':key}:{})},...(body?{body:JSON.stringify(body)}:{})})});
  const b={title:'Synthetic case',author:'Alpha',description:'Synthetic only',version:'2.9',publicConsent:true,summary:null,payload:{format:'AI-or-Nay-guided-v3.3',guidedDraft:{case:'Synthetic',history:[],stage:'basics',roles:[{name:'Role',rate:20,salaryType:'hour',steps:[{name:'Task',before:10}]}]}}};
+ const empty={...b,payload:{format:'AI-or-Nay-guided-v3.3',guidedDraft:{case:'  ',stage:'basics',history:[],roles:[{name:'',rate:null,salaryType:'hour',steps:[{name:'',mode:'',share:100,before:null}]}]}}};
+ expect((await req('POST','',empty)).status).toBe(400);
+ expect((await req('POST','',{...b,payload:{format:'AI-or-Nay-engine-v3.3',inputs:{caseName:'',portfolioMode:'single',portfolioAllocation:'equal'},staff:[{id:1,name:'',salaryType:'hour',rate:null}],steps:[{id:1,name:'',role:1,mode:''}],ranges:{horizon:null,realization:null}}})).status).toBe(400);
  const created=await req('POST','',b);expect(created.status).toBe(201);const data=await created.json();expect(data.editKey).toMatch(/^[a-f0-9]{64}$/);
  expect((await req('POST','',{...b,author:'Beta'})).status).toBe(201);
  const list=await (await req('GET','',undefined,'','?author=alpha')).json();expect(list.items).toHaveLength(1);expect(list.items[0].id).toBe(data.case.id);expect(list.items[0].editKey).toBeUndefined();expect(list.items[0].payload).toBeUndefined();
@@ -17,6 +19,7 @@ test('API stores public cases, filters by alias, checks keys and caps writes',as
  expect((await req('GET',data.case.id,undefined,'0'.repeat(64))).status).toBe(403);
  expect((await req('GET',data.case.id,undefined,data.editKey)).status).toBe(200);
  expect((await req('PUT',data.case.id,b,'0'.repeat(64))).status).toBe(403);
+ expect((await req('PUT',data.case.id,empty,data.editKey)).status).toBe(400);
  expect((await req('DELETE',data.case.id)).status).toBe(403);
  expect((await req('PUT',data.case.id,{...b,title:'Updated'},data.editKey)).status).toBe(200);
  expect((await req('POST','',{...b,publicConsent:false})).status).toBe(400);

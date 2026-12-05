@@ -1,3 +1,4 @@
+import {hasCaseData} from './case-data.mjs';
 /* Shared use cases: no account, explicit public upload. */
 (() => {
  'use strict';
@@ -28,9 +29,12 @@
  function status(){const p=node('p');p.setAttribute('role','status');dialog.append(p);return p;}
  function field(form,label,value='',max=120,required=true,tag='input'){const l=node('label',label),i=node(tag);i.required=required;i.maxLength=max;i.value=value;l.append(i);form.append(l);return i;}
  function snapshot(){return document.body.classList.contains('guideWizard')?{format:'AI-or-Nay-guided-v3.3',guidedDraft:window.aiGuidedSnapshot()}:{format:'AI-or-Nay-engine-v3.3',...serialize()};}
+ const emptyMessage=()=>t('Noch keine Use-Case-Daten vorhanden. Gib zuerst mindestens eine Angabe in die Eingabemaske ein.','No use case data yet. Enter at least one detail in the input form first.');
+ window.aiRequireCaseData=()=>{if(hasCaseData(snapshot()))return true;alert(emptyMessage());return false;};
  function summary(){const r=window.latest?.results;if(!document.body.classList.contains('guideResults')||!r||r.errors?.length)return null;return Object.fromEntries(Object.entries({roi:r.currentROI,net:r.currentNet,payback:r.currentPayback,horizon:r.horizon}).map(([k,v])=>[k,Number.isFinite(v)?v:null]));}
  function saveDialog(copy=false){
-  shell(t('Use Case speichern','Save use case'));const payload=snapshot(),metrics=summary(),prior=copy?null:active,key=prior?activeEditKey:'';
+  const payload=snapshot();if(!hasCaseData(payload)){shell(t('Use Case speichern','Save use case'));status().textContent=emptyMessage();return;}
+  shell(t('Use Case speichern','Save use case'));const metrics=summary(),prior=copy?null:active,key=prior?activeEditKey:'';
   const form=node('form');dialog.append(form);const author=field(form,t('Dein Kürzel','Your alias'),prior?.author||'',80),name=field(form,t('Use-Case-Name','Use case name'),prior?.title||payload.guidedDraft?.case||payload.inputs?.caseName||'',160),desc=field(form,t('Beschreibung (optional)','Description (optional)'),prior?.description||'',500,false,'textarea');
   const label=node('label',null,'caseConsent'),consent=node('input');consent.type='checkbox';consent.required=true;label.append(consent,node('span',t('Ich bestätige, dass diese Angaben öffentlich sein dürfen.','I confirm these details may be public.')));form.append(label);
   const actions=node('div',null,'caseActions'),save=node('button',key?t('Änderungen speichern','Save changes'):t('Speichern','Save'),'guideAccent');save.type='submit';save.id='caseLibrarySubmit';actions.append(save);if(key)actions.append(btn(t('Als Kopie speichern','Save a copy'),()=>saveDialog(true)));form.append(actions);const msg=status();

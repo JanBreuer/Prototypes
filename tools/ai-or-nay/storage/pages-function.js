@@ -1,3 +1,4 @@
+import {hasCaseData} from '../case-data.mjs';
 /* Public shared case library. Scope: AI or Nay only. */
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -19,7 +20,7 @@ function validSnapshot(p){
  return scalarRecord(rest,guidedFields)&&Array.isArray(history)&&history.length===0&&Array.isArray(roles)&&roles.length>0&&roles.every(r=>{if(!r||!Array.isArray(r.steps)||!r.steps.length)return false;const {steps,...role}=r;return scalarRecord(role,['name','salaryType','rate'])&&steps.every(s=>scalarRecord(s,guidedStep));});
 }
 async function allowWrite(db){const day=new Date().toISOString().slice(0,10);const q=await db.prepare("INSERT INTO case_write_quota (id,day,used) VALUES (1,?,1) ON CONFLICT(id) DO UPDATE SET day=excluded.day,used=CASE WHEN day=excluded.day THEN used+1 ELSE 1 END WHERE day<>excluded.day OR used<100").bind(day).run();return q.meta.changes>0;}
-function validate(b){if(!b||b.publicConsent!==true)return null;const title=str(b.title,160),author=str(b.author,80),description=str(b.description,500),version=str(b.version,40),p=b.payload,s=b.summary;if(!title||!author||description===null||!version||!p||!plain(p))return null;if(!validSnapshot(p))return null;if(s!==null&&(!s||!['roi','net','payback','horizon'].every(k=>s[k]===null||typeof s[k]==='number'&&Number.isFinite(s[k]))))return null;return {title,author,description,version,payload:JSON.stringify(p),summary:JSON.stringify(s)};}
+function validate(b){if(!b||b.publicConsent!==true)return null;const title=str(b.title,160),author=str(b.author,80),description=str(b.description,500),version=str(b.version,40),p=b.payload,s=b.summary;if(!title||!author||description===null||!version||!p||!plain(p))return null;if(!validSnapshot(p)||!hasCaseData(p))return null;if(s!==null&&(!s||!['roi','net','payback','horizon'].every(k=>s[k]===null||typeof s[k]==='number'&&Number.isFinite(s[k]))))return null;return {title,author,description,version,payload:JSON.stringify(p),summary:JSON.stringify(s)};}
 function row(r,full=false){return {id:r.id,title:r.title,author:r.author,description:r.description,version:r.version,summary:JSON.parse(r.summary),updatedAt:r.updated_at,...(full?{payload:JSON.parse(r.payload)}:{})};}
 export async function onRequest({request,env,params}){
  const db=env.AI_OR_NAY_CASES;if(!db)return reply({error:'Unavailable'},503);
