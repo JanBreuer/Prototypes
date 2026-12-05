@@ -63,3 +63,44 @@ test('qualitative comparison and conditional economic explanation are localized 
  await page.evaluate(()=>{document.getElementById('rulesSetup').value='0';document.getElementById('rulesOpex').value='0';for(const task of steps)task.rules=0;calculate();});
  await expect(page.locator('#directComparisonInfoButton')).toHaveCount(0);
 });
+
+test('direct comparison values open scenario-specific breakdowns and keep direct view',async({page},info)=>{
+ await demo(page);await page.locator('#compareDirect').click();
+ const expected=await page.evaluate(()=>{
+  const r=window.latest.results,q=window.roiSensitivityRuleModel(r);
+  return {rules:{net:q.net,roi:q.roi,'monthly-net':q.netMonth,minutes:q.breakdown.reduce((s,b)=>s+b.minutes,0),'time-saved':100*(r.before-q.breakdown.reduce((s,b)=>s+b.minutes,0))/r.before,total:q.human+q.tech,labor:q.human,tech:q.tech,setup:q.setup,investment:q.setup+q.opex*r.horizon,payback:q.netMonth>0?q.setup/q.netMonth:null},ai:{net:r.currentNet,roi:r.currentROI,'monthly-net':r.currentMonthNet,minutes:r.after,'time-saved':100*(r.before-r.after)/r.before,total:r.monthHumanAfter+r.monthTechAfter,labor:r.monthHumanAfter,tech:r.monthTechAfter,setup:r.costs.setup+r.portfolio.allocatedSetup,investment:r.currentCost,payback:r.currentPayback},delta:r.currentNet-q.net};
+ });
+ for(const scenario of ['rules','ai']){
+  for(const metric of Object.keys(expected[scenario])){
+   await cell(page,metric,scenario).locator('button').click();
+   await expect(page.locator('#cbDialog')).toBeVisible();
+   await expect(page.locator('#cbDialogTitle')).toContainText(scenario==='rules'?'Regeln':'KI');
+   const actual=await page.locator('#cbMeasureTotal').getAttribute('data-value');
+   if(expected[scenario][metric]===null)expect(actual).toBe('null');else expect(Number(actual)).toBeCloseTo(expected[scenario][metric],6);
+   await page.locator('#cbDialogClose').click();await expect(page.locator('#cbDialog')).toBeHidden();
+   await expect(page.locator('#compareDirect')).toHaveAttribute('aria-pressed','true');
+  }
+ }
+ await page.locator('#directNetDelta button').click();
+ await expect(page.locator('#cbDialogTitle')).toContainText('Zusätzlicher Nettonutzen');
+ expect(Number(await page.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(expected.delta,6);
+ await page.locator('#cbDetailed [data-cb-child-scenario="rules"]').click();
+ await expect(page.locator('#cbDialogTitle')).toContainText('Regeln');
+ expect(Number(await page.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(expected.rules.net,6);
+ await page.locator('#cbDetailed [data-cb-action="drill-back"]').click();
+ await page.locator('#cbDetailed [data-cb-child-scenario="ai"]').click();
+ expect(Number(await page.locator('#cbMeasureTotal').getAttribute('data-value'))).toBeCloseTo(expected.ai.net,6);
+ await page.screenshot({path:info.outputPath('direct-ai-net-breakdown.png'),animations:'disabled'});
+ await page.keyboard.press('Escape');await expect(page.locator('#directNetDelta button')).toBeFocused();
+});
+test('direct rule setup editor recalculates both views on mobile',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await demo(page);await page.locator('#compareDirect').click();
+ await cell(page,'setup','rules').locator('button').click();
+ await page.locator('#cbDialog [data-cb-action="parameters"]').click();
+ const field=page.locator('#guideQuick [data-qfield="rules:setup"]');await expect(field).toBeVisible();await field.fill('12345');await field.press('Tab');
+ await expect.poll(()=>page.evaluate(()=>window.roiSensitivityRuleModel(window.latest.results).setup)).toBe(12345);
+ await page.locator('#cbDialogClose').click();
+ await expect(cell(page,'setup','rules')).toContainText('12.345');
+ await expect(page.locator('#compareDirect')).toHaveAttribute('aria-pressed','true');
+ await check(page);
+});
