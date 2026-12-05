@@ -48,3 +48,18 @@ test('zero-cost rules alternative has no ROI and delta stays signed',async({page
  expect(arithmetic.ruleNet).toBeCloseTo(arithmetic.expectedRuleNet,6);
  expect(arithmetic.actual).toBeCloseTo(arithmetic.expected,6);
 });
+
+test('qualitative comparison and conditional economic explanation are localized and accessible',async({page})=>{
+ await demo(page);await page.locator('#compareDirect').click();
+ await expect(page.locator('#directQualitative tbody tr')).toHaveCount(7);
+ await expect(cell(page,'time-saved','rules')).not.toHaveText('—');
+ await page.evaluate(()=>{document.getElementById('rulesSetup').value='9999999';calculate();});
+ const button=page.locator('#directComparisonInfoButton'),panel=page.locator('#directComparisonInfoPanel');
+ await expect(button).toBeVisible();await expect(panel).toBeHidden();
+ await button.focus();await page.keyboard.press('Enter');await expect(button).toHaveAttribute('aria-expanded','true');await expect(panel).toBeVisible();
+ await expect(panel).toContainText('Deterministische Lösungen');
+ await page.locator('#guideEN').click();await expect(page.locator('#directQualitative')).toContainText('Reproducibility');await expect(panel).toContainText('Deterministic solutions');
+ await button.click();await expect(panel).toBeHidden();
+ await page.evaluate(()=>{document.getElementById('rulesSetup').value='0';document.getElementById('rulesOpex').value='0';for(const task of steps)task.rules=0;calculate();});
+ await expect(page.locator('#directComparisonInfoButton')).toHaveCount(0);
+});
