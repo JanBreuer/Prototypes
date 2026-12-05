@@ -25,7 +25,7 @@ export async function onRequest({request,env,params}){
  const db=env.AI_OR_NAY_CASES;if(!db)return reply({error:'Unavailable'},503);
  const url=new URL(request.url),parts=Array.isArray(params.path)?params.path:params.path?[params.path]:[],id=parts[0],method=request.method;if(parts.length>1||id&&!/^[a-f0-9-]{36}$/.test(id))return reply({error:'Not found'},404);
  try{
-  if(method==='GET'){if(id){const r=await db.prepare('SELECT * FROM saved_cases WHERE id=?').bind(id).first();return r?reply({case:row(r,true)}):reply({error:'Not found'},404);}
+  if(method==='GET'){if(id){const key=request.headers.get('X-Edit-Key');if(key!==null){if(!/^[a-f0-9]{64}$/.test(key)||!await db.prepare('SELECT id FROM saved_cases WHERE id=? AND edit_hash=?').bind(id,await hash(key)).first())return reply({error:'Forbidden'},403);}const r=await db.prepare('SELECT * FROM saved_cases WHERE id=?').bind(id).first();return r?reply({case:row(r,true)}):reply({error:'Not found'},404);}
    const a=norm(url.searchParams.get('author')||'').slice(0,80),q=(url.searchParams.get('q')||'').trim().slice(0,160),page=Math.max(0,Math.min(49,parseInt(url.searchParams.get('page'),10)||0)),where=[],args=[];if(a){where.push('author_normalized=?');args.push(a);}if(q){where.push('instr(lower(title),lower(?))>0');args.push(q);}
    const r=await db.prepare('SELECT id,title,author,description,summary,version,updated_at FROM saved_cases '+(where.length?'WHERE '+where.join(' AND ')+' ':'')+'ORDER BY updated_at DESC,id LIMIT 21 OFFSET ?').bind(...args,page*20).all();return reply({items:r.results.slice(0,20).map(x=>row(x)),more:r.results.length>20&&page<49});}
   if(!['POST','PUT','DELETE'].includes(method)||method==='POST'&&id||method!=='POST'&&!id)return reply({error:'Method not allowed'},405);
