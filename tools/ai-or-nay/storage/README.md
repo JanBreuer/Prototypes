@@ -1,0 +1,5 @@
+# Shared case library (#30)
+Preview: separate EU D1 database ai-or-nay-cases-preview, bound only to preview as AI_OR_NAY_CASES. Production is not bound and must use its own database before release. No other application's resources are involved.
+The Pages Function is limited by _routes.json to this API. Case data remains on D1; browser retains only edit keys. Public aliases are not credentials. The API requires explicit public consent, bounds payloads to 64 KiB, limits the library to 1,000 cases and mutations to 100/day UTC, checks edit keys, validates plain snapshots and uses bound SQL parameters. Public KPI summaries are user-provided, not verified by the server.
+Billing Read was unavailable; the owner explicitly authorized proceeding without a tariff change. Limits reduce usage but cannot guarantee zero bill or isolate account-wide Workers quotas. No account-wide changes or upgrade.
+Tests use the existing Playwright suite with a local SQLite-backed adapter for the API, plus mocked UI interactions. Production deployment requires separate review and binding.

@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 async function demo(page,kind='it'){
  await page.addInitScript(()=>{for(const [k,v] of [['magenta-lab-intro-v2-ai-or-nay','1'],['ai-or-nay:setup-tour:v1','done'],['ai-or-nay:results-tour:v1','done']])localStorage.setItem(k,v);});
  await page.goto('/tools/ai-or-nay/');await page.locator('#guideDE').click();
- await page.locator('#guideDemo').click();await page.locator('#demoCasePicker [data-demo-case="'+kind+'"]').click();await page.locator('[data-demo-confirm]').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();await page.locator('#demoCasePicker [data-demo-case="'+kind+'"]').click();await page.locator('[data-demo-confirm]').click();
  await expect(page.locator('body')).toHaveClass(/guideResults/);
  await expect.poll(()=>page.evaluate(()=>window.latest.results.errors.length)).toBe(0);
 }

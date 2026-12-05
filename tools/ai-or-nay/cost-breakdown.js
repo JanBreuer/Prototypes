@@ -225,13 +225,20 @@ function compact(r,rule){
  }else if(selected==='labor'||selected==='recurring'){
   const m=mx(before,after,oldTech,newTech);
   metric(t('Personal heute / Monat','Labor today / month'),before,'labor',laborParts(r,rule,false),m,eur(before),'labor-today');
-  metric(t('Personal Zukunft / Monat','Labor future / month'),after,'labor',laborParts(r,rule,true),m,eur(after),'labor-future');
+  metric(t('Personalaufwand Zukunft / Monat','Future labor effort / month'),after,'labor',laborParts(r,rule,true),m,eur(after),'labor-future');
   if(selected==='recurring'){
    metric(t('Technologie heute / Monat','Technology today / month'),oldTech,'tech',[[t('Bestehende Tools','Existing tools'),oldTech]],m,eur(oldTech),'tech-today');
    metric(t('Technologie Zukunft / Monat','Technology future / month'),newTech,'tech',techParts,m,eur(newTech),'tech-future');
    metric(t('Gesamt heute / Monat','Total today / month'),before+oldTech,'recurring',[[t('Personal','Labor'),before],[t('Technologie','Technology'),oldTech]],0,eur(before+oldTech),'recurring-today');
    metric(t('Gesamt Zukunft / Monat','Total future / month'),after+newTech,'recurring',[[t('Personal','Labor'),after],[t('Technologie','Technology'),newTech]],0,eur(after+newTech),'recurring-future');
-  }else metric(t('Realisierbarer Vorteil / Monat','Realizable benefit / month'),labor,'labor',laborTip,0,eur(labor),'labor-savings-month');
+  }else{
+   const gross=finite(before)&&finite(after)?before-after:null;
+   row(root,t('Theoretischer Personalkostenvorteil / Monat','Theoretical labor cost benefit / month'),eur(gross));
+   const rate=row(root,t('Wirtschaftlicher Realisierungsgrad','Economic realization rate'),fmt(r.realization)+' %',t('Anteil des Zeitgewinns, der wirtschaftlich genutzt werden kann.','Share of saved time that can be economically realized.'));
+   rate.dataset.cbRealization='true';
+   metric(t('Realisierbarer Vorteil / Monat','Realizable benefit / month'),labor,'labor',laborTip,0,eur(labor),'labor-savings-month');
+   formula(root,t('Theoretischer Vorteil × Realisierungsgrad','Theoretical benefit × realization rate'),eur(gross)+' × '+fmt(r.realization)+' % = '+eur(labor));
+  }
  }else if(selected==='tech'){
   metric(t('Heute / Monat','Today / month'),oldTech,'tech',[[t('Bestehende Tools','Existing tools'),oldTech]],mx(oldTech,newTech),eur(oldTech),'tech-today');
   metric(t('Zukunft / Monat','Future / month'),newTech,'tech',techParts,mx(oldTech,newTech),eur(newTech),'tech-future');
@@ -319,6 +326,7 @@ function taskData(r,rule,id){
 }
 function laborOverview(root,measure,r,rule){
  const format=measure.minutes?minutes:eur;
+ if(modalMeasure?.startsWith('labor-savings')){const months=modalMeasure==='labor-savings-horizon'?r.horizon:1,before=r.monthHumanBefore,after=rule?rule.human:r.monthHumanAfter,gross=(before-after)*months;row(root,t('Theoretischer Personalkostenvorteil','Theoretical labor cost benefit'),eur(gross));editableRow(root,t('Wirtschaftlicher Realisierungsgrad','Economic realization rate'),fmt(r.realization)+' %','realization',t('Realisierungsgrad bearbeiten','Edit realization rate'));formula(root,t('Realisierbarer Vorteil','Realizable benefit'),eur(gross)+' × '+fmt(r.realization)+' % = '+eur(measure.total));}
  add(root,'p',measure.minutes?t('Wähle einen Task für die Zusammensetzung seiner Minuten. Rollenwerte sind Zwischensummen.','Select a task to see its time components. Role values are subtotals.'):t('Wähle einen Task für den Rechenweg. Rollenbeträge sind Zwischensummen.','Select a task to see its calculation. Role amounts are subtotals.'),'cb-short-hint');
  const groups=[];let group=null;
  for(const [label,n,detail,id] of measure.parts){

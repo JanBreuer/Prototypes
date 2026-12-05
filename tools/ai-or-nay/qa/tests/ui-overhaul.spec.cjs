@@ -6,7 +6,7 @@ async function open(page){
  await page.goto(URL);await expect(page.locator('#guideTop')).toBeVisible();
 }
 async function load(page){
- await page.locator('#guideDemo').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();
  await expect(page.locator('#demoCasePicker .uxDemoIcon svg')).toHaveCount(12);
  await page.locator('#demoCasePicker [data-demo-case="it"]').click();
  await expect(page.locator('#demoCasePicker')).toHaveAttribute('data-stage','preview');
@@ -60,7 +60,7 @@ test('mobile demo, tour, navigation and live parameters fit the viewport',async(
  await volume.fill('1300');await volume.press('Tab');
  await expect.poll(()=>page.evaluate(()=>window.latest.results.vol)).toBe(1300);
  await page.locator('#cbDialogClose').click();
- await page.locator('#operatorOpen').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#operatorOpen').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#operatorOpen').click();
  await expect(page.locator('#operatorBriefing details')).toHaveCount(0);
  await page.locator('#opDetailOpen').click();await expect(page.locator('.opDetailText')).toBeVisible();
  await page.locator('#opDetailBack').click();await expect(page.locator('.opFormula')).toBeVisible();

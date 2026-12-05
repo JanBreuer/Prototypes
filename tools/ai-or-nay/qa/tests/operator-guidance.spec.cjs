@@ -3,7 +3,7 @@ const url='/tools/ai-or-nay/';
 async function start(page){
  await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:setup-tour:v1','done');localStorage.setItem('ai-or-nay:results-tour:v1','done');localStorage.setItem('magenta-lab-lang','de');});
  await page.goto(url);
- const b=page.locator('#operatorOpen');await expect(b).toBeVisible();await b.click();
+ const b=page.locator('#operatorOpen');if(await page.locator('#caseLibraryMenuTitle').count()&&!(await b.isVisible()))await page.locator('#caseLibraryMenuTitle').click();await expect(b).toBeVisible();await b.click();
  await expect(page.locator('#operatorBriefing')).toBeVisible();
 }
 test('optional bilingual briefing, isolated exercise, contextual hints',async({page},testInfo)=>{
@@ -32,7 +32,7 @@ test('optional bilingual briefing, isolated exercise, contextual hints',async({p
  await page.locator('#opNext').click();
  await expect(page.locator('#operatorBriefing')).not.toBeVisible();
  await page.locator('#guideEN').click();
- await page.locator('#operatorOpen').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#operatorOpen').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#operatorOpen').click();
  await expect(page.locator('#operatorTitle')).toHaveText('ROI drivers');
  await page.locator('#opHints').uncheck();
  await page.keyboard.press('Escape');
@@ -51,11 +51,11 @@ test('mobile briefing fits and closes without advancing the wizard',async({page}
 });
 test('guidance in results editor leaves actual ROI untouched',async({page},testInfo)=>{
  await start(page);await page.locator('#opHints').check();await page.locator('#opClose').click();
- await page.locator('#guideDemo').click();await page.locator('#demoCasePicker [data-demo-case="it"]').click();await page.locator('[data-demo-confirm]').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();await page.locator('#demoCasePicker [data-demo-case="it"]').click();await page.locator('[data-demo-confirm]').click();
  await page.locator('body.guideResults').waitFor();await page.waitForFunction(()=>window.latest?.results?.errors?.length===0);
  const snapshot=await page.evaluate(()=>JSON.stringify(window.latest));
  await expect(page.locator('#guideQuick .operatorHint').first()).toBeAttached();
- await page.locator('#operatorOpen').click();await page.locator('#opHints').uncheck();await page.locator('#opClose').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#operatorOpen').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#operatorOpen').click();await page.locator('#opHints').uncheck();await page.locator('#opClose').click();
  expect(await page.evaluate(()=>JSON.stringify(window.latest))).toBe(snapshot);
  await expect(page.locator('#guideQuick .operatorHint:visible')).toHaveCount(0);
 });
