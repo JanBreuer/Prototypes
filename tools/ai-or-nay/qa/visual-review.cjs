@@ -4,22 +4,36 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const [baseDir, headDir, output] = process.argv.slice(2).map(p=>path.resolve(p));
 const urlPath='/tools/ai-or-nay/';
-const scenarios=[['desktop-wizard',1440,900,false],['desktop-results',1440,900,true],['mobile-wizard',390,844,false],['mobile-results',390,844,true]];
+const scenarios=[['desktop-wizard',1440,900,false],['desktop-results',1440,900,true],['mobile-wizard',390,844,false],['mobile-results',390,844,true],['desktop-demo-preview',1440,900,'preview'],['mobile-demo-preview',390,844,'preview'],['desktop-demo-picker',1440,900,'picker'],['mobile-demo-picker',390,844,'picker'],['desktop-result-tour',1440,900,'tour'],['mobile-result-tour',390,844,'tour'],['desktop-setup-tour',1440,900,'setup-tour'],['mobile-setup-tour',390,844,'setup-tour']];
 async function server(dir,port){
  const p=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{cwd:dir,stdio:'ignore'});
  try { for(let i=0;i<100;i++){try{if((await fetch('http://127.0.0.1:'+port+urlPath)).ok)return p;}catch{} await new Promise(r=>setTimeout(r,100));}throw Error('Server unavailable: '+dir); }catch(e){p.kill();throw e;}
 }
-async function capture(browser,port,w,h,results){
+async function capture(browser,port,w,h,results,sensitivity=false){
  const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,locale:'de-DE',timezoneId:'Europe/Berlin',reducedMotion:'reduce'});
  try{
   const page=await ctx.newPage();
-  await page.addInitScript(()=>{localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('magenta-lab-lang','de');});
+  await page.addInitScript(mode=>{if(mode!=='setup-tour'){localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');localStorage.setItem('ai-or-nay:setup-tour:v1','done');}if(mode!=='tour')localStorage.setItem('ai-or-nay:results-tour:v1','done');localStorage.setItem('magenta-lab-lang','de');},results);
   await page.goto('http://127.0.0.1:'+port+urlPath);
   await page.locator('#guideTop').waitFor({state:'visible'});
+  if(results==='setup-tour'){const intro=page.locator('#uxResultTour[open],.intro-overlay:not([hidden])');await intro.first().waitFor({state:'visible'});return await page.screenshot({animations:'disabled',caret:'hide',scale:'css'});}
   await page.locator('#guideDE').click();
-  if(results){await page.locator('#guideDemo').click();await page.locator('body.guideResults').waitFor();await page.waitForFunction(()=>window.latest?.results?.errors?.length===0);}
+  if(results){await page.locator('#guideDemo').click();if(results==='picker'&&await page.locator('#demoCasePicker').count()){await page.locator('#demoCasePicker [data-demo-case="it"]').waitFor();return await page.screenshot({animations:'disabled',caret:'hide',scale:'css'});} // Legacy versions without a demo picker proceed directly to the real results view.
+   if(await page.locator('#demoCasePicker').isVisible())await page.locator('#demoCasePicker [data-demo-case="it"]').click();const preview=await page.locator('[data-demo-confirm]').isVisible();if(preview&&(results===true||results==='tour'))await page.locator('[data-demo-confirm]').click();if(!preview||results===true||results==='tour'){await page.locator('body.guideResults').waitFor();await page.waitForFunction(()=>window.latest?.results?.errors?.length===0);}}
   else await page.locator('#guidedRoot').waitFor({state:'visible'});
+  if(results==='tour'&&await page.locator('#uxResultTour').count()){await page.locator('#uxResultTour[open]').waitFor();return await page.screenshot({animations:'disabled',caret:'hide',scale:'css'});}
   await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0);if(document.activeElement instanceof HTMLElement)document.activeElement.blur();});
+  if(sensitivity){
+   const panel=page.locator('#roiSensitivity');
+   if(await page.locator('#roiSensitivityOpen').count()){
+    await page.locator('#roiSensitivityOpen').click();await page.locator('#roiSensitivityDialog .ssTitle').waitFor({state:'visible'});
+   }else if(await panel.count()){
+    await panel.locator('summary').click();await panel.locator('.sensitivityRow').first().waitFor({state:'visible'});
+    await panel.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   }else{
+    await page.locator('#guideLeanResults').evaluate(el=>el.scrollIntoView({block:'end',behavior:'instant'}));
+   }
+  }
   return await page.screenshot({animations:'disabled',caret:'hide',scale:'css'});
  }finally{await ctx.close();}
 }
@@ -46,8 +60,10 @@ async function compare(browser,before,after){
  try{
   base=await server(baseDir,8766);head=await server(headDir,8767);browser=await chromium.launch();
   const results=[];
-  for(const [name,w,h,demo] of scenarios){
-   const before=await capture(browser,8766,w,h,demo),after=await capture(browser,8767,w,h,demo),diff=await compare(browser,before,after);
+  const hasSensitivity=await fs.access(path.join(headDir,'tools/ai-or-nay/roi-sensitivity.js')).then(()=>true,()=>false);
+  const cases=hasSensitivity?[...scenarios,['desktop-sensitivity',1440,900,true,true],['mobile-sensitivity',390,844,true,true]]:scenarios;
+  for(const [name,w,h,demo,sensitivity] of cases){
+   const before=await capture(browser,8766,w,h,demo,sensitivity),after=await capture(browser,8767,w,h,demo,sensitivity),diff=await compare(browser,before,after);
    await Promise.all([fs.writeFile(path.join(output,name+'-before.png'),before),fs.writeFile(path.join(output,name+'-after.png'),after),fs.writeFile(path.join(output,name+'-diff.png'),Buffer.from(diff.png,'base64'))]);
    results.push({name,percent:diff.percent.toFixed(2),w,h});
   }

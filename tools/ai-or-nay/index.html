@@ -523,6 +523,76 @@ body.guideResults .resultsPanel{margin-bottom:100px!important}
 
 
 @media(max-width:840px){#guideTop{flex-wrap:wrap}.guideActions{width:100%;justify-content:flex-end}.guideActions button{padding:7px 9px;font-size:11px}}
+
+/* Demo library: scoped to the native modal; no shared design changes. */
+
+/* Demo baseline preview: a compact visual bridge, not a second ROI calculator. */
+
+#demoCasePicker[data-stage="preview"]{width:min(700px,calc(100% - 24px));max-height:94dvh}
+#demoCasePicker .demoTeam{border:1px solid #e4dce7;border-radius:11px;padding:11px 12px;margin:10px 0;display:grid;gap:7px}
+#demoCasePicker .demoTeamHead{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#demoCasePicker .demoTeamHead strong{color:#31253a;font-size:14px}
+#demoCasePicker .demoTeamHead small{display:block;line-height:1.35}
+#demoCasePicker .demoPersonas{display:flex;align-items:center;gap:3px;flex-wrap:wrap;max-width:100%}
+#demoCasePicker .demoPersonas svg{width:21px;height:24px;stroke:#a4005b;fill:#fce5f2;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#demoCasePicker .demoPersonas b{font-size:12px;color:#715f78;margin-left:2px}
+#demoCasePicker .demoPerPerson{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#demoCasePicker .demoPerPerson div{background:#faf7fa;border-radius:7px;padding:7px 8px;min-width:0}
+#demoCasePicker .demoPerPerson strong{display:block;color:#31253a;font-size:clamp(14px,3vw,18px);overflow-wrap:anywhere}
+#demoCasePicker .demoPerPerson small{display:block;font-size:10px;line-height:1.3}
+#demoCasePicker .demoCapacity{display:flex;align-items:center;gap:8px;font-size:11px;color:#715f78;flex-wrap:wrap}
+#demoCasePicker .demoCapacityTrack{height:6px;min-width:60px;flex:1;background:#eee7ef;border-radius:4px;overflow:hidden}
+#demoCasePicker .demoCapacityTrack span{display:block;background:#c60069;height:100%;border-radius:4px}
+#demoCasePicker .demoPreviewActions{position:sticky;bottom:-20px;background:white;padding:8px 0 2px;margin-top:5px}
+@media(max-width:600px){#demoCasePicker .demoTeam{padding:8px;margin:8px 0;gap:5px}#demoCasePicker .demoPersonas svg{width:17px;height:20px}#demoCasePicker .demoPerPerson div{padding:5px}#demoCasePicker .demoPreviewActions{bottom:-14px;padding-bottom:5px}#demoCasePicker .demoPreviewHero strong{font-size:27px}#demoCasePicker .demoPreviewFlow{padding:8px}#demoCasePicker .demoPreviewStep{padding:5px 0}}
+
+#demoCasePicker[data-stage="preview"]{width:min(670px,calc(100% - 24px));max-height:90dvh}
+#demoCasePicker .demoPreviewKicker{font-size:11px;letter-spacing:.08em;color:#a4005b;font-weight:800;text-transform:uppercase;margin-bottom:6px}
+#demoCasePicker .demoPreviewTitle{font-size:clamp(20px,3vw,26px);line-height:1.2;margin:4px 0}
+#demoCasePicker .demoPreviewContext{font-size:12px;color:#715f78;margin:8px 0 14px;line-height:1.45}
+#demoCasePicker .demoPreviewHero{background:#fdf1f8;border:1px solid #efd5e4;padding:15px 16px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#demoCasePicker .demoPreviewHero strong{font-size:clamp(27px,5vw,37px);line-height:1.1;display:block;letter-spacing:-.035em;color:#b90064;margin:3px 0}
+#demoCasePicker .demoPreviewHero small{font-size:12px}
+#demoCasePicker .demoPreviewIcon{width:38px;height:38px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;color:#b90064;background:#fff;border:1px solid #efd5e4}
+#demoCasePicker .demoPreviewIcon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#demoCasePicker .demoPreviewMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+#demoCasePicker .demoPreviewMetric{border:1px solid #e4dce7;border-radius:10px;padding:10px;min-width:0}
+#demoCasePicker .demoPreviewMetric strong{display:block;color:#31253a;font-size:clamp(17px,3.3vw,24px);line-height:1.2;margin-bottom:3px;overflow-wrap:anywhere}
+#demoCasePicker .demoPreviewMetric small{display:block;font-size:11px;line-height:1.3}
+#demoCasePicker .demoPreviewRole{font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;color:#715f78;padding:8px 0}
+#demoCasePicker .demoPreviewRole strong{font-size:12px;color:#31253a}
+#demoCasePicker .demoPreviewFlow{border:1px solid #e4dce7;border-radius:11px;padding:12px}
+#demoCasePicker .demoPreviewFlowHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
+#demoCasePicker .demoPreviewFlowHead h3{margin:0}
+#demoCasePicker .demoPreviewSegment{height:8px;display:flex;overflow:hidden;gap:3px;border-radius:5px;margin-bottom:10px;background:#f3edf4}
+#demoCasePicker .demoPreviewSegment span{background:#e20074;border-radius:3px}
+#demoCasePicker .demoPreviewSegment span+span{background:#b7a5ba}
+#demoCasePicker .demoPreviewStep{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12px;padding:7px 0}
+#demoCasePicker .demoPreviewStep+.demoPreviewStep{border-top:1px solid #f1eaf1}
+#demoCasePicker .demoPreviewStepNo{display:grid;place-items:center;border-radius:50%;width:22px;height:22px;background:#fce5f2;color:#a4005b;font-weight:800}
+#demoCasePicker .demoPreviewStep:nth-of-type(2) .demoPreviewStepNo{background:#f0eaf1;color:#715f78}
+#demoCasePicker .demoPreviewStep strong{font-size:12px;color:#31253a;white-space:nowrap}
+#demoCasePicker .demoPreviewActions{display:flex;gap:8px;margin-top:14px}
+#demoCasePicker .demoPreviewActions button{padding:11px 15px;font-size:13px;font-weight:750;white-space:normal}
+#demoCasePicker [data-demo-confirm]{flex:1;background:#e20074;color:white;border-color:#e20074}
+#demoCasePicker [data-demo-back]{flex:0 0 auto}
+#demoCasePicker .demoPreviewFoot{font-size:11px;color:#715f78;line-height:1.35;margin:10px 0 0}
+#demoCasePicker .demoPreviewActions button:focus-visible{outline:2px solid #b90064;outline-offset:2px}
+@media(max-width:600px){#demoCasePicker .demoPreviewHero{padding:12px}#demoCasePicker .demoPreviewMetric{padding:8px}#demoCasePicker .demoPreviewContext{margin:6px 0 10px}#demoCasePicker .demoPreviewRole{padding:6px 0}#demoCasePicker .demoPreviewFlow{padding:9px}#demoCasePicker .demoPreviewActions{margin-top:10px}}
+
+#demoCasePicker{width:min(850px,calc(100% - 24px));max-height:85dvh;overflow:auto;box-sizing:border-box;border:1px solid #e4dce7;border-radius:16px;background:white;color:#31253a;padding:20px;box-shadow:0 12px 50px #31253a33}
+#demoCasePicker::backdrop{background:#31253a66}
+#demoCasePicker .demoPickerHeader{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#demoCasePicker h2{margin:0;font-size:20px}#demoCasePicker h3{font-size:14px;margin:18px 0 8px}
+#demoCasePicker .demoPickerNote{font-size:12px;color:#715f78;line-height:1.5}
+#demoCasePicker .demoPickerGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#demoCasePicker button{border:1px solid #e4dce7;background:white;color:#31253a;border-radius:10px;box-shadow:none;cursor:pointer}
+#demoCasePicker [data-demo-case]{display:flex;flex-direction:column;text-align:left;white-space:normal;gap:6px;padding:12px;min-width:0;font-size:12px;line-height:1.4}
+#demoCasePicker [data-demo-case]:hover,#demoCasePicker button:focus-visible{border-color:#e20074;outline:2px solid #e20074;outline-offset:1px}
+#demoCasePicker strong{font-size:14px;color:#b90064}#demoCasePicker small{font-size:11px;color:#715f78}
+#demoCasePicker [data-demo-close]{font-size:20px;padding:4px 12px}
+@media(max-width:600px){#demoCasePicker{padding:14px}#demoCasePicker .demoPickerGrid{grid-template-columns:1fr}}
+
 </style><style>
 /* V2.8: one simple time split, progressive costs, separate cost layers */
 .guideTimeSplit,.guideSplitQuick input[type=range]{width:100%;accent-color:#e20074;cursor:pointer;margin:13px 0;min-height:25px}
@@ -739,7 +809,7 @@ const MODELS=[
 const modelById=id=>MODELS.find(x=>x.id===id);
 const contractModel=t=>t.model==='contract';
 const aiStep=t=>['assist','auto'].includes(t.mode);
-const hasContract=()=>steps.some(t=>aiStep(t)&&contractModel(t));
+const hasContract=(snapshot=null)=>(snapshot?snapshot.steps:steps).some(t=>aiStep(t)&&contractModel(t));
 let staff=[],steps=[],staffSeq=0,stepSeq=0,costMode='assisted',timeMode='steps',comparisonMode='today',vals={},ranges={};
 const blankStaff=()=>({id:++staffSeq,name:'',rate:null,salaryType:'hour',amount:null});
 const blankStep=()=>({id:++stepSeq,name:'',before:null,errorRate:null,rework:null,mode:'',rules:null,share:null,future:null,aiError:null,aiRework:null,model:'',scope:'medium',inputTokens:null,outputTokens:null,calls:null,review:'',criticality:'medium',role:'',qualityMode:'assisted',effortShare:null,savedPct:null,rulesSavedPct:null,depLevel:'',depType:'',depSystems:'',depOwner:'',depFallback:'',depNotes:'',depRate:null,depMinutes:null});
@@ -770,10 +840,11 @@ function renderGlobals(){initRange('horizon');initRange('realization');$('horizo
 function getStaff(){return staff.map(e=>({...e}))}
 const staffType=e=>e.salaryType||'hour';
 // Null means no explicit share: remaining effort is distributed equally to those steps.
-function stepWeights(){
+function stepWeights(snapshot=null){
+ const activeSteps=snapshot?snapshot.steps:steps;
  // Shares belong to the assigned employee, never to the sum of all employees.
- return steps.map((t)=>{
-  const siblings=steps.filter(s=>String(s.role)===String(t.role));
+ return activeSteps.map((t)=>{
+  const siblings=activeSteps.filter(s=>String(s.role)===String(t.role));
   const specified=siblings.filter(s=>s.effortShare!==null),total=specified.reduce((n,s)=>n+Math.max(0,Number(s.effortShare)),0),unspecified=siblings.length-specified.length;
   if(!siblings.length)return 0;
   if(!specified.length||(!unspecified&&total===0))return 1/siblings.length;
@@ -798,14 +869,15 @@ function timeSourceUi(){
  :'Die heutige Gesamtzeit wird aus Mitarbeitereinsätzen abgeleitet. Bearbeitungsminuten sind deaktiviert. Die Prozent-Anteile verteilen dieses Zeitbudget auf die Schritte; Einsparungen können separat erfasst werden.';
 }
 
-function roleHourly(t){const e=staff.find(x=>String(x.id)===String(t.role));return e?hourlyOf(e):null;}
-const fulltimeHours=()=>N($('fulltime').value)??ASSUMPTIONS.fulltime;
-function hoursOf(e){let a=N(e.amount);if(a===null||a<0)return null;return staffType(e)==='hour'?a:a*fulltimeHours();}
-function hourlyOf(e){let x=N(e.rate);if(x===null||x<0)return null;switch(staffType(e)){case 'day':return x/(N($('dayHours').value)??ASSUMPTIONS.dayHours);case 'gross':return x*(1+(N($('grossLoad').value)??ASSUMPTIONS.grossLoad)/100)/(52*fulltimeHours());default:return x;}}
-function staffCalc(){
- const all=staff.filter(e=>e.name||e.rate!==null||e.amount!==null),valid=all.filter(e=>hourlyOf(e)!==null&&(timeMode==='steps'||hoursOf(e)!==null&&hoursOf(e)>0)),invalid=all.length-valid.length;
- if(timeMode==='steps')return {hr:valid.length?valid.reduce((a,e)=>a+hourlyOf(e),0)/valid.length:null,weekly:null,totalWeekly:null,invalid,valid:valid.length,active:all.length};
- const weekly=valid.reduce((a,e)=>a+hoursOf(e),0),totalWeekly=valid.reduce((a,e)=>a+hoursOf(e)*hourlyOf(e),0);
+function roleHourly(t,snapshot=null){const e=(snapshot?snapshot.staff:staff).find(x=>String(x.id)===String(t.role));return e?hourlyOf(e,snapshot):null;}
+const fulltimeHours=(snapshot=null)=>N(engineRead(snapshot,'fulltime'))??ASSUMPTIONS.fulltime;
+function hoursOf(e,snapshot=null){let a=N(e.amount);if(a===null||a<0)return null;return staffType(e)==='hour'?a:a*fulltimeHours(snapshot);}
+function hourlyOf(e,snapshot=null){let x=N(e.rate);if(x===null||x<0)return null;switch(staffType(e)){case 'day':return x/(N(engineRead(snapshot,'dayHours'))??ASSUMPTIONS.dayHours);case 'gross':return x*(1+(N(engineRead(snapshot,'grossLoad'))??ASSUMPTIONS.grossLoad)/100)/(52*fulltimeHours(snapshot));default:return x;}}
+function staffCalc(snapshot=null){
+ const activeStaff=snapshot?snapshot.staff:staff, activeMode=snapshot?snapshot.timeMode:timeMode;
+ const all=activeStaff.filter(e=>e.name||e.rate!==null||e.amount!==null),valid=all.filter(e=>hourlyOf(e,snapshot)!==null&&(activeMode==='steps'||hoursOf(e,snapshot)!==null&&hoursOf(e,snapshot)>0)),invalid=all.length-valid.length;
+ if(activeMode==='steps')return {hr:valid.length?valid.reduce((a,e)=>a+hourlyOf(e,snapshot),0)/valid.length:null,weekly:null,totalWeekly:null,invalid,valid:valid.length,active:all.length};
+ const weekly=valid.reduce((a,e)=>a+hoursOf(e,snapshot),0),totalWeekly=valid.reduce((a,e)=>a+hoursOf(e,snapshot)*hourlyOf(e,snapshot),0);
  return {hr:weekly>0?totalWeekly/weekly:null,weekly,totalWeekly,invalid,valid:valid.length,active:all.length};
 }
 const staffRowResult=e=>timeMode==='steps'?`<b>${hourlyOf(e)===null?'—':preciseEuro(hourlyOf(e))+'/h'}</b><span>Schrittzeiten maßgeblich</span>`:`<b>${hoursOf(e)!==null&&hourlyOf(e)!==null?euro(hoursOf(e)*hourlyOf(e)*52/12):'—'}</b><span>pro Monat · ${hourlyOf(e)===null?'Noch offen':preciseEuro(hourlyOf(e))+'/h'}</span>`;
@@ -868,7 +940,7 @@ function renderStep(t,openState){let isAI=t.mode==='assist'||t.mode==='auto',isR
 }
 function modelCards(t,filter='all'){return MODELS.filter(x=>filter==='all'||x.brand===filter).map(x=>{const price=priceModel(x,t);return `<article class="modelCard ${t.model===x.id?'selected':''}"><div class="pills"><span class="pill">${esc(x.brand)}</span><span class="pill">${esc(x.tier)}</span></div><h4>${esc(x.name)}</h4><p><strong>Geeignet:</strong> ${esc(x.good)}</p><p><strong>Grenze:</strong> ${esc(x.bad)}</p><p class="price traceTarget" tabindex="0" data-trace="step:${t.id}:api">$${x.inp} / $${x.out} <small>pro Mio. In/Out</small></p><small>Geschätzt: ${tinyEuro(price*1000)} / 1.000 Anfragen</small><a href="${x.src}" target="_blank" rel="noopener">Offizielle Preisquelle</a><button class="${t.model===x.id?'primary':''}" data-choose-model="${x.id}" data-id="${t.id}">${t.model===x.id?'Ausgewählt ✓':'Dieses Modell wählen'}</button></article>`}).join('')}
 const SIZES={small:{i:400,o:150},medium:{i:1800,o:600},large:{i:8000,o:2400}};
-function priceModel(x,t){let tok=SIZES[t.scope]||SIZES.medium;let input=N(t.inputTokens)??tok.i,out=N(t.outputTokens)??tok.o,calls=N(t.calls)??1,fx=N($('fx').value)??ASSUMPTIONS.fx;return (input*x.inp+out*x.out)/1e6*calls*fx;}
+function priceModel(x,t,snapshot=null){let tok=SIZES[t.scope]||SIZES.medium;let input=N(t.inputTokens)??tok.i,out=N(t.outputTokens)??tok.o,calls=N(t.calls)??1,fx=N(engineRead(snapshot,'fx'))??ASSUMPTIONS.fx;return (input*x.inp+out*x.out)/1e6*calls*fx;}
 function captureOpen(){const open={};document.querySelectorAll('.step').forEach(x=>{open[x.dataset.step]=x.open;open['model'+x.dataset.step]=x.querySelector('[data-model-selector]')?.open;open['dep'+x.dataset.step]=x.querySelector('[data-system-dep]')?.open;open['depAdvanced'+x.dataset.step]=x.querySelector('[data-system-dep] details.group')?.open;open['qt'+x.dataset.step]=x.querySelector('[data-quality-today]')?.open;open['qa'+x.dataset.step]=!!x.querySelector('[data-quality-summary]')?.closest('details')?.open});return open}
 function renderSteps(open){
   // Render each step beneath its owner role. No duplicate global process list.
@@ -891,39 +963,43 @@ function updateRangeVisual(key){
  document.querySelectorAll(`[data-exact-range="${CSS.escape(key)}"]`).forEach(el=>{if(document.activeElement!==el)el.value=voided?'':value;});
 }
 function setRange(key,v){let n=N(v),input=document.querySelector(`[data-range="${CSS.escape(key)}"]`);if(n!==null&&input)n=Math.max(Number(input.min),Math.min(Number(input.max),n));ranges[key]=n;if(key.startsWith('step:')){let [,id,k]=key.split(':');let t=steps.find(x=>x.id===Number(id));if(t)t[k]=n;}document.querySelectorAll(`[data-range="${CSS.escape(key)}"]`).forEach(el=>{if(n!==null)el.value=n;else el.value=el.min});updateRangeVisual(key);calculate();}
+function engineRead(snapshot,id){return snapshot?snapshot.inputs[id]:($(id).type==='checkbox'?$(id).checked:$(id).value);}
 function val(id){return N($(id).value)}
-function costCalc(){
- const isShared=$('portfolioMode').value==='shared';
- $('section4').classList.toggle('sharedCostMode',isShared);
+function costCalc(snapshot=null){
+ const costModeActive=snapshot?snapshot.costMode:costMode;
+ const val=id=>N(engineRead(snapshot,id));
+ const read=id=>engineRead(snapshot,id);
+ const isShared=read('portfolioMode')==='shared';
+ if(!snapshot){$('section4').classList.toggle('sharedCostMode',isShared);}
  if(isShared){
   const setupOverride=val('caseSetupOverride'),opexOverride=val('caseOpexOverride'),setup=setupOverride??0;
-  const hasFlat=hasContract(),contractIncluded=$('contractIncludedInPlatform').value;
+  const hasFlat=hasContract(snapshot),contractIncluded=read('contractIncludedInPlatform');
   const contractFee=hasFlat&&contractIncluded==='no'?val('contractFee'):null;
   const opex=(opexOverride??0)+(hasFlat&&contractIncluded==='no'?(contractFee??0):0);
   const en=window.appLanguage==='en';
   const note=en?'Shared platform: only allocated platform costs and explicitly entered additional use-case costs apply. Blank additional costs default to €0. No automatic implementation, support or IT coordination surcharge.':'Geteilte Plattform: Es gelten nur anteilige Plattformkosten und ausdrücklich eingegebene Zusatzkosten des Use Cases. Leere Zusatzkosten entsprechen 0 €. Keine automatische Schätzung für Einführung, Betrieb oder IT-Abstimmung.';
-  $('contractTerms').hidden=!hasContract();$('dedicatedContractFee').hidden=true;
+ if(!snapshot){$('contractTerms').hidden=!hasContract(snapshot);$('dedicatedContractFee').hidden=true;}
   const parts=[{label:en?'Additional use-case setup':'Zusätzliche Use-Case-Einführung',value:setup,source:setupOverride===null?'assume':'user',unit:'€'},{label:en?'Additional use-case operations/month':'Zusätzlicher Use-Case-Betrieb/Monat',value:opex,source:opexOverride===null?'assume':'user',unit:'€/Monat'}];
-  $('caseExtraLive').textContent=(en?'Additional costs: ':'Zusatzkosten: ')+euroExact(setup)+(en?' one-off · ':' einmalig · ')+euroExact(opex)+(en?' / month':' / Monat');
+ if(!snapshot){$('caseExtraLive').textContent=(en?'Additional costs: ':'Zusatzkosten: ')+euroExact(setup)+(en?' one-off · ':' einmalig · ')+euroExact(opex)+(en?' / month':' / Monat');}
   const unknown=[];
   if(setupOverride===null||opexOverride===null)unknown.push(en?'Shared platform: blank additional use-case costs default to €0; enter any actual incremental costs.':'Geteilte Plattform: Leere Use-Case-Zusatzkosten werden mit 0 € angesetzt; tatsächliche Mehrkosten bei Bedarf ergänzen.');
   if(hasFlat&&contractIncluded==='no'&&contractFee!==null)parts.push({label:en?'Separate flat contract/month':'Separate Vertragspauschale/Monat',value:contractFee,source:'user',unit:'€/Monat'});
   if(hasFlat&&contractIncluded==='yes')parts.push({label:en?'Contract included in shared operations':'Vertrag im Plattformbetrieb enthalten',value:0,source:'user',unit:'€ Zusatzkosten'});
   return {setup,opex,note,unknown,parts,contractFee,setupOverride,opexOverride};
  }
- let setup=null,opex=null,note='',unknown=[],parts=[];if(costMode==='advanced'){
+ let setup=null,opex=null,note='',unknown=[],parts=[];if(costModeActive==='advanced'){
  const a=['costDevelopment','costIntegration','costData','costTraining','costGovernance'],b=['costHosting','costLicense','costMaintenance','costMonitoring','costOperations'];const calcList=keys=>keys.some(k=>val(k)!==null)?keys.reduce((sum,k)=>sum+(val(k)??0),0):null;
  setup=calcList(a);opex=calcList(b);unknown=[...a,...b].filter(k=>val(k)===null);parts=[...a,...b].map(k=>({label:k,value:val(k),source:'user'}));note='Advanced: Summe ausschließlich der eingetragenen Kostenpositionen. Fehlende Positionen bleiben unbekannt und sind keine 0 €.';
 }else{
- let c=$('complexity').value,integr=val('integrations'),d=$('dataReadiness').value,day=val('dayRate')??ASSUMPTIONS.dayRate;
- if(c&&integr!==null&&d){const reusedPlatform=$('portfolioMode').value==='shared';const base=(reusedPlatform?{small:0.5,medium:3,large:12}:{small:2.5,medium:10,large:35})[c],perInterface={small:1,medium:3,large:5}[c],prep={ready:0,partial:4,difficult:12}[d];const days=base+perInterface*integr+prep;setup=days*day;
+ let c=read('complexity'),integr=val('integrations'),d=read('dataReadiness'),day=val('dayRate')??ASSUMPTIONS.dayRate;
+ if(c&&integr!==null&&d){const reusedPlatform=read('portfolioMode')==='shared';const base=(reusedPlatform?{small:0.5,medium:3,large:12}:{small:2.5,medium:10,large:35})[c],perInterface={small:1,medium:3,large:5}[c],prep={ready:0,partial:4,difficult:12}[d];const days=base+perInterface*integr+prep;setup=days*day;
  const host=(reusedPlatform?{small:0,medium:0,large:0}:{small:0,medium:120,large:450})[c],support=(reusedPlatform?{small:0.5,medium:2,large:6}:{small:1.5,medium:6,large:18})[c];opex=host+support*day/8;
  parts=[{label:'Basisaufwand',value:base,source:'assume',unit:'Tage'},{label:`${integr} Schnittstellen × ${perInterface} Tage`,value:perInterface*integr,source:'assume',unit:'Tage'},{label:'Datenaufbereitung',value:prep,source:'assume',unit:'Tage'},{label:'Tagessatz',value:day,source:val('dayRate')===null?'assume':'user',unit:'€/Tag'},{label:'Hosting/Monat',value:host,source:'assume',unit:'€'},{label:'Support/Monat',value:support,source:'assume',unit:'h'}];
  note=(reusedPlatform?'Geteilte Plattform: reduzierte Use-Case-Konfiguration und kein zusätzliches Plattform-Hosting; illustrative Annahme. ':'')+`${dec(base)} Basis-Tage + ${integr} × ${dec(perInterface)} Schnittstellen-Tage + ${dec(prep)} Daten-Tage = ${dec(days)} Tage × ${euro(day)} = ${euro(setup)}. Betrieb: ${euro(host)} Hosting + ${dec(support)} h × ${euro(day/8)}/h = ${euroExact(opex)} / Monat.`;
  if(val('dayRate')===null)unknown.push('Tagessatz nicht eingegeben: 900 €/Tag als interne Schätzannahme verwendet');
  } }
  // Explicit, inspectable planning days for cross-team dependencies. User days are EXTRA on top.
- const autonomy=$('itAutonomy').value,approvals=$('externalApproval').value;
+ const autonomy=read('itAutonomy'),approvals=read('externalApproval');
  const autonomyDays=Object.hasOwn(IT_DEP_DAYS,autonomy)?IT_DEP_DAYS[autonomy]:0;
  const approvalDays=Object.hasOwn(APPROVAL_DEP_DAYS,approvals)?APPROVAL_DEP_DAYS[approvals]:0;
  const depDays=val('extraCoordDays'),depRate=val('extraCoordRate')??ASSUMPTIONS.dayRate,depMonthly=val('extraDependencyOpex');
@@ -939,23 +1015,24 @@ function costCalc(){
  }
  if(depMonthly!==null){parts.push({label:'Zusätzlicher Abhängigkeitsbetrieb',value:depMonthly,source:'user',unit:'€/Monat'});note+=(note?' ':'')+`Abhängigkeits-Betrieb: ${euro(depMonthly)}/Monat zusätzlich.`;}
  if((autonomy||approvals)&&depDays===null)unknown.push('IT- und Freigabestufe mit illustrativen Standardtagen berechnet; zusätzliche individuelle Tage können ergänzt werden.');
- const ds=$('itDepSummary');if(ds){const en=window.appLanguage==='en',ma=en?{independent:'IT independent',partly:'Partly dependent',dependent:'Highly dependent'}:{independent:'IT eigenständig',partly:'Teilweise abhängig',dependent:'Stark abhängig'};ds.textContent=(ma[autonomy]||(en?'Autonomy not assessed':'Eigenständigkeit offen'))+(en?' · +':' · +')+dec(plannedDays)+(en?' setup days':' Abstimmungstage');}
- const di=$('itDepInterim');if(di){const en=window.appLanguage==='en';di.innerHTML=en?`<b>Dependency cost estimate:</b> ${dec(autonomyDays)} days (IT autonomy) + ${dec(approvalDays)} days (approvals) + ${dec(depDays??0)} extra days = ${dec(plannedDays)} days × ${euroExact(depRate)} = <b>${euroExact(depSetup)} one-off</b>. Ongoing: ${depMonthly===null?'not quantified':euroExact(depMonthly)+'/month'}. <span class="sourceTag src-assume">Illustrative standard, editable in Advanced</span>`:`<b>Abhängigkeitskosten:</b> ${dec(autonomyDays)} Tage (IT-Eigenständigkeit) + ${dec(approvalDays)} Tage (Freigaben) + ${dec(depDays??0)} weitere Tage = ${dec(plannedDays)} Tage × ${euroExact(depRate)} = <b>${euroExact(depSetup)} einmalig</b>. Laufend: ${depMonthly===null?'nicht beziffert':euroExact(depMonthly)+'/Monat'}. <span class="sourceTag src-assume">Unverifizierter Planungsstandard, anpassbar</span>`;}
- const shared=$('portfolioMode').value==='shared',contract=hasContract();
- $('contractTerms').hidden=!contract;$('dedicatedContractFee').hidden=shared;
+ const ds=snapshot?null:$('itDepSummary');if(ds){const en=window.appLanguage==='en',ma=en?{independent:'IT independent',partly:'Partly dependent',dependent:'Highly dependent'}:{independent:'IT eigenständig',partly:'Teilweise abhängig',dependent:'Stark abhängig'};ds.textContent=(ma[autonomy]||(en?'Autonomy not assessed':'Eigenständigkeit offen'))+(en?' · +':' · +')+dec(plannedDays)+(en?' setup days':' Abstimmungstage');}
+ const di=snapshot?null:$('itDepInterim');if(di){const en=window.appLanguage==='en';di.innerHTML=en?`<b>Dependency cost estimate:</b> ${dec(autonomyDays)} days (IT autonomy) + ${dec(approvalDays)} days (approvals) + ${dec(depDays??0)} extra days = ${dec(plannedDays)} days × ${euroExact(depRate)} = <b>${euroExact(depSetup)} one-off</b>. Ongoing: ${depMonthly===null?'not quantified':euroExact(depMonthly)+'/month'}. <span class="sourceTag src-assume">Illustrative standard, editable in Advanced</span>`:`<b>Abhängigkeitskosten:</b> ${dec(autonomyDays)} Tage (IT-Eigenständigkeit) + ${dec(approvalDays)} Tage (Freigaben) + ${dec(depDays??0)} weitere Tage = ${dec(plannedDays)} Tage × ${euroExact(depRate)} = <b>${euroExact(depSetup)} einmalig</b>. Laufend: ${depMonthly===null?'nicht beziffert':euroExact(depMonthly)+'/Monat'}. <span class="sourceTag src-assume">Unverifizierter Planungsstandard, anpassbar</span>`;}
+ const shared=read('portfolioMode')==='shared',contract=hasContract(snapshot);
+ if(!snapshot){$('contractTerms').hidden=!contract;$('dedicatedContractFee').hidden=shared;}
  const setupOverride=shared?val('caseSetupOverride'):null,opexOverride=shared?val('caseOpexOverride'):null;
  if(setupOverride!==null){setup=setupOverride;parts.push({label:'Eigene Einführung direkt eingegeben',value:setup,source:'user',unit:'€'});note+=' Eigene Einführung überschreibt die Schätzung einschließlich IT-Abhängigkeiten. '+euroExact(setup)+'.';}
  if(opexOverride!==null){opex=opexOverride;parts.push({label:'Eigener Monatsbetrieb direkt eingegeben',value:opex,source:'user',unit:'€/Monat'});note+=' Eigener Monatsbetrieb überschreibt die Schätzung einschließlich IT-Abhängigkeiten. '+euroExact(opex)+'/Monat.';}
  const contractFee=contract&&!shared?val('contractFee'):null;
  if(contract&&!shared&&contractFee!==null){if(opex!==null)opex+=contractFee;parts.push({label:'Vertragspauschale pro Monat',value:contractFee,source:'user',unit:'€/Monat'});note+=' Vertragspauschale pro Monat: '+euroExact(contractFee)+'.';}
  if(setupOverride!==null&&opexOverride!==null)unknown=[];
- $('assistedSetup').textContent=euro(setup);$('assistedOpex').textContent=opex===null?'—':euroExact(opex);$('advancedSetup').textContent=euro(setup);$('advancedOpex').textContent=opex===null?'—':euroExact(opex);
- let box=$('costBreakdown');if(box)box.innerHTML=`<b>Offener Rechenweg (Schätzwerte, keine Marktbenchmarks)</b><p>${esc(note||'Bitte Werte ergänzen.')}</p><p class="note">Farbcode: Nutzereingaben blau, interne Annahmen gelb, berechnete Ergebnisse lila. Die sichtbare Formel lässt sich auch auf einen Wert gedrückt halten.</p>`;
+ if(!snapshot){$('assistedSetup').textContent=euro(setup);$('assistedOpex').textContent=opex===null?'—':euroExact(opex);$('advancedSetup').textContent=euro(setup);$('advancedOpex').textContent=opex===null?'—':euroExact(opex);}
+ if(!snapshot){let box=$('costBreakdown');if(box)box.innerHTML=`<b>Offener Rechenweg (Schätzwerte, keine Marktbenchmarks)</b><p>${esc(note||'Bitte Werte ergänzen.')}</p><p class="note">Farbcode: Nutzereingaben blau, interne Annahmen gelb, berechnete Ergebnisse lila. Die sichtbare Formel lässt sich auch auf einen Wert gedrückt halten.</p>`;}
  return {setup,opex,note,unknown,parts,contractFee,setupOverride,opexOverride};}
 
-function portfolioState(){
- const enabled=$('portfolioMode').value==='shared',count=val('portfolioCount'),setup=val('portfolioSetup'),opex=val('portfolioOpex');
- const allocation=$('portfolioAllocation').value,custom=val('portfolioCustomShare');
+function portfolioState(snapshot=null){
+ const val=id=>N(engineRead(snapshot,id)),read=id=>engineRead(snapshot,id);
+ const enabled=read('portfolioMode')==='shared',count=val('portfolioCount'),setup=val('portfolioSetup'),opex=val('portfolioOpex');
+ const allocation=read('portfolioAllocation'),custom=val('portfolioCustomShare');
  const countOK=count!==null&&Number.isInteger(count)&&count>=2;
  const share=enabled?(allocation==='custom'?(custom===null?null:custom/100):(countOK?1/count:null)):0;
  const valid=!enabled||(countOK&&setup!==null&&setup>=0&&opex!==null&&opex>=0&&share!==null&&share>=0&&share<=1);
@@ -963,72 +1040,75 @@ function portfolioState(){
  return {enabled,valid,count,share,allocation,setup,opex,allocatedSetup:enabled&&valid?setup*share:0,allocatedOpex:enabled&&valid?opex*share:0,otherBenefit,otherSetup,otherOpex,otherReady:enabled&&valid&&otherBenefit!==null&&otherSetup!==null&&otherOpex!==null};
 }
 
-function calc(){
- const errors=[],unc=[],st=staffCalc(),volume=val('volume'),horizon=ranges.horizon,realization=ranges.realization,costs=costCalc();
- const portfolio=portfolioState();
- if(hasContract()&&portfolio.enabled){const incl=$('contractIncludedInPlatform').value;
+function calc(snapshot=null){
+ const active=snapshot||{staff,steps,ranges,timeMode,comparisonMode};
+ const {staff:activeStaff,steps:activeSteps,ranges:activeRanges,timeMode:activeTimeMode,comparisonMode:activeComparison}=active;
+ const val=id=>N(engineRead(snapshot,id)), read=id=>engineRead(snapshot,id);
+ const errors=[],unc=[],st=staffCalc(snapshot),volume=val('volume'),horizon=activeRanges.horizon,realization=activeRanges.realization,costs=costCalc(snapshot);
+ const portfolio=portfolioState(snapshot);
+ if(hasContract(snapshot)&&portfolio.enabled){const incl=read('contractIncludedInPlatform');
    if(!['yes','no'].includes(incl))errors.push('Pauschalvertrag: Ist die Gebühr im Plattformbetrieb enthalten?');
    if(incl==='no'&&costs.contractFee===null)errors.push('Zusätzliche monatliche Pauschalvertragsgebühr fehlt (0 ausdrücklich möglich)');
  }
- if(hasContract()&&!portfolio.enabled&&costs.contractFee===null)errors.push('Monatliche Vertragspauschale fehlt (0 ausdrücklich möglich)');
+ if(hasContract(snapshot)&&!portfolio.enabled&&costs.contractFee===null)errors.push('Monatliche Vertragspauschale fehlt (0 ausdrücklich möglich)');
  if([costs.contractFee,costs.setupOverride,costs.opexOverride].some(x=>x!==null&&x<0))errors.push('Vertrags- und Zusatzkosten müssen mindestens 0 € sein');
  if(portfolio.enabled&&!portfolio.valid)errors.push('Geteilte Plattform: Anzahl Use Cases, Plattform-Setup, Monatsbetrieb und ggf. eigener Kostenanteil vollständig eingeben (0 ausdrücklich möglich)');
  if(portfolio.enabled&&portfolio.valid&&!portfolio.otherReady)unc.push('Portfolio-ROI noch nicht geschätzt: Durchschnittsnutzen sowie Zusatzkosten der übrigen Use Cases fehlen.');
  if(val('currentTechMonthly')===null||val('currentTechMonthly')<0)errors.push('Aktuelle Technologiekosten pro Monat (0 € ausdrücklich möglich)');
- if(!$('caseName').value.trim())errors.push('Use-Case-Name');
+ if(!read('caseName').trim())errors.push('Use-Case-Name');
  if(volume===null||volume<=0)errors.push('Vorgänge pro Monat');
  if(horizon===null)errors.push('Betrachtungszeitraum');
- if(st.valid===0||st.hr===null)errors.push(timeMode==='steps'?'Mindestens eine Mitarbeiterzeile mit Vergütung':'Mindestens eine vollständige Mitarbeiterzeile mit Vergütung und Einsatz/Woche');
+ if(st.valid===0||st.hr===null)errors.push(activeTimeMode==='steps'?'Mindestens eine Mitarbeiterzeile mit Vergütung':'Mindestens eine vollständige Mitarbeiterzeile mit Vergütung und Einsatz/Woche');
  if(st.invalid>0)unc.push(st.invalid+' weitere Mitarbeiterzeilen unvollständig (nicht eingerechnet)');
  if(realization===null)errors.push('Finanziell realisierbarer Anteil der Arbeitszeit');
  if(costs.setup===null||costs.opex===null)errors.push('Implementierungs- und Betriebskosten');
  if(costs.unknown.length)unc.push(...costs.unknown);
- if(!steps.length)errors.push('Mindestens ein Prozessschritt');
- if(steps.some(t=>aiStep(t)&&!contractModel(t))&&val('fx')===null)unc.push('API-Umrechnung nutzt Referenz 0,89494 € je USD; bitte bei Bedarf aktualisieren');
- const manualMonthlyMinutes=timeMode==='staff'&&st.valid>0&&volume>0?st.weekly*52/12*60/volume:null;
- const weights=stepWeights();
- if(timeMode==='staff'&&steps.length>1){
-  if(steps.some(t=>t.effortShare===null))unc.push('Zeitverteilung: freie Schrittanteile sind gleichmäßig aufgeteilt (Planungsstandard)');
-  const specified=steps.reduce((x,t)=>x+(t.effortShare??0),0);
-  if(steps.every(t=>t.effortShare!==null)&&Math.abs(specified-100)>.01)unc.push('Zeitanteile summieren sich auf '+dec(specified)+' %: zur Kalkulation auf 100 % normalisiert');
+ if(!activeSteps.length)errors.push('Mindestens ein Prozessschritt');
+ if(activeSteps.some(t=>aiStep(t)&&!contractModel(t))&&val('fx')===null)unc.push('API-Umrechnung nutzt Referenz 0,89494 € je USD; bitte bei Bedarf aktualisieren');
+ const manualMonthlyMinutes=activeTimeMode==='staff'&&st.valid>0&&volume>0?st.weekly*52/12*60/volume:null;
+ const weights=stepWeights(snapshot);
+ if(activeTimeMode==='staff'&&activeSteps.length>1){
+  if(activeSteps.some(t=>t.effortShare===null))unc.push('Zeitverteilung: freie Schrittanteile sind gleichmäßig aufgeteilt (Planungsstandard)');
+  const specified=activeSteps.reduce((x,t)=>x+(t.effortShare??0),0);
+  if(activeSteps.every(t=>t.effortShare!==null)&&Math.abs(specified-100)>.01)unc.push('Zeitanteile summieren sich auf '+dec(specified)+' %: zur Kalkulation auf 100 % normalisiert');
   if(specified>100)unc.push('Mehr als 100 % fest vergeben: Angaben werden proportional normalisiert');
  }
  let before=0,rules=0,after=0,hasAI=false,requestPerProcess=0,aiStepsPerProcess=0,modelCallsPerProcess=0,modelCallsKnown=true,monthHumanBefore=0,monthHumanAfter=0,monthHumanRules=0;
  let allBefore=true,allRules=true,allAfter=true;
  const breakdown=[];
- steps.forEach((t,i)=>{
-  const name=t.name.trim()||'Schritt '+(i+1),h=roleHourly(t),weight=weights[i]??0,role=staff.find(e=>String(e.id)===String(t.role));
+ activeSteps.forEach((t,i)=>{
+  const name=t.name.trim()||'Schritt '+(i+1),h=roleHourly(t,snapshot),weight=weights[i]??0,role=activeStaff.find(e=>String(e.id)===String(t.role));
   if(!t.name.trim())errors.push(name+': Bezeichnung');
   if(!t.mode)errors.push(name+': künftige Vorgehensweise');
-  if(timeMode==='steps'&&t.before===null)errors.push(name+': aktuelle Bearbeitungsminuten');
+  if(activeTimeMode==='steps'&&t.before===null)errors.push(name+': aktuelle Bearbeitungsminuten');
   if(!role)errors.push(name+': Mitarbeiterrolle fehlt');
   if(role&&h===null)errors.push(name+': Vollkosten der zugeordneten Rolle fehlen');
   
   const bq=qualityEstimate(t.errorRate,t.rework),aq=qualityEstimate(t.aiError,t.aiRework);
   // Employee-total source includes existing rework, so no second addition today.
-  const roleMonthlyMinutes=role&&volume>0&&hoursOf(role)!==null?hoursOf(role)*52/12*60/volume:null;const b=timeMode==='staff'?(roleMonthlyMinutes===null?null:roleMonthlyMinutes*weight):(t.before===null?null:t.before+bq.value);
-  if(timeMode==='steps'&&bq.assumed)unc.push(name+': Qualitäts-Standard heute: '+bq.rate+' % × '+bq.minutes+' min');
+  const roleMonthlyMinutes=role&&volume>0&&hoursOf(role,snapshot)!==null?hoursOf(role,snapshot)*52/12*60/volume:null;const b=activeTimeMode==='staff'?(roleMonthlyMinutes===null?null:roleMonthlyMinutes*weight):(t.before===null?null:t.before+bq.value);
+  if(activeTimeMode==='steps'&&bq.assumed)unc.push(name+': Qualitäts-Standard heute: '+bq.rate+' % × '+bq.minutes+' min');
   let r=null;
-  if(timeMode==='staff'){
+  if(activeTimeMode==='staff'){
    if(t.rulesSavedPct!==null)r=b===null?null:b*(1-t.rulesSavedPct/100);
-   else if(t.mode==='rules'||comparisonMode==='rules')errors.push(name+': fehlende Zeitersparnis der selbst definierten Regel-Alternative (%)');
+   else if(t.mode==='rules'||activeComparison==='rules')errors.push(name+': fehlende Zeitersparnis der selbst definierten Regel-Alternative (%)');
   } else {
    if(t.rules!==null)r=t.rules+bq.value;
-   else if(t.mode==='rules'||comparisonMode==='rules')errors.push(name+': fehlende menschliche Restzeit der Regel-Alternative (min)');
+   else if(t.mode==='rules'||activeComparison==='rules')errors.push(name+': fehlende menschliche Restzeit der Regel-Alternative (min)');
   }
   let f=t.mode==='manual'?b:t.mode==='rules'?r:b,model=modelById(t.model),oneRequest=null,share=null;
   if(t.mode==='assist'||t.mode==='auto'){
    hasAI=true;
    if(t.share===null)errors.push(name+': KI-Nutzungsanteil');
-   if(timeMode==='staff'?t.savedPct===null:t.future===null)errors.push(name+': '+(timeMode==='staff'?'KI-Zeitersparnis (%)':'menschliche Restzeit (min)'));
+   if(activeTimeMode==='staff'?t.savedPct===null:t.future===null)errors.push(name+': '+(activeTimeMode==='staff'?'KI-Zeitersparnis (%)':'menschliche Restzeit (min)'));
    if(!model&&!contractModel(t))errors.push(name+': Modell wählen');
    if(aq.assumed)unc.push(name+': KI-Nacharbeits-Standard: '+aq.rate+' % × '+aq.minutes+' min');
    share=t.share===null?null:t.share/100;
    if(share!==null&&b!==null){
-    if(timeMode==='staff')f=t.savedPct===null?null:(1-share)*b+share*(b*(1-t.savedPct/100)+aq.value);
+    if(activeTimeMode==='staff')f=t.savedPct===null?null:(1-share)*b+share*(b*(1-t.savedPct/100)+aq.value);
     else f=t.future===null?null:(1-share)*b+share*(t.future+aq.value);
    }else f=null;
-   if(share!==null){aiStepsPerProcess+=share;if(contractModel(t)&&share>0)modelCallsKnown=false;else if(!contractModel(t))modelCallsPerProcess+=share*(t.calls??ASSUMPTIONS.calls);}if(model&&share!==null){oneRequest=priceModel(model,t);requestPerProcess+=share*oneRequest;}
+   if(share!==null){aiStepsPerProcess+=share;if(contractModel(t)&&share>0)modelCallsKnown=false;else if(!contractModel(t))modelCallsPerProcess+=share*(t.calls??ASSUMPTIONS.calls);}if(model&&share!==null){oneRequest=priceModel(model,t,snapshot);requestPerProcess+=share*oneRequest;}
    if(t.criticality==='high'&&t.review!=='always')unc.push(name+': Freigaberegel bei hoher Kritikalität prüfen');
    if(!t.review)unc.push(name+': Review/Freigabe noch nicht spezifiziert');
    if(contractModel(t))unc.push(name+': Vertragsmodell: Modellaufrufe nicht bekannt; keine Tokenabrechnung für diesen Schritt.');
@@ -1062,17 +1142,17 @@ function calc(){
   breakdown.push({id:t.id,name,base:b,rules:r,future:f,rate:h,share,oneRequest,monthlyRequest:oneRequest===null||volume===null?null:oneRequest*volume*(share??0),qualityBefore:bq.value,qualityAI:aq.value,model:contractModel(t)?(window.appLanguage==='en'?'Provider-assigned model / flat contract':'Modell vorgegeben / Vertragspauschale'):(model?.name??null),contract:contractModel(t)&&aiStep(t),tokens:model?SIZES[t.scope]||SIZES.medium:null,weight,qualityAssumedBefore:bq.assumed,qualityAssumedAI:aq.assumed,depAdded,depEstimated,depAssumed,depAssumedRate,depAssumedMinutes,depLevel:t.depLevel,depRate:t.depRate,depMinutes:t.depMinutes});
  });
  if(val('remainingTechMonthly')===null)unc.push('Bisherige Tools laufen vorläufig weiter (Standard: heutige Technologiekosten). Eine tatsächliche Ablösung ausdrücklich unter Optional erfassen.');
- if(comparisonMode==='rules'){if(!$('rulesName').value.trim())errors.push('Name der regelbasierten Alternative');if(val('rulesSetup')===null)errors.push('Einführungskosten der Regel-Alternative, ggf. explizit 0 €');if(val('rulesOpex')===null)errors.push('Betriebskosten der Regel-Alternative pro Monat, ggf. explizit 0 €');}
- if(val('cashExtra')!==null&&!$('includeExtra').checked)unc.push('Weitere Vorteile nicht als überschneidungsfrei bestätigt und deshalb ausgeschlossen');
- const laborRatesKnown=steps.every(t=>roleHourly(t)!==null);
- const result={errors,unc,vol:volume,hr:st.hr,horizon,realization,costs,timeMode,hasAI,before:allBefore?before:null,rules:allRules?rules:null,after:allAfter?after:null,requestPerProcess,aiStepsPerProcess,modelCallsPerProcess:modelCallsKnown?modelCallsPerProcess:null,breakdown,capacity:st.weekly,weeklyBudget:st.totalWeekly,portfolio,monthHumanBefore:allBefore&&laborRatesKnown&&volume!==null?monthHumanBefore:null,monthHumanAfter:allAfter&&laborRatesKnown&&volume!==null?monthHumanAfter:null,monthHumanRules:allRules&&laborRatesKnown&&volume!==null?monthHumanRules:null};
+ if(activeComparison==='rules'){if(!read('rulesName').trim())errors.push('Name der regelbasierten Alternative');if(val('rulesSetup')===null)errors.push('Einführungskosten der Regel-Alternative, ggf. explizit 0 €');if(val('rulesOpex')===null)errors.push('Betriebskosten der Regel-Alternative pro Monat, ggf. explizit 0 €');}
+ if(val('cashExtra')!==null&&!read('includeExtra'))unc.push('Weitere Vorteile nicht als überschneidungsfrei bestätigt und deshalb ausgeschlossen');
+ const laborRatesKnown=activeSteps.every(t=>roleHourly(t,snapshot)!==null);
+ const result={errors,unc,vol:volume,hr:st.hr,horizon,realization,costs,timeMode:activeTimeMode,hasAI,before:allBefore?before:null,rules:allRules?rules:null,after:allAfter?after:null,requestPerProcess,aiStepsPerProcess,modelCallsPerProcess:modelCallsKnown?modelCallsPerProcess:null,breakdown,capacity:st.weekly,weeklyBudget:st.totalWeekly,portfolio,monthHumanBefore:allBefore&&laborRatesKnown&&volume!==null?monthHumanBefore:null,monthHumanAfter:allAfter&&laborRatesKnown&&volume!==null?monthHumanAfter:null,monthHumanRules:allRules&&laborRatesKnown&&volume!==null?monthHumanRules:null};
  if(errors.length)return result;
  const factor=volume*horizon/60,real=realization/100;
  const hrBefore=before*factor,hrRules=rules*factor,hrAfter=after*factor,freed=hrBefore-hrAfter,deltaHours=hrRules-hrAfter;
  const monthlyLaborBase=monthHumanBefore,monthlyLaborRules=monthHumanRules,monthlyLaborAfter=monthHumanAfter;
  const monthlyRulesBenefit=allRules?monthlyLaborBase-monthlyLaborRules:null,monthlyAIValue=allRules?monthlyLaborRules-monthlyLaborAfter:null;
  const aiBenefit=monthlyAIValue===null?null:monthlyAIValue*real*horizon,ruleBenefit=monthlyRulesBenefit===null?null:monthlyRulesBenefit*real*horizon,laborBase=monthlyLaborBase*horizon;
- const inference=requestPerProcess*volume*horizon,extra=$('includeExtra').checked?(val('cashExtra')??0)*horizon:0;
+ const inference=requestPerProcess*volume*horizon,extra=read('includeExtra')?(val('cashExtra')??0)*horizon:0;
  const incrementCost=costs.setup+costs.opex*horizon+inference+portfolio.allocatedSetup+portfolio.allocatedOpex*horizon,incrementValue=aiBenefit===null?null:aiBenefit+extra,incrementNet=incrementValue===null?null:incrementValue-incrementCost,roi=hasAI&&incrementCost>0&&incrementNet!==null?100*incrementNet/incrementCost:null;
  const rulesSetup=val('rulesSetup'),rulesOpex=val('rulesOpex');
  const rulesTotal=(rulesSetup??0)+(rulesOpex??0)*horizon;
@@ -1103,7 +1183,7 @@ function calc(){
  const cashAI=laborBase-currentLaborBenefit+incrementCost-extra-monthlyToolSaving*horizon;
  const monthAiRealized=monthHumanBenefitRules,monthAiNet=rulesMonthNet;
  const payback=rulesPayback;
- const weeklyProcessUsed=timeMode==='staff'?st.weekly:volume*before/60*12/52;
+ const weeklyProcessUsed=activeTimeMode==='staff'?st.weekly:volume*before/60*12/52;
  const capacityUtil=st.weekly>0?weeklyProcessUsed/st.weekly:null;
  // Portfolio: full-platform costs counted ONCE; other use cases included only after explicit average-case estimates.
  let portfolioEstimate=null;
@@ -2332,13 +2412,13 @@ function missingRequired(){
 function showRequiredFeedback(scroll=false){
  const holder=g('guideRequiredFeedback');if(!holder)return;
  const items=missingRequired();const valid=stageValid();
- g('guidedRoot')?.querySelectorAll('.guideMissingField').forEach(el=>el.classList.remove('guideMissingField'));
- items.forEach(item=>{const el=g('guidedRoot')?.querySelector(item.selector);if(el&&el.offsetParent!==null)el.classList.add('guideMissingField');});
+ g('guidedRoot')?.querySelectorAll('.guideMissingField').forEach(el=>{el.classList.remove('guideMissingField');el.removeAttribute('aria-invalid');});
+ items.forEach(item=>{const el=g('guidedRoot')?.querySelector(item.selector);if(el&&el.offsetParent!==null){el.classList.add('guideMissingField');if(el.matches('input,select,textarea'))el.setAttribute('aria-invalid','true');}});
  holder.hidden=valid;
  holder.innerHTML=valid?'':`<div class="guideMissingHeading">⚠ ${tr('Noch erforderlich, um fortzufahren','To continue, please complete')} (${items.length})</div><div class="guideMissingList">${items.map((item,i)=>`<button type="button" data-guide-missing="${i}">${clean(item.label)} ↗</button>`).join('')}</div><p class="guideMissingHint">${tr('Nur Pflichtfelder dieser Seite. Advanced ist vollständig freiwillig.','Only required inputs on this page. Advanced fields are completely optional.')}</p>`;
  g('gNext')?.setAttribute('data-incomplete',String(!valid));
  g('gNext')?.classList.toggle('needsInput',!valid);
- if(scroll&&items.length){const target=g('guidedRoot')?.querySelector(items[0].selector);if(target){target.scrollIntoView({block:'center',behavior:'smooth'});target.classList.add('guideAttention');setTimeout(()=>target.classList.remove('guideAttention'),1500);}}
+ if(scroll&&items.length){const target=g('guidedRoot')?.querySelector(items[0].selector);if(target){target.scrollIntoView({block:'center',behavior:'smooth'});const field=target.matches('input,select,textarea,button')?target:target.querySelector('input:not([type=hidden]),select,textarea,button');field?.focus({preventScroll:true});target.classList.add('guideAttention');setTimeout(()=>target.classList.remove('guideAttention'),1500);}}
 }
 function mobileGuided(){return window.matchMedia('(max-width:700px)').matches&&document.body.classList.contains('guideWizard');}
 function updateMobileGuideDock(){
@@ -2436,10 +2516,579 @@ function completeWizard(){setEngine();hasResults=true;showResults();}
 function showResults(){document.body.classList.remove('guideWizard');document.body.classList.add('guideResults');g('guidedRoot').hidden=true;buildQuick();calculate();window.scrollTo({top:0,behavior:'instant'});const r=document.querySelector('#inputView>.right');if(r)r.scrollTop=0;}
 function newCase(){if(hasResults&&!(confirm(tr('Aktuellen Case verlassen und neue Erfassung beginnen? Vorher bei Bedarf JSON exportieren.','Start a new assessment? Export JSON first if you want to save the current case.'))))return;
  hasResults=false;draft=newDraft();clearAll();showGuide();}
-function loadGuideDemo(){loadDemo();g('contractIncludedInPlatform').value=hasContract()?(g('portfolioMode').value==='shared'?'yes':'no'):'';calculate();hasResults=true;showResults();}
+/* Synthetic illustrative planning assumptions, not benchmarks or vendor quotations.
+   All prices EUR; volume and operating costs monthly; task times minutes; horizon 24 months.
+   Future task time includes routine rework; the separate unchanged review task is not double-counted. */
+const demoCases=[
+  {
+    "id": "it",
+    "band": "positive",
+    "name": [
+      "IT-Ticketbearbeitung",
+      "IT ticket handling"
+    ],
+    "area": [
+      "IT-Service",
+      "IT service"
+    ],
+    "description": [
+      "Standardtickets werden gelesen, klassifiziert und als Antwortentwurf vorbereitet. Mitarbeitende prüfen und versenden.",
+      "Standard tickets are read, classified and drafted; agents review and send."
+    ],
+    "task": [
+      "Ticket-Triage und Antwortentwurf",
+      "Ticket triage and response drafting"
+    ],
+    "reviewTask": [
+      "Freigabe und Versand",
+      "Review and send"
+    ],
+    "role": [
+      "IT-Service-Mitarbeitende",
+      "IT service agents"
+    ],
+    "volume": 1200,
+    "rate": 42,
+    "before": 12,
+    "future": 5,
+    "manual": 3,
+    "adoption": 80,
+    "realization": 45,
+    "setup": 10000,
+    "ops": 500,
+    "fee": 300,
+    "team": 3,
+    "ruleTimeSaving": 10,
+    "ruleSetupShare": 0.4,
+    "ruleOpexShare": 0.35
+  },
+  {
+    "id": "meeting",
+    "band": "positive",
+    "name": [
+      "Meeting-Dokumentation",
+      "Meeting documentation"
+    ],
+    "area": [
+      "Administration",
+      "Administration"
+    ],
+    "description": [
+      "Interne Projektmeetings werden transkribiert; KI entwirft Protokoll und Aufgabenliste, die Projektleitung prüft.",
+      "Internal project meetings are transcribed; AI drafts minutes and actions for project leads to verify."
+    ],
+    "task": [
+      "Protokoll und Aufgabenliste erstellen",
+      "Draft minutes and action list"
+    ],
+    "reviewTask": [
+      "Abnahme und Verteiler",
+      "Approval and distribution"
+    ],
+    "role": [
+      "Projektkoordination",
+      "Project coordinators"
+    ],
+    "volume": 240,
+    "rate": 65,
+    "before": 35,
+    "future": 18,
+    "manual": 8,
+    "adoption": 75,
+    "realization": 30,
+    "setup": 5000,
+    "ops": 200,
+    "fee": 300,
+    "team": 6,
+    "ruleTimeSaving": 8,
+    "ruleSetupShare": 0.35,
+    "ruleOpexShare": 0.35
+  },
+  {
+    "id": "customer",
+    "band": "positive",
+    "name": [
+      "Customer Service",
+      "Customer service"
+    ],
+    "area": [
+      "Kundenservice",
+      "Customer service"
+    ],
+    "description": [
+      "Ein Serviceteam beantwortet häufige schriftliche Anfragen mit KI-Entwürfen aus freigegebenen Wissensartikeln.",
+      "A service team handles frequent written requests using AI drafts based on approved knowledge articles."
+    ],
+    "task": [
+      "Anfrage verstehen und Antwort entwerfen",
+      "Understand request and draft response"
+    ],
+    "reviewTask": [
+      "Antwort prüfen und senden",
+      "Verify and send response"
+    ],
+    "role": [
+      "Service-Mitarbeitende",
+      "Service agents"
+    ],
+    "volume": 4000,
+    "rate": 36,
+    "before": 8,
+    "future": 3,
+    "manual": 2,
+    "adoption": 75,
+    "realization": 55,
+    "setup": 18000,
+    "ops": 800,
+    "fee": 1100,
+    "team": 6,
+    "ruleTimeSaving": 10,
+    "ruleSetupShare": 0.4,
+    "ruleOpexShare": 0.4
+  },
+  {
+    "id": "software",
+    "band": "positive",
+    "name": [
+      "Softwareentwicklung",
+      "Software development"
+    ],
+    "area": [
+      "Engineering",
+      "Engineering"
+    ],
+    "description": [
+      "Ein Entwicklerteam nutzt KI für kleine, wiederkehrende Implementierungsaufgaben (keine kompletten Features); Code-Review und Tests bleiben menschlich verantwortet.",
+      "A developer team uses AI for small recurring implementation tasks (not complete features); code review and testing remain human-owned."
+    ],
+    "task": [
+      "Implementierung und Testentwurf",
+      "Implementation and test drafting"
+    ],
+    "reviewTask": [
+      "Code-Review und Tests",
+      "Code review and testing"
+    ],
+    "role": [
+      "Softwareentwickler",
+      "Software developers"
+    ],
+    "volume": 350,
+    "rate": 85,
+    "before": 75,
+    "future": 45,
+    "manual": 30,
+    "adoption": 70,
+    "realization": 30,
+    "setup": 14000,
+    "ops": 350,
+    "fee": 900,
+    "team": 6,
+    "ruleTimeSaving": 5,
+    "ruleSetupShare": 0.35,
+    "ruleOpexShare": 0.4
+  },
+  {
+    "id": "invoice",
+    "band": "borderline",
+    "name": [
+      "Rechnungsverarbeitung",
+      "Invoice processing"
+    ],
+    "area": [
+      "Finanzen",
+      "Finance"
+    ],
+    "description": [
+      "KI extrahiert Angaben aus heterogenen Eingangsrechnungen. Buchungsprüfung und Freigabe verbleiben im Finanzteam.",
+      "AI extracts data from heterogeneous incoming invoices; posting checks and approval stay with finance."
+    ],
+    "task": [
+      "Rechnungsdaten erfassen",
+      "Capture invoice data"
+    ],
+    "reviewTask": [
+      "Kontierung und Freigabe prüfen",
+      "Verify coding and approval"
+    ],
+    "role": [
+      "Kreditorenbuchhaltung",
+      "Accounts payable staff"
+    ],
+    "volume": 2000,
+    "rate": 38,
+    "before": 7,
+    "future": 3,
+    "manual": 3,
+    "adoption": 75,
+    "realization": 55,
+    "setup": 24000,
+    "ops": 650,
+    "fee": 500,
+    "team": 3
+  },
+  {
+    "id": "ba",
+    "band": "borderline",
+    "name": [
+      "Business Analysis",
+      "Business analysis"
+    ],
+    "area": [
+      "Beratung",
+      "Consulting"
+    ],
+    "description": [
+      "KI erstellt Entwürfe aus Interviewnotizen; Analyse, fachliche Validierung und Stakeholder-Abstimmung bleiben notwendig.",
+      "AI drafts requirements from interview notes; analysis, validation and stakeholder alignment remain necessary."
+    ],
+    "task": [
+      "Anforderungen ausarbeiten",
+      "Draft requirements"
+    ],
+    "reviewTask": [
+      "Fachliche Validierung",
+      "Domain validation"
+    ],
+    "role": [
+      "Business Analysts",
+      "Business analysts"
+    ],
+    "volume": 65,
+    "rate": 85,
+    "before": 180,
+    "future": 105,
+    "manual": 60,
+    "adoption": 70,
+    "realization": 45,
+    "setup": 29000,
+    "ops": 350,
+    "fee": 450,
+    "team": 4,
+    "ruleTimeSaving": 10,
+    "ruleSetupShare": 0.35,
+    "ruleOpexShare": 0.35
+  },
+  {
+    "id": "knowledge",
+    "band": "borderline",
+    "name": [
+      "Wissensmanagement",
+      "Knowledge management"
+    ],
+    "area": [
+      "Corporate Services",
+      "Corporate services"
+    ],
+    "description": [
+      "Eine interne Suche mit Quellenantworten reduziert Recherchezeit, erfordert aber Pflege der Wissensbasis und Zugriffsrechte.",
+      "Source-grounded internal search reduces research time but requires knowledge-base and access maintenance."
+    ],
+    "task": [
+      "Information recherchieren und aufbereiten",
+      "Find and summarize information"
+    ],
+    "reviewTask": [
+      "Quellen prüfen",
+      "Verify sources"
+    ],
+    "role": [
+      "Fachmitarbeitende",
+      "Subject-matter staff"
+    ],
+    "volume": 800,
+    "rate": 52,
+    "before": 18,
+    "future": 8,
+    "manual": 4,
+    "adoption": 65,
+    "realization": 45,
+    "setup": 22000,
+    "ops": 700,
+    "fee": 600,
+    "team": 10,
+    "ruleTimeSaving": 12,
+    "ruleSetupShare": 0.3,
+    "ruleOpexShare": 0.3
+  },
+  {
+    "id": "report",
+    "band": "borderline",
+    "name": [
+      "Management Reporting",
+      "Management reporting"
+    ],
+    "area": [
+      "Controlling",
+      "Controlling"
+    ],
+    "description": [
+      "KI formuliert Kommentare zu standardisierten Kennzahlen. Datenprüfung und Freigabe bleiben bei Controlling.",
+      "AI drafts commentary on standardized KPIs; controllers retain data checks and sign-off."
+    ],
+    "task": [
+      "Berichtskommentar erstellen",
+      "Draft report commentary"
+    ],
+    "reviewTask": [
+      "Kennzahlen und Freigabe prüfen",
+      "Validate KPIs and approve"
+    ],
+    "role": [
+      "Controller",
+      "Controllers"
+    ],
+    "volume": 50,
+    "rate": 72,
+    "before": 90,
+    "future": 40,
+    "manual": 35,
+    "adoption": 80,
+    "realization": 60,
+    "setup": 18000,
+    "ops": 400,
+    "fee": 500,
+    "team": 3
+  },
+  {
+    "id": "bid",
+    "band": "negative",
+    "name": [
+      "Angebots- und Ausschreibungserstellung",
+      "Bid and proposal preparation"
+    ],
+    "area": [
+      "Vertrieb",
+      "Sales"
+    ],
+    "description": [
+      "Wenige komplexe Ausschreibungen werden mit KI-Entwürfen bearbeitet; individuelle Kalkulation und Freigaben bleiben zeitintensiv.",
+      "A small number of complex bids use AI drafts; bespoke pricing and approvals remain time-consuming."
+    ],
+    "task": [
+      "Angebotstext entwerfen",
+      "Draft proposal text"
+    ],
+    "reviewTask": [
+      "Kalkulation und Freigabe",
+      "Pricing and approval"
+    ],
+    "role": [
+      "Bid Manager",
+      "Bid managers"
+    ],
+    "volume": 18,
+    "rate": 95,
+    "before": 240,
+    "future": 145,
+    "manual": 120,
+    "adoption": 65,
+    "realization": 50,
+    "setup": 9000,
+    "ops": 350,
+    "fee": 450,
+    "team": 2,
+    "ruleTimeSaving": 10,
+    "ruleSetupShare": 0.35,
+    "ruleOpexShare": 0.35
+  },
+  {
+    "id": "contract",
+    "band": "negative",
+    "name": [
+      "Vertragsanalyse",
+      "Contract analysis"
+    ],
+    "area": [
+      "Legal",
+      "Legal"
+    ],
+    "description": [
+      "KI markiert Klauseln in wenigen individuellen Verträgen; juristische Bewertung und abschließende Prüfung sind unverzichtbar.",
+      "AI flags clauses in a small number of bespoke contracts; legal assessment and final review remain essential."
+    ],
+    "task": [
+      "Klauseln extrahieren und vergleichen",
+      "Extract and compare clauses"
+    ],
+    "reviewTask": [
+      "Juristische Bewertung",
+      "Legal assessment"
+    ],
+    "role": [
+      "Juristen",
+      "Legal counsel"
+    ],
+    "volume": 35,
+    "rate": 110,
+    "before": 120,
+    "future": 70,
+    "manual": 90,
+    "adoption": 60,
+    "realization": 40,
+    "setup": 16000,
+    "ops": 600,
+    "fee": 500,
+    "team": 3
+  },
+  {
+    "id": "hr",
+    "band": "negative",
+    "name": [
+      "HR-Dokumentenverarbeitung",
+      "HR document processing"
+    ],
+    "area": [
+      "Personal",
+      "HR"
+    ],
+    "description": [
+      "Ein kleines HR-Team verarbeitet Standarddokumente mit KI-Entwürfen, behält Datenschutz- und Inhaltsprüfung bei.",
+      "A small HR team uses AI drafts for standard documents while retaining privacy and content checks."
+    ],
+    "task": [
+      "Dokument entwerfen und erfassen",
+      "Draft and capture document"
+    ],
+    "reviewTask": [
+      "Datenschutz und Inhalt prüfen",
+      "Verify privacy and content"
+    ],
+    "role": [
+      "HR-Sachbearbeitung",
+      "HR administrators"
+    ],
+    "volume": 100,
+    "rate": 48,
+    "before": 25,
+    "future": 15,
+    "manual": 10,
+    "adoption": 70,
+    "realization": 40,
+    "setup": 9000,
+    "ops": 300,
+    "fee": 350,
+    "team": 2
+  },
+  {
+    "id": "quality",
+    "band": "negative",
+    "name": [
+      "Qualitätsmanagement",
+      "Quality management"
+    ],
+    "area": [
+      "Operations",
+      "Operations"
+    ],
+    "description": [
+      "Ein Qualitätsteam mehrerer Fertigungslinien strukturiert Abweichungsberichte; Ursachenanalyse und Maßnahmenfreigabe bleiben manuell.",
+      "A quality team covering several production lines structures nonconformance reports; root-cause analysis and corrective-action approval remain manual."
+    ],
+    "task": [
+      "Abweichungsbericht strukturieren",
+      "Structure nonconformance report"
+    ],
+    "reviewTask": [
+      "Ursachenanalyse und Freigabe",
+      "Root-cause analysis and approval"
+    ],
+    "role": [
+      "Qualitätsingenieure",
+      "Quality engineers"
+    ],
+    "volume": 130,
+    "rate": 60,
+    "before": 45,
+    "future": 30,
+    "manual": 40,
+    "adoption": 65,
+    "realization": 40,
+    "setup": 22000,
+    "ops": 500,
+    "fee": 600,
+    "team": 4
+  }
+];
+function demoData(c){
+ const lang=L()==='en'?1:0, t=x=>x[lang], illustrative=tr('Illustrative Annahmen, keine Kundendaten oder Marktbenchmarks.','Illustrative assumptions, not customer data or market benchmarks.');
+ return {inputs:{
+   caseName:'Demo · '+t(c.name),owner:t(c.area),description:illustrative+' '+t(c.description)+' '+tr('Teamannahme: ','Illustrative team: ')+c.team+' '+tr('Personen; Gesamtvolumen, keine Kopfzahl im ROI-Modell.','people; aggregate volume, headcount not an ROI input.'),
+   kpi:tr('Bearbeitungszeit bei unveränderter Freigabequalität','Processing time with unchanged approval quality'),
+   volume:c.volume,fulltime:40,dayHours:8,grossLoad:25,portfolioMode:'single',
+   portfolioAllocation:'equal',currentTechMonthly:0,remainingTechMonthly:0,fx:0.89494,
+   costDevelopment:c.setup*.4,costIntegration:c.setup*.25,costData:c.setup*.15,costTraining:c.setup*.1,costGovernance:c.setup*.1,
+   costHosting:c.ops*.2,costLicense:0,costMaintenance:c.ops*.4,costMonitoring:c.ops*.2,costOperations:c.ops*.2,
+   contractFee:c.fee,extraCoordDays:0,extraDependencyOpex:0,
+   rulesName:tr('Vorlagen und feste Regeln','Templates and fixed rules'),
+   rulesDescription:tr('Standardisierte Vorlagen und regelbasierte Vorarbeit; keine generative KI.','Standardized templates and rule-based preparation; no generative AI.'),
+   rulesSetup:Math.round(c.setup*(c.ruleSetupShare??.25)),rulesOpex:Math.round(c.ops*(c.ruleOpexShare??.25))
+ },costMode:'advanced',timeMode:'steps',comparisonMode:'today',staff:[{id:1,name:t(c.role),rate:c.rate,salaryType:'hour',amount:null}],
+ steps:[
+  {id:1,role:1,name:t(c.task),before:c.before,future:c.future,rules:Math.round(c.before*(1-(c.ruleTimeSaving??15)/100)*10)/10,mode:'assist',share:c.adoption,model:'contract',review:'always',criticality:'medium',errorRate:0,rework:0,aiError:0,aiRework:0,depLevel:'none',depRate:0,depMinutes:0},
+  {id:2,role:1,name:t(c.reviewTask),before:c.manual,rules:c.manual,mode:'manual',errorRate:0,rework:0,aiError:0,aiRework:0}
+ ],ranges:{horizon:24,realization:c.realization}};
+}
+function loadGuideDemo(c){
+ loadData(demoData(c));hasResults=true;showResults();
+}
+function showDemoPreview(dialog,c){
+ // The catalog uses a single hourly-cost role, two current task durations (including routine rework)
+ // and explicit current technology costs. Read the same fresh payload that will be loaded on confirmation.
+ const data=demoData(c), {inputs,staff:roles,steps:tasks}=data;
+ const minutes=tasks.reduce((sum,t)=>sum+t.before,0);
+ const hours=inputs.volume*minutes/60;
+ const labor=tasks.reduce((sum,t)=>sum+t.before*inputs.volume/60*roles.find(r=>r.id===t.role).rate,0);
+ const tech=Number(inputs.currentTechMonthly);
+ const team=c.team, monthlyCapacity=inputs.fulltime*52/12, fte=hours/monthlyCapacity, utilization=fte/team;
+ const persona='<svg viewBox="0 0 24 28" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M3 26v-5a9 9 0 0 1 18 0v5z"/></svg>';
+ const n=(v,d=1)=>new Intl.NumberFormat(L()==='en'?'en-IE':'de-DE',{maximumFractionDigits:d}).format(v);
+ const money=(v,d=0)=>new Intl.NumberFormat(L()==='en'?'en-IE':'de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:d,minimumFractionDigits:d}).format(v);
+ const local=x=>x[L()==='en'?1:0];
+ const metric=(id,value,label)=>`<div class="demoPreviewMetric"><strong data-demo-metric="${id}">${value}</strong><small>${label}</small></div>`;
+ dialog.dataset.stage='preview';
+ dialog.innerHTML=`<div class="demoPickerHeader"><div><div class="demoPreviewKicker">${tr('Demo · Ist-Situation','Demo · Current situation')}</div><h2 id="demoPickerTitle" class="demoPreviewTitle" tabindex="-1">${clean(local(c.name))}</h2></div><button type="button" data-demo-close aria-label="${tr('Schließen','Close')}">×</button></div>
+ <p class="demoPreviewContext">${clean(local(c.description))}</p>
+ <div class="demoPreviewHero"><div><small>${tr('Heutige Prozesskosten · gesamtes Team / Monat','Current process cost · whole team / month')}</small><strong data-demo-metric="cost">${money(labor+tech,2)}</strong><small>${tr('Personal','Labor')}: ${money(labor)} · ${tr('Technologie','Technology')}: ${money(tech)}</small></div><div class="demoPreviewIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/></svg></div></div>
+ <div class="demoPreviewMetrics">${metric('volume',n(inputs.volume,0),tr('Vorgänge im Team / Monat','Team cases / month'))}${metric('hours',n(hours),tr('Teamstunden / Monat','Team hours / month'))}${metric('minutes',n(minutes)+' min',tr('Zeit je Vorgang','Time per case'))}</div>
+ <section class="demoTeam" aria-label="${tr('Team und Arbeitslast','Team and workload')}">
+ <div class="demoTeamHead"><div><strong data-demo-metric="team">${n(team,0)} ${tr('Personen','people')}</strong><small>${clean(roles[0].name)} · ${money(roles[0].rate)} / h</small></div><div class="demoPersonas" aria-hidden="true">${persona.repeat(team)}</div></div>
+ <div class="demoCapacity"><strong data-demo-metric="fte">${n(fte,2)} FTE</strong><span>${tr('Prozessbedarf','Process workload')}</span><div class="demoCapacityTrack" aria-hidden="true"><span style="width:${Math.min(100,utilization*100)}%"></span></div><span data-demo-metric="share">${n(utilization*100,0)} % ${tr('der nominellen Teamzeit','of nominal team hours')}</span></div>
+ <div class="demoPerPerson"><div><strong data-demo-metric="person-volume">${n(inputs.volume/team)}</strong><small>${tr('Vorgänge / Person / Monat','Cases / person / month')}</small></div><div><strong data-demo-metric="person-hours">${n(hours/team)} h</strong><small>${tr('Zeit / Person / Monat','Hours / person / month')}</small></div><div><strong data-demo-metric="person-cost">${money(labor/team)}</strong><small>${tr('Prozess-Personalkosten / Person / Monat','Process labor cost / person / month')}</small></div></div>
+ <small>${tr('Angenommene Teamgröße; gleichmäßige Verteilung. 40 h/Woche je Vollzeitkraft, ohne Abwesenheiten. Kosten sind anteilige Vollkosten, kein Gehalt.','Illustrative team size; equal distribution. 40 h/week per full-time employee, before absences. Costs are allocated fully loaded costs, not salaries.')}</small></section>
+ <div class="demoPreviewFlow"><div class="demoPreviewFlowHead"><h3>${tr('Heutiger Ablauf','Current workflow')}</h3><small>${tr('100 % manuell','100% manual')}</small></div><div class="demoPreviewSegment" aria-hidden="true">${tasks.map(t=>`<span style="flex:${t.before}"></span>`).join('')}</div>
+ ${tasks.map((t,i)=>`<div class="demoPreviewStep"><span class="demoPreviewStepNo">${i+1}</span><span>${clean(t.name)}</span><strong>${n(t.before)} min</strong></div>`).join('')}</div>
+ <p class="demoPreviewFoot">${tr('Illustrative Annahmen · keine Kundendaten. Berechnung ersetzt aktuelle Eingaben.','Illustrative assumptions · no customer data. Calculating replaces current inputs.')}</p>
+ <div class="demoPreviewActions"><button type="button" data-demo-back>← ${tr('Zurück','Back')}</button><button type="button" data-demo-confirm>${tr('KI-Potenzial berechnen','Calculate AI potential')} →</button></div>`;
+ dialog.querySelector('[data-demo-close]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-demo-back]').onclick=()=>{showDemoPicker();dialog.querySelector('[data-demo-case="'+c.id+'"]')?.focus();};
+ dialog.querySelector('[data-demo-confirm]').onclick=()=>{dialog.close();loadGuideDemo(c);};
+ dialog.scrollTop=0;dialog.querySelector('#demoPickerTitle').focus({preventScroll:true});
+}
+function showDemoPicker(){
+ let dialog=g('demoCasePicker');
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='demoCasePicker';dialog.setAttribute('aria-labelledby','demoPickerTitle');
+  document.body.appendChild(dialog);
+ }
+ dialog.dataset.stage='selection';
+ const label={positive:tr('Klar positiv','Clearly positive'),borderline:tr('Grenzwertig','Borderline'),negative:tr('Negativ','Negative')};
+ const local=x=>x[L()==='en'?1:0];
+ const demoIcons={it:'M5 5h14v11H5z M9 20h6 M12 16v4',meeting:'M5 5h14v10H9l-4 4z M9 9h6',customer:'M4 13v-2a8 8 0 0 1 16 0v2 M4 13h4v5H4z M16 13h4v5h-4z M16 20h-4',software:'M8 6l-5 6 5 6 M16 6l5 6-5 6 M14 4l-4 16',invoice:'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6',ba:'M4 19V5h16 M8 15l4-4 3 2 5-6',knowledge:'M4 5h7v14H4z M13 5h7v14h-7z',report:'M5 3h10l4 4v14H5z M9 16v-4 M13 16V9 M16 16v-3',bid:'M4 8h16v12H4z M8 8V5h8v3 M4 13h16',contract:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4',hr:'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-3a6 6 0 0 1 12 0v3 M16 6h5 M18 3v6',quality:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z M8 12l3 3 5-6'};
+ const illustration=c=>'<span class="uxDemoIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(demoIcons[c.id]||demoIcons.report)+'"/></svg></span>';
+ dialog.innerHTML=`<div class="demoPickerHeader"><h2 id="demoPickerTitle">${tr('Demo-Use-Case auswählen','Choose a demo use case')}</h2><button type="button" data-demo-close aria-label="${tr('Schließen','Close')}">×</button></div>
+ <p class="demoPickerNote">${tr('Fiktive Szenarien · KI vs. heute, 24 Monate · grenzwertig: ±15 % ROI. Erst die Berechnung ersetzt deine Eingaben.','Illustrative scenarios · AI vs. today, 24 months · borderline: ±15% ROI. Calculating replaces your inputs.')}</p>
+ ${Object.entries(label).map(([band,title])=>`<section class="demoPickerGroup"><h3>${title}</h3><div class="demoPickerGrid">${demoCases.filter(c=>c.band===band).map(c=>`<button type="button" data-demo-case="${c.id}">${illustration(c)}<span class="uxDemoCopy"><strong>${clean(local(c.name))}</strong><small>${clean(local(c.area))}</small><small>${c.volume.toLocaleString(L())} ${tr('Fälle/Monat','cases/month')} · ${c.team} ${tr('Personen','people')}</small></span><span class="uxDemoArrow" aria-hidden="true">›</span></button>`).join('')}</div></section>`).join('')}
+ <p class="demoPickerNote">${tr('Alle Parameter sind nach dem Laden frei editierbar.','All parameters are editable after loading.')}</p>`;
+ dialog.querySelector('[data-demo-close]').onclick=()=>dialog.close();
+ dialog.querySelectorAll('[data-demo-case]').forEach(button=>button.onclick=()=>{const c=demoCases.find(x=>x.id===button.dataset.demoCase);showDemoPreview(dialog,c);});
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+}
+
 function quickField(key,title,value,type='number',opts=null,extra=''){
  const entry=opts?`<select data-qfield="${clean(key)}">${opts.map(([v,label])=>`<option value="${clean(v)}" ${String(v)===String(value)?'selected':''}>${clean(label)}</option>`).join('')}</select>`:`<input type="${type}" data-qfield="${clean(key)}" value="${clean(value??'')}" ${type==='number'?'min="0"':''} ${extra}>`;
- return `<div class="guideQfield"><label>${clean(title)}</label>${entry}</div>`;
+ const id="quick-"+encodeURIComponent(key);return `<div class="guideQfield"><label for="${id}">${clean(title)}</label>${entry.replace("data-qfield=",`id="${id}" data-qfield=`)}</div>`;
 }
 function buildQuick(){
  const quick=g('guideQuick');if(!quick)return;
@@ -2459,17 +3108,19 @@ function buildQuick(){
    const humanPct=t.before>0&&t.future!==null?Math.round(t.future/t.before*100):null;
    const remainOpts=[[100,'0% / 100%'],[75,'25% / 75%'],[50,'50% / 50%'],[25,'75% / 25%'],[0,'100% / 0%']];
    const aiSaved=humanPct===null?null:Math.max(0,Math.min(100,100-humanPct));
-   const rateOption=ai?`<div class="guideQfield guideSplitQuick"><label>${tr('Zukünftige Arbeitsverteilung: KI vs. Mensch','Future distribution: AI vs. human work')}</label><strong data-quick-split="${t.id}">${splitText(t.before,aiSaved)}</strong><input type="range" min="0" max="100" step="5" value="${aiSaved??50}" data-qfield="step:${t.id}:aiSavedPct" aria-label="${tr('KI-Anteil der Arbeitszeit','Automated share of work')}"><div class="guideSplitLegend"><span>0% KI</span><span>50 / 50</span><span>100% KI</span></div></div>`:rules?quickField('step:'+t.id+':rules',tr('Regelbasierte Restzeit (min)','Time remaining with rules (min)'),t.rules,'number',null,'step="0.1"'):'';
+   const rateOption=timeMode==='staff'?(ai?quickField('step:'+t.id+':savedPct',tr('KI-Zeitersparnis (%)','AI time savings (%)'),t.savedPct,'number',null,'max="100" step="1"'):rules?quickField('step:'+t.id+':rulesSavedPct',tr('Regel-Zeitersparnis (%)','Rules time savings (%)'),t.rulesSavedPct,'number',null,'max="100" step="1"'):''):ai?`<div class="guideQfield guideSplitQuick"><label>${tr('Zukünftige Arbeitsverteilung: KI vs. Mensch','Future distribution: AI vs. human work')}</label><strong data-quick-split="${t.id}">${splitText(t.before,aiSaved)}</strong><input type="range" min="0" max="100" step="5" value="${aiSaved??50}" data-qfield="step:${t.id}:aiSavedPct" aria-label="${tr('KI-Anteil der Arbeitszeit','Automated share of work')}"><div class="guideSplitLegend"><span>0% KI</span><span>50 / 50</span><span>100% KI</span></div></div>`:rules?quickField('step:'+t.id+':rules',tr('Regelbasierte Restzeit (min)','Time remaining with rules (min)'),t.rules,'number',null,'step="0.1"'):'';
    const modelField=ai?`<div class="guideQuickGrid">${quickField('step:'+t.id+':billing',tr('KI-Abrechnung','AI billing'),t.model==='contract'?'contract':'token','select',billingOpts)}${t.model==='contract'?'':quickField('step:'+t.id+':model',tr('KI-Modell','AI model'),t.model,'select',modelOpts)}</div>`:'';
    return `<div class="guideTask"><div class="guideTaskTop"><b>${tr('Task','Task')} ${i+1}</b><button class="quickRemove" type="button" data-quick-action="removeTask" data-stepid="${t.id}" ${steps.length<=1?'disabled':''}>× ${tr('Entfernen','Remove')}</button></div>
     ${quickField('step:'+t.id+':name',tr('Task-Bezeichnung','Task name'),t.name,'text')}
     <div class="guideQuickGrid">${quickField('step:'+t.id+':before',tr('Heute (min / Vorgang)','Today (min / case)'),t.before,'number',null,'step="0.1"')}${quickField('step:'+t.id+':mode',tr('Künftige Bearbeitung','Future approach'),t.mode,'select',modeOpts)}</div>
-    ${rateOption?`<div class="guideQuickGrid">${rateOption}</div>`:''}${modelField}
+    ${timeMode==='staff'?quickField('step:'+t.id+':effortShare',tr('Task-Anteil an Rollenzeit (%)','Task share of role time (%)'),t.effortShare,'number',null,'max="100" step="1"'):''}
+    ${rateOption?`<div class="guideQuickGrid">${rateOption}</div>`:''}${ai?quickField('step:'+t.id+':share',tr('KI-Nutzungsanteil (%)','AI usage share (%)'),t.share,'number',null,'max="100" step="1"'):''}${modelField}
     </div>`;
   }).join('');
   return `<details class="guideRoleGroup" data-roleid="${p.id}" open><summary><b>👤 ${clean(p.name||tr('Neue Mitarbeiterrolle','New employee role'))}</b><small>${ownSteps.length} ${tr('Tasks','tasks')}</small></summary><div class="guideRoleBody">
   <div class="guideQuickGrid">${quickField('role:'+p.id+':name',tr('Rollenbezeichnung','Role name'),p.name,'text')}${quickField('role:'+p.id+':salary',tr('Vergütungsart','Compensation type'),p.salaryType,'select',salaryOpts)}</div>
   ${quickField('role:'+p.id+':rate',tr('Vergütung (€)','Compensation (€)'),p.rate,'number',null,'step="0.01"')}
+  ${timeMode==='staff'?quickField('role:'+p.id+':amount',p.salaryType==='hour'?tr('Einsatz (h/Woche)','Allocation (h/week)'):tr('Einsatz (FTE)','Allocation (FTE)'),p.amount,'number',null,'step="0.01"'):''}
   <div class="guideRoleKpis" data-role-kpi="${p.id}">${tr('Personalkosten vor/nach KI pro Monat','Monthly labor costs before/after AI')}: <b>${beforeCost===null?'—':euroExact(beforeCost)} → ${euroExact(afterCost)}</b></div>
   <div class="guideQuickSteps">${tasks}</div>
   <div class="guideQuickActions"><button type="button" class="quickAdd" data-quick-action="addTask" data-roleid="${p.id}">＋ ${tr('Task hinzufügen','Add task')}</button><button type="button" class="quickRemove" data-quick-action="removeRole" data-roleid="${p.id}" ${staff.length<=1?'disabled':''}>× ${tr('Rolle entfernen','Remove role')}</button></div></div></details>`;
@@ -2523,7 +3174,7 @@ function tweak(field,value){const v=num(value);
  else if(field==='horizon'){ranges.horizon=v;renderGlobals();}
  else if(field==='realization'){ranges.realization=v;renderGlobals();}
  else if(field.startsWith('role:')){const [,id,key]=field.split(':'),p=staff.find(a=>a.id===+id);if(!p)return;
-  if(key==='name')p.name=value;else if(key==='salary'){p.salaryType=value;p.rate=null;}else if(key==='rate')p.rate=v;}
+  if(key==='name')p.name=value;else if(key==='salary'){p.salaryType=value;p.rate=null;}else if(key==='rate')p.rate=v;else if(key==='amount')p.amount=v;}
  else if(field.startsWith('step:')){const [,id,key]=field.split(':'),t=steps.find(a=>a.id===+id);if(!t)return;
   if(key==='name')t.name=value;
   else if(key==='mode'){t.mode=value;if(!['assist','auto'].includes(value)){t.share=null;t.future=null;t.model='';}if(value!=='rules')t.rules=null;}
@@ -2531,7 +3182,7 @@ function tweak(field,value){const v=num(value);
   else if(key==='humanPct')t.future=t.before===null||v===null?null:+(t.before*v/100).toFixed(3);else if(key==='aiSavedPct'){t.share=t.share??100;t.future=t.before===null||v===null?null:+(t.before*(100-v)/100).toFixed(3);}
   else if(key==='model')t.model=value;
   else if(key==='before'){const old=t.before,remainingShare=old>0&&t.future!==null?t.future/old:null;t.before=v;if(v!==null&&remainingShare!==null)t.future=+(v*remainingShare).toFixed(3);}
-  else if(['future','share','rules'].includes(key))t[key]=v;}
+  else if(['future','share','rules','savedPct','rulesSavedPct','effortShare'].includes(key)){if(['share','savedPct','rulesSavedPct','effortShare'].includes(key)&&v!==null&&(v<0||v>100))return;t[key]=v;}}
  else if(field.startsWith('platform:')){const key=field.split(':')[1],id=key==='mode'?'portfolioMode':key==='count'?'portfolioCount':key==='setup'?'portfolioSetup':'portfolioOpex';g(id).value=value;}
  else if(field==='tech:current')g('currentTechMonthly').value=value;
  else if(field==='single:complexity')g('complexity').value=value;
@@ -2583,7 +3234,7 @@ function init(){
  function updateChrome(){const lang=L();g('guideDE').classList.toggle('active',lang==='de');g('guideEN').classList.toggle('active',lang==='en');g('guideDemo').textContent=tr('◉ Demo laden','◉ Load demo');g('guideImport').textContent=tr('↥ Daten laden','↥ Load data');g('guideSave').textContent=tr('↧ Daten speichern','↧ Save data');g('guideNew').textContent=tr('＋ Neuer Case','＋ New case');g('guideFullSummary').textContent=tr('Alle Parameter','All parameters');g('guideFAQSummary').textContent=tr('Hilfe & FAQ','Help & FAQ');if(document.body.classList.contains('guideWizard'))renderGuide();else if(document.body.classList.contains('guideResults'))buildQuick();}
   g('compareRules')?.addEventListener('click',()=>buildQuick());
  g('guideDE').onclick=()=>{window.setToolLanguage('de');updateChrome();};g('guideEN').onclick=()=>{window.setToolLanguage('en');updateChrome();};
- g('guideDemo').onclick=()=>loadGuideDemo();g('guideNew').onclick=()=>newCase();
+ g('guideDemo').onclick=()=>showDemoPicker();g('demoBtn').onclick=()=>showDemoPicker();g('guideNew').onclick=()=>newCase();
  const draftImport=document.createElement('input');draftImport.type='file';draftImport.accept='.json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';draftImport.hidden=true;draftImport.id='guideDraftImport';document.body.appendChild(draftImport);
  /* File-menu actions are delegated below. */
  function saveGuidedJson(){
@@ -2736,6 +3387,28 @@ body.guideResults .comparisonSwitch .comparisonHeading{display:none}
 body.guideResults .comparisonSwitch .comparisonExplainer{font-size:11px;margin:7px 2px 0}
 body.guideResults .comparisonSwitch .switch{width:100%;display:grid;grid-template-columns:1fr 1fr}
 .guideLeanResults{margin-top:4px;display:grid;gap:15px}
+#customerPersonaOpen{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483100;width:54px;height:54px;min-width:54px;min-height:54px;display:grid;place-items:center;padding:0;border:1px solid #e20074;border-radius:50%;background:#fff;color:#c60069;box-shadow:0 5px 22px #30162b24;cursor:pointer}
+#customerPersonaOpen:hover{background:#fff0f7}
+#customerPersonaOpen svg{width:30px;height:30px;pointer-events:none}
+#customerPersonaOpen:focus-visible,#customerPersonaDialog button:focus-visible{outline:3px solid #7210ad;outline-offset:3px}
+#customerPersonaDialog{box-sizing:border-box;width:min(510px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #e4dce7;border-radius:20px;padding:20px;color:#31253a;background:#fff;box-shadow:0 16px 70px #30162b44}
+#customerPersonaDialog::backdrop{background:#24182c70}
+#customerPersonaDialog .personaHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#customerPersonaDialog h2{font-size:20px;line-height:1.25;margin:0 0 5px}
+#customerPersonaDialog p{font-size:12px;line-height:1.5;color:#65596c;margin:0 0 12px}
+#customerPersonaClose{border:1px solid #e4dce7;border-radius:10px;background:#fff;color:#31253a;width:40px;height:40px;flex:none;font-size:23px;padding:0}
+.customerPersonaGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#customerPersonaDialog .personaCard{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:13px 10px 12px;min-height:148px;border:1px solid #e4dce7;border-radius:14px;background:#fff;color:#31253a;cursor:pointer;text-align:center;white-space:normal}
+#customerPersonaDialog .personaCard:hover{border-color:#e20074;background:#fff8fc}
+#customerPersonaDialog .personaCard[aria-pressed="true"]{border:2px solid #b70066;padding:12px 9px 11px;background:#fff0f7}
+#customerPersonaDialog .personaCard svg{width:74px;height:74px;display:block}
+#customerPersonaDialog .personaCard strong{font-size:15px;line-height:1.25}
+#customerPersonaDialog .personaCard small{font-size:11px;line-height:1.3;font-weight:500;color:#65596c}
+.personaCheck{position:absolute;top:8px;right:9px;display:none;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;background:#b70066;font-size:13px}
+.personaCard[aria-pressed="true"] .personaCheck{display:grid}
+@media(max-width:650px){body.guideWizard #customerPersonaOpen{bottom:calc(78px + env(safe-area-inset-bottom,0px))}body.guideWizard dialog #customerPersonaOpen,body.guideResults dialog #customerPersonaOpen{bottom:calc(78px + env(safe-area-inset-bottom,0px))}#customerPersonaDialog{padding:15px}#customerPersonaDialog .personaCard{min-height:132px}#customerPersonaDialog .personaCard svg{width:62px;height:62px}}
+@media print{#customerPersonaOpen,#customerPersonaDialog{display:none!important}}
+
 .guideLeanHeadline{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .guideLeanHeadline h3{margin:0;font-size:15px;color:#251936}
 .guideLeanHeadline p{margin:0;color:#786b80;font-size:11px}
@@ -2806,22 +3479,77 @@ body.guideWizard .guideCostMath{display:none!important}
  let layersNode=null;
  const panel=document.querySelector('.resultsPanel');const comparison=panel?.querySelector('.comparisonSwitch');
  if(comparison)comparison.insertAdjacentElement('afterend',lean);
+ // Presentation preferences are deliberately independent of the case and its export.
+ const perspectives={
+   management:{name:['Management','Management'],description:['Gesamtwirtschaftlichkeit und Prozesswirkung im Überblick.','Overall economics and process impact at a glance.'],order:['finance','time','recurring','setup']},
+   cfo:{name:['CFO','CFO'],description:['Nettonutzen, ROI und finanzielle Belastung über den gewählten Zeitraum.','Net value, ROI and financial burden over the selected horizon.'],order:['finance','recurring','setup','time']},
+   it:{name:['IT','IT'],description:['Einführung, Technologiekosten und laufender Betrieb zuerst.','Setup, technology costs and recurring operations first.'],order:['setup','recurring','finance','time']},
+   department:{name:['Fachbereich','Business unit'],description:['Menschlicher Bearbeitungsaufwand und laufende Personalkosten zuerst.','Human processing effort and recurring labor costs first.'],order:['time','recurring','finance','setup']}
+ };
+
+ let perspective='management';
+ const shortFocus={management:['Gesamtüberblick','Overall view'],cfo:['Wirtschaftlichkeit','Financial value'],it:['Technologie & Betrieb','Technology & operations'],department:['Zeit & Produktivität','Time & productivity']};
+ // Original, dependency-free vector portraits: common palette and silhouette,
+ // role-specific accessories, no stock photos or remote image requests.
+ function portrait(key){
+   const hair={cfo:'<path d="M24 33c-3-15 7-22 17-22 12 0 18 7 17 20l-5-8c-8 2-17 1-24-3z" fill="#58425f"/>',it:'<path d="M24 34c-6-9-3-25 16-25 14 0 22 11 18 25l-5-12-9 4-13-7z" fill="#58425f"/>',department:'<path d="M22 37c-5-19 6-29 18-29 16 0 23 14 18 32l-7-13c-10-2-15-6-20-10l-6 10z" fill="#58425f"/>',management:'<path d="M23 32c-4-16 7-24 18-24 15 0 20 9 17 23l-6-9-19 1-6-4z" fill="#58425f"/>'}[key];
+   const outfit={cfo:'<path d="M29 52l11 12 11-12 5 22H24z" fill="#fff"/><path d="M40 63l-4 9 4 5 4-5z" fill="#e20074"/><path d="M29 52l-7 11 9 1-2 12m22-24 7 11-9 1 2 12" fill="none" stroke="#58425f"/>',it:'<path d="M29 53q11 17 22 0l6 23H23z" fill="#e9ddeb"/><path d="M34 59l-4 13m16-13 4 13" stroke="#b70066" fill="none"/><rect x="28" y="27" width="10" height="7" rx="3" fill="none" stroke="#58425f" stroke-width="1.7"/><rect x="42" y="27" width="10" height="7" rx="3" fill="none" stroke="#58425f" stroke-width="1.7"/><path d="M38 30h4" stroke="#58425f"/>',department:'<path d="M28 52l12 11 12-11 7 24H21z" fill="#e9ddeb"/><path d="M31 55l9 15 9-15" stroke="#b70066" fill="none" stroke-width="2"/><rect x="35" y="67" width="10" height="8" rx="2" fill="#fff" stroke="#b70066"/>',management:'<path d="M28 52l12 13 12-13 5 24H23z" fill="#fff"/><path d="M28 52l-8 12 10 1-1 11m23-24 8 12-10 1 1 11" fill="none" stroke="#58425f"/><path d="M52 62l4 4-4 4-4-4z" fill="#e20074"/>'}[key];
+   const badge={cfo:'<path d="M4 13h12M7 10v3m4-6v6m4-9v9"/>',it:'<path d="M7 5l-4 4 4 4m6-8 4 4-4 4m-2-9-2 10"/>',department:'<path d="M4 5h12v10H4zM7 8h6M7 11h4"/>',management:'<path d="M10 3v3m0 0-5 5m5-5 5 5M3 11h4v4H3zm10 0h4v4h-4z"/>'}[key];
+   return '<svg viewBox="0 0 84 84" aria-hidden="true" focusable="false"><circle cx="42" cy="42" r="39" fill="#f8eaf3"/><g transform="translate(2 2)"><path d="M13 76v-5c0-11 10-19 19-21l8 5 8-5c9 2 19 10 19 21v5z" fill="#bba5bd" stroke="#58425f" stroke-width="1.2"/><path d="M34 43v9l6 5 6-5v-9z" fill="#dcae9c"/><ellipse cx="40" cy="31" rx="15" ry="18" fill="#f0c4ae" stroke="#a57d73" stroke-width=".8"/>'+hair+'<path d="M33 35h.1m14 0h.1" stroke="#58425f" stroke-width="2.4" stroke-linecap="round"/><path d="M37 42q3 2 6 0" fill="none" stroke="#a57d73" stroke-linecap="round"/>'+outfit+'<g transform="translate(59 5)"><circle cx="10" cy="10" r="10" fill="#fff" stroke="#edc0d8"/><g fill="none" stroke="#b70066" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+badge+'</g></g></g></svg>';
+ }
+ const personaDialog=document.createElement('dialog');personaDialog.id='customerPersonaDialog';personaDialog.setAttribute('aria-labelledby','customerPersonaTitle');document.body.append(personaDialog);
+ const personaOpen=document.createElement('button');personaOpen.id='customerPersonaOpen';personaOpen.type='button';personaOpen.setAttribute('aria-haspopup','dialog');personaOpen.setAttribute('aria-controls',personaDialog.id);
+ personaOpen.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="16" cy="9" r="5"/><path d="M5 27v-3a11 11 0 0 1 22 0v3H5z"/></svg>';
+ document.body.append(personaOpen);
+ // A native modal makes everything outside it inert. Move the one launcher
+ // into the active modal so it remains usable there, even after innerHTML updates.
+ function syncPersonaHost(){
+   const modal=[...document.querySelectorAll('dialog[open]')].filter(d=>d!==personaDialog&&d.id!=='uxResultTour').at(-1);
+   const host=modal||document.body;
+   if(personaOpen.parentNode!==host)host.append(personaOpen);
+ }
+ const personaObserver=new MutationObserver(syncPersonaHost);
+ personaObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+ function choosePerspective(key){
+   if(!Object.prototype.hasOwnProperty.call(perspectives,key))return;
+   perspective=key;
+   renderPerspective();
+   render(); // No engine call, input changes or export mutations.
+ }
+ function renderPerspective(){
+   const label=say('Kundenperspektive ändern','Change customer perspective')+': '+say(...perspectives[perspective].name);
+   personaOpen.setAttribute('aria-label',label);personaOpen.title=label;personaOpen.dataset.perspective=perspective;
+   personaDialog.querySelectorAll('[data-customer-role]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.customerRole===perspective)));
+ }
+ function renderPersonaDialog(){
+   personaDialog.innerHTML=`<div class="personaHead"><div><h2 id="customerPersonaTitle">${say('Kundenperspektive','Customer perspective')}</h2><p>${say('Wähle die Rolle. Die Berechnung bleibt gleich.','Choose a role. The calculation stays the same.')}</p></div><button id="customerPersonaClose" type="button" aria-label="${say('Schließen','Close')}">×</button></div><div class="customerPersonaGrid" role="group" aria-labelledby="customerPersonaTitle">${['cfo','it','department','management'].map(key=>`<button class="personaCard" type="button" data-customer-role="${key}" aria-pressed="${key===perspective}"><span class="personaCheck" aria-hidden="true">✓</span>${portrait(key)}<strong>${say(...perspectives[key].name)}</strong><small>${say(...shortFocus[key])}</small></button>`).join('')}</div>`;
+ }
+ personaOpen.addEventListener('click',()=>{renderPersonaDialog();personaDialog.showModal();personaDialog.querySelector('[aria-pressed="true"]')?.focus();});
+ personaDialog.addEventListener('click',e=>{
+   const button=e.target.closest('[data-customer-role]');
+   if(button){choosePerspective(button.dataset.customerRole);personaDialog.close();}
+   else if(e.target.closest('#customerPersonaClose'))personaDialog.close();
+ });
+ personaDialog.addEventListener('close',()=>{syncPersonaHost();personaOpen.focus({preventScroll:true});});
+ renderPerspective();
+
  // Cost provenance belongs in the results panel only, not the input/wizard.
  function attachBreakdown(){layersNode=layersNode||$('guideCostLayers');const root=$('guideCostBreakdownBody');if(root&&layersNode&&layersNode.parentElement!==root)root.appendChild(layersNode);}
- function ruleModel(r){
+ function ruleModel(r,snapshot=null){
+   const read=id=>engineRead(snapshot,id);
    // A transparent first-pass rules scenario is intentionally shown even when the
    // guided assessment did not ask for separate rules costs or task times.
    // Unlike the AI scenario, every non-user rule value here is an illustrative
    // planning assumption and must be validated before investment decisions.
-   const inputName=$('rulesName')?.value?.trim()||'';
+   const inputName=read('rulesName')?.trim()||'';
    const name=inputName||say('Beispiel: regelbasierte Automatisierung','Illustrative rules-based automation');
-   const dayRateRaw=$('dayRate')?.value;
+   const dayRateRaw=read('dayRate');
    const dayRate=dayRateRaw!==''&&dayRateRaw!=null&&isNum(Number(dayRateRaw))&&Number(dayRateRaw)>0?Number(dayRateRaw):900;
-   const integrRaw=$('integrations')?.value;
+   const integrRaw=read('integrations');
    const integrations=integrRaw!==''&&integrRaw!=null&&isNum(Number(integrRaw))&&Number(integrRaw)>=0?Number(integrRaw):1;
    const defaultDays=2+integrations;
-   const setupRaw=$('rulesSetup')?.value??'';
-   const opexRaw=$('rulesOpex')?.value??'';
+   const setupRaw=read('rulesSetup')??'';
+   const opexRaw=read('rulesOpex')??'';
    const setupAssumed=setupRaw==='';
    const opexAssumed=opexRaw==='';
    const setup=setupAssumed?defaultDays*dayRate:Number(setupRaw);
@@ -2829,7 +3557,7 @@ body.guideWizard .guideCostMath{display:none!important}
    const targets=[];let human=0,assumedTasks=0,affectedTasks=0;
    const breakdown=[];
    for(const b of r.breakdown||[]){
-    const step=typeof steps==='undefined'?null:steps.find(t=>t.id===b.id);
+    const step=(snapshot?snapshot.steps:steps).find(t=>t.id===b.id);
     if(!isNum(b.base)||!isNum(b.rate)||!isNum(r.vol))return {ready:false,human:null,setup,opex,assumed:true,reasons:['baseline']};
     const eligible=step&&['auto','assist','rules'].includes(step.mode);
     const explicit=step&&isNum(step.rules)&&step.rules>=0;
@@ -2858,18 +3586,19 @@ body.guideWizard .guideCostMath{display:none!important}
    const assumed=!inputName||setupAssumed||opexAssumed||assumedTasks>0;
    return {ready:validCosts&&isNum(monthBaseline)&&isNum(monthlyTarget)&&isNum(net),human,tech,setup,opex,monthBaseline,monthlyTarget,netMonth,net,roi,assumed,assumedTasks,affectedTasks,setupAssumed,opexAssumed,defaultDays,dayRate,integrations,name,rulesName:name,targets,breakdown};
  }
- function duoRow(label,a,b,scale){const w=x=>isNum(x)?Math.max(0,Math.min(100,x/scale*100))+'%':'0%';return `<div class="guideLeanRow"><span class="label">${label}</span><div class="guideLeanCell"><div>${money(a)}</div><div class="guideLeanTrack"><div class="guideLeanFill" style="width:${w(a)}"></div></div></div><div class="guideLeanCell"><div>${money(b)}</div><div class="guideLeanTrack"><div class="guideLeanFill after" style="width:${w(b)}"></div></div></div></div>`;}
+ function duoRow(label,a,b,scale,format=money,key=""){const w=x=>isNum(x)?Math.max(0,Math.min(100,x/scale*100))+'%':'0%';return `<div class="guideLeanRow" data-cost-key="${key}"><span class="label">${label}</span><div class="guideLeanCell"><div>${format(a)}</div><div class="guideLeanTrack"><div class="guideLeanFill" style="width:${w(a)}"></div></div></div><div class="guideLeanCell"><div>${format(b)}</div><div class="guideLeanTrack"><div class="guideLeanFill after" style="width:${w(b)}"></div></div></div></div>`;}
  function metric(label,value){return `<div class="metric"><span>${label}</span><b>${value}</b></div>`;}
- function kpiCard(label,value,raw,caption,assumed=false){
+ function kpiCard(label,value,raw,caption,assumed=false,key=""){
    const kind=!isNum(raw)?'neutral':raw>0?'positive':raw<0?'negative':'neutral';
    const arrow=kind==='positive'?'▼':kind==='negative'?'▲':'•';
    const explanation=assumed?say('Vorläufiges Rules-Szenario · Annahmen rechts bearbeitbar','Indicative rules scenario · assumptions editable on right'):caption;
-   return `<div class="guideTopKpi ${kind}"><div class="guideTopKpiTitle">${label}<span aria-hidden="true">${kind==='positive'?'✓':kind==='negative'?'!':'•'}</span></div><div class="guideTopKpiNumber" aria-label="${label}: ${value}">${value} <span aria-hidden="true">${arrow}</span></div><div class="guideTopKpiFoot">${caption}</div>${assumed?`<div class="guideTopKpiSource">ⓘ ${explanation}</div>`:''}</div>`;
+   return `<div class="guideTopKpi ${kind}" data-cost-key="${key}"><div class="guideTopKpiTitle">${label}<span aria-hidden="true">${kind==='positive'?'✓':kind==='negative'?'!':'•'}</span></div><div class="guideTopKpiNumber" aria-label="${label}: ${value}">${value} <span aria-hidden="true">${arrow}</span></div><div class="guideTopKpiFoot">${caption}</div>${assumed?`<div class="guideTopKpiSource">ⓘ ${explanation}</div>`:''}</div>`;
  }
  function render(){
   if(!document.body.classList.contains('guideResults'))return;
   const r=window.latest?.results;if(!r)return;
   attachBreakdown();
+  renderPerspective();
   const isRule=view==='rules',rule=ruleModel(r);
   const rComplete=!(r.errors?.length);
   const todayTech=isNum(r.monthTechBefore)?r.monthTechBefore:($('currentTechMonthly')?.value===''?null:Number($('currentTechMonthly')?.value));
@@ -2896,17 +3625,34 @@ body.guideWizard .guideCostMath{display:none!important}
     isRule?say('Regelbasierte Alternative mit den eingetragenen Zeiten und Kosten.','Rules-based alternative using your entered time and cost figures.'):
     say('Kostenvergleich ist vollständig. Zeitgewinn zählt nur mit seinem wirtschaftlich realisierbaren Anteil.','Cost comparison complete. Saved labor time is monetized only to the extent it can be financially realized.');
   const currentCol=say('Heute','Today');const futureCol=isRule?say('Mit Regeln','With rules'):say('Mit KI','With AI');
-  const topCards=`<div class="guideTopKpis">${kpiCard(isRule?say('Regeln-ROI vs. heute','Rules ROI vs. today'):say('KI-ROI vs. heute','AI ROI vs. today'),ready&&isNum(roi)?number(roi)+' %':'—',ready?roi:null,say('Über '+number(r.horizon)+' Monate','Over '+number(r.horizon)+' months'),isRule&&rule.assumed)}${kpiCard(isRule?say('Nettonutzen Regeln vs. heute','Net value: rules vs. today'):say('Nettonutzen KI vs. heute','Net value: AI vs. today'),ready?money(net):'—',ready?net:null,say('Über den gewählten Zeitraum','Over selected time horizon'),isRule&&rule.assumed)}</div>`;
-  let body=topCards+`<div class="guideLeanBox"><div class="guideLeanHeadline"><h3>${say('Laufende Kosten','Recurring costs')} <span style="color:#987e93;font-weight:600">/ ${say('Monat','month')}</span></h3><p>${say('Einheitliche Skala für alle Balken','One consistent scale for all bars')}</p></div>
+  const roiCard=kpiCard(isRule?say('Regeln-ROI vs. heute','Rules ROI vs. today'):say('KI-ROI vs. heute','AI ROI vs. today'),ready&&isNum(roi)?number(roi)+' %':'—',ready?roi:null,say('Über '+number(r.horizon)+' Monate','Over '+number(r.horizon)+' months'),isRule&&rule.assumed,'roi');
+  const netCard=kpiCard(isRule?say('Nettonutzen Regeln vs. heute','Net value: rules vs. today'):say('Nettonutzen KI vs. heute','Net value: AI vs. today'),ready?money(net):'—',ready?net:null,say('Über den gewählten Zeitraum','Over selected time horizon'),isRule&&rule.assumed,'net');
+  const topCards=`<div class="guideTopKpis" data-perspective-section="finance">${perspective==='cfo'?netCard+roiCard:roiCard+netCard}</div>`;
+  const recurring=`<div class="guideLeanBox" data-perspective-section="recurring"><div class="guideLeanHeadline"><h3>${say('Laufende Kosten','Recurring costs')} <span style="color:#987e93;font-weight:600">/ ${say('Monat','month')}</span></h3><p>${say('Einheitliche Skala für alle Balken','One consistent scale for all bars')}</p></div>
    <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${money(beforeMonthly)}</strong><small>${say('Personal + Technologie','Labor + technology')}</small></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${money(afterMonthly)}</strong><small>${say('Personal + Technologie','Labor + technology')}</small></div></div>
-   <div class="guideLeanRows">${duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale)}${duoRow(say('Technologie','Technology'),todayTech,afterTech,scale)}</div>
+   <div class="guideLeanRows">${perspective==='it'?duoRow(say('Technologie','Technology'),todayTech,afterTech,scale,money,'tech')+duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale,money,'labor'):duoRow(say('Personal','Labor'),todayHuman,afterHuman,scale,money,'labor')+duoRow(say('Technologie','Technology'),todayTech,afterTech,scale,money,'tech')}</div>
    <p class="guideLeanDriver">ⓘ ${say('Treiber: Vorgänge/Monat × Task-Zeit × Rollenkosten; Technologie: bestehende Tools + zusätzliche Betriebs-, Plattform- und API-Kosten.','Drivers: monthly cases × task minutes × hourly labor rates; technology: existing tools + dedicated, shared-platform and API costs.')}</p>
    ${!isRule&&p.enabled?`<p class="guideLeanDriver">${say('Davon anteiliger Plattformbetrieb','Included shared-platform operations')}: <b>${money(p.allocatedOpex)} / ${say('Monat','month')}</b> · ${say('Eigener KI-Betrieb','Dedicated AI operations')}: ${money(r.costs?.opex)} / ${say('Monat','month')}.</p>`:''}
-   ${!isRule&&$('remainingTechMonthly')?.value===''?`<p class="guideLeanDriver" style="color:#98712a">⚠ ${say('Standardannahme: Bestehende Tools laufen weiter. Eine echte Ablösung rechts unter optionalen Angaben erfassen.','Default: existing tools remain in use. Record any actual replacement in optional inputs.')}</p>`:''}</div>
-   <div class="guideLeanBox"><div class="guideLeanHeadline"><h3>${say('Einmalige Einführungskosten','One-time setup costs')}</h3><p>${say('Keine Vermischung mit monatlichen Kosten','Not mixed into monthly costs')}</p></div>
+   ${!isRule&&$('remainingTechMonthly')?.value===''?`<p class="guideLeanDriver" style="color:#98712a">⚠ ${say('Standardannahme: Bestehende Tools laufen weiter. Eine echte Ablösung rechts unter optionalen Angaben erfassen.','Default: existing tools remain in use. Record any actual replacement in optional inputs.')}</p>`:''}</div>`;
+  const setupBlock=`<div class="guideLeanBox" data-perspective-section="setup"><div class="guideLeanHeadline"><h3>${say('Einmalige Einführungskosten','One-time setup costs')}</h3><p>${say('Keine Vermischung mit monatlichen Kosten','Not mixed into monthly costs')}</p></div>
    <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${money(0)}</strong><small>${say('Keine neue Einführung im Ist-Vergleich','No new setup in current baseline')}</small></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${money(targetSetup)}</strong><small>${isRule?say('Einführung der Regelalternative','Rules solution setup'):say('Use-Case-Einführung + zugeteilter Plattformanteil','Dedicated setup + allocated platform setup')}</small></div></div>
    <div class="guideLeanRows">${duoRow(say('Einführung','Setup'),0,targetSetup,oneScale)}</div>
    ${!isRule&&p.enabled?`<p class="guideLeanDriver">ⓘ ${say('Plattform insgesamt','Full platform')}: ${money(p.setup)} · ${say('davon diesem Use Case zugerechnet','allocated to this use case')}: ${money(p.allocatedSetup)}. ${say('Diese Gesamtkosten nicht doppelt buchen.','Do not count the full platform twice.')}</p>`:''}</div>`;
+
+  // Display the engine's existing human minutes per case. The separate rules
+  // scenario already exposes per-step minutes; sum those solely for display.
+  const baselineMinutes=rComplete&&isNum(r.before)?r.before:null;
+  const targetMinutes=!rComplete?null:isRule
+    ?(rule.ready&&rule.breakdown?.length&&rule.breakdown.every(b=>isNum(b.minutes))?rule.breakdown.reduce((sum,b)=>sum+b.minutes,0):null)
+    :(isNum(r.after)?r.after:null);
+  const timeScale=Math.max(1,baselineMinutes??0,targetMinutes??0);
+  const timeValue=n=>isNum(n)?number(n)+' min':'—';
+  const timeBlock=`<div class="guideLeanBox" data-perspective-section="time"><div class="guideLeanHeadline"><h3>${say('Menschlicher Bearbeitungsaufwand','Human processing effort')}</h3><p>${say('Minuten pro Vorgang','Minutes per case')}</p></div>
+   <div class="guideLeanCols"><div class="guideLeanCol"><span>${currentCol}</span><strong>${timeValue(baselineMinutes)}</strong></div><div class="guideLeanCol future"><span>${futureCol}</span><strong>${timeValue(targetMinutes)}</strong></div></div>
+   <div class="guideLeanRows">${duoRow(say('Bearbeitungszeit','Processing time'),baselineMinutes,targetMinutes,timeScale,timeValue)}</div>
+   <p class="guideLeanDriver">${say('Zeitgewinn ist nicht automatisch eine Geldeinsparung.','Time saved is not automatically a cash saving.')} ${isNum(r.realization)?say('Finanziell realisierbarer Anteil: ','Financially realizable share: ')+number(r.realization)+' %.':''} ${isRule&&rule.assumed?say('Regel-Szenario mit vorläufigen Annahmen.','Rules scenario with provisional assumptions.'):''}</p></div>`;
+  const sections={finance:topCards,recurring,setup:setupBlock,time:timeBlock};
+  let body=perspectives[perspective].order.map(key=>sections[key]).join('');
   const assumptions=isRule&&rule.assumed?`<div class="guideAutoNote">${say('Transparente vorläufige Annahmen','Transparent provisional assumptions')}: ${say('Für geeignete Tasks zunächst 25 % Zeitersparnis, sonst unverändert','Initially 25% labor-time reduction on eligible tasks, others unchanged')}; ${say('Einführung','setup')} ${number(rule.defaultDays)} ${say('Tage','days')} × ${money(rule.dayRate)} = ${money(rule.defaultDays*rule.dayRate)}; ${say('Betrieb','operations')} ${money(120)} / ${say('Monat','month')}. ${say('Eingetragene eigene Werte überschreiben diese Defaults.','Your entered figures override these defaults.')}</div>`:'';
   body+=assumptions+`<div class="guideLeanStatus ${ready&&!isRule?'success':''}">${note}${isRule?` <button type="button" id="guideOpenRules" class="guideInlineEdit" style="margin:8px 0 0;display:block">${say('Szenarioannahmen rechts bearbeiten','Edit scenario assumptions on the right')}</button>`:''}</div>`;
 
@@ -2923,9 +3669,11 @@ body.guideWizard .guideCostMath{display:none!important}
  const observer=new MutationObserver(()=>{if(document.body.classList.contains('guideResults')){const curr=$('guideLeanResults');if(curr&&!curr.innerHTML.trim()&&window.latest?.results)render();}});
  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
  // The model's existing rules-only handler was compared incrementally; the new view is rules vs today.
- document.addEventListener('click',e=>{if(e.target.id==='guideDemo'||e.target.id==='guideNew')view='ai';},true);
- const langEvents=['guideDE','guideEN'];langEvents.forEach(id=>$(id)?.addEventListener('click',()=>{if(originalCompare)originalCompare.textContent=say('Regeln vs. heute','Rules vs. today');render();}));
+ document.addEventListener('click',e=>{if(e.target.closest('[data-demo-confirm]')||e.target.id==='guideNew')view='ai';},true);
+ const langEvents=['guideDE','guideEN'];langEvents.forEach(id=>$(id)?.addEventListener('click',()=>{if(originalCompare)originalCompare.textContent=say('Regeln vs. heute','Rules vs. today');renderPerspective();render();}));
  window.guideRenderLean=render;
+ window.roiSensitivityRuleModel=ruleModel;
+ window.roiSensitivityView=()=>view;
  setTimeout(()=>{if(originalCompare)originalCompare.textContent=say('Regeln vs. heute','Rules vs. today');render();},0);
 })();
 </script>
@@ -2976,8 +3724,13 @@ const refresh=()=>requestAnimationFrame(calcMix);const observer=new MutationObse
 refresh();
 })();
 </script>
+<script src="roi-sensitivity.js"></script>
 <!-- Portfolio introduction: presentation only; no change to business logic. -->
 <link rel="stylesheet" href="../../assets/css/tool-intro.css">
 <script src="../../data/projects.js"></script>
-<script src="../../assets/js/tool-intro.js" data-tool="ai-or-nay"></script>
+<script src="operator-guidance.js"></script>
+<link rel="stylesheet" href="cost-breakdown.css">
+<script src="cost-breakdown.js"></script>
+<link rel="stylesheet" href="ui-overhaul.css">
+<script src="ui-overhaul.js"></script>
 </body></html>

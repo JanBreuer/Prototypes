@@ -1,0 +1,71 @@
+/* AI or Nay UI polish; uses existing color tokens and engine-generated markup. */
+#demoCasePicker .demoPickerGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#demoCasePicker [data-demo-case]{display:flex;flex-direction:row;align-items:center;gap:10px;padding:12px;min-height:84px;box-shadow:none}
+.uxDemoIcon{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:var(--soft,#fff0f7);color:var(--pinkdeep,#ae005c)}
+.uxDemoIcon svg{width:24px;height:24px}
+.uxDemoCopy{display:grid;gap:3px;flex:1;min-width:0}
+#demoCasePicker .uxDemoCopy strong{color:var(--ink,#272236);font-size:13px;overflow-wrap:anywhere}
+.uxDemoArrow{font-size:22px;color:var(--pinkdeep,#ae005c);flex:none}
+#demoCasePicker .demoPickerNote{max-width:70ch}
+@media(max-width:850px){#demoCasePicker .demoPickerGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){#demoCasePicker .demoPickerGrid{grid-template-columns:1fr}}
+#guidedRoot .guideMissingField{border-color:#a52f51!important;outline:1px solid #a52f51;outline-offset:1px}
+#guideRequiredFeedback .guideMissingHeading{color:#8b2442}
+#guideRequiredFeedback button{min-height:36px;text-align:left}
+#guideQuick .guideQfield label{line-height:1.35;font-weight:650}
+#guideQuick .guideQfield input:not([type=range]),#guideQuick .guideQfield select{min-height:42px;border-color:#d6ccd9;box-shadow:none}
+#guideQuick .guideQfield input:hover,#guideQuick .guideQfield select:hover{border-color:var(--pink,#e20074)}
+#guideQuick .guideQuickGrid{gap:10px}
+#guideQuick .guideRoleGroup>summary{min-height:44px}
+#uxResultNav{display:flex;gap:6px;align-items:center;margin:0 0 12px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:thin;padding:4px 2px 6px}
+#uxResultNav button{flex:0 0 auto;white-space:nowrap;min-height:36px;background:white;box-shadow:none;border:1px solid var(--line,#e7e1e9);border-radius:8px;font-weight:650}
+#uxResultNav button:hover,#uxResultNav button:focus-visible{border-color:var(--pink,#e20074)}
+#uxResultNav .uxTourStart{margin-left:auto;color:var(--pinkdeep,#ae005c)}
+#guideLeanResults [data-perspective-section]{scroll-margin-top:100px}
+body.guideResults .comparisonSwitch .switch{display:flex;overflow-x:auto;min-width:0;max-width:100%;scrollbar-width:thin}
+body.guideResults .comparisonSwitch .switch button{flex:1 0 auto;white-space:nowrap;min-height:40px}
+#uxResultTour{position:fixed;inset:auto 0 16px;margin:0 auto;width:min(460px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 32px);border:0;background:transparent;padding:0;overflow:visible;color:var(--ink,#272236);isolation:isolate}
+#uxResultTour[data-position=top]{inset:16px 0 auto}
+#uxResultTour::backdrop{background:transparent}
+#uxResultTour .uxSpot{position:fixed;pointer-events:none;border-radius:12px;box-shadow:0 0 0 150vmax #211629b8,inset 0 0 0 3px #f28dc0;z-index:-1}
+#uxResultTour .uxTourCard{position:relative;background:white;border:1px solid var(--line,#e7e1e9);border-radius:16px;padding:20px;box-shadow:0 14px 48px #21162955;max-height:calc(100dvh - 32px);overflow:auto}
+.uxTourHead,.uxTourActions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.uxTourHead span{font-size:12px;font-weight:750;color:var(--pinkdeep,#ae005c)}
+.uxTourTrack{height:5px;border-radius:8px;background:#eee6ee;overflow:hidden;margin:12px 0}
+.uxTourTrack span{display:block;height:100%;background:var(--pink,#e20074)}
+#uxResultTour h2{font-size:21px;margin:10px 0}
+#uxResultTour p{font-size:14px;line-height:1.5;margin:0 0 18px}
+.uxTourActions button,.uxTourHead button{min-height:42px}
+@media(max-width:540px){#uxResultTour .uxTourCard{padding:15px}#uxResultTour h2{font-size:18px}#uxResultTour p{font-size:13px}}
+@media print{#uxResultNav,#uxResultTour{display:none!important}}
+
+/* Keep the integrated inspector navigation on one line. */
+body.guideResults .cb-tabs,body.guideResults .cb-modal-nav{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:thin}
+body.guideResults .cb-tab,body.guideResults .cb-view-tab{white-space:nowrap;flex:0 0 auto}
+#guideLeanResults .guideTopKpi{scroll-margin-top:110px}
+
+#guideQuick:not(.cb-context)>.guideQfield{padding:10px 12px;border:1px solid var(--line,#e7e1e9);border-radius:10px;background:#fcfafc;margin:8px 0}
+#cbDialog .guideQfield input:not([type=range]),#cbDialog .guideQfield select{min-height:44px}
+#uxSetupTourOpen{min-height:44px;left:max(15px,env(safe-area-inset-left,0px));bottom:calc(15px + env(safe-area-inset-bottom,0px))}
+#uxSetupTourOpen[hidden],#uxResultNav[hidden]{display:none!important}
+#uxResultTour .uxTourLanguages{display:flex;gap:4px;align-items:center}
+#uxResultTour .uxTourLanguages button{min-width:36px;padding:5px 8px;min-height:32px}
+#uxResultTour .uxTourLanguages button[aria-pressed=true]{color:white;background:var(--pink,#e20074);border-color:var(--pink,#e20074)}
+#uxResultTour .uxTourFooter{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:6px}
+@media print{#uxSetupTourOpen{display:none!important}}
+
+/* Native keyboard/touch range for the existing 6–60 month horizon. */
+.cb-horizon-control{min-width:0;gap:3px}
+#cbHorizonValue{font-size:clamp(17px,2vw,22px);font-weight:750;color:#382e45;font-variant-numeric:tabular-nums;line-height:1.2}
+#cbHorizon{appearance:none;display:block;width:100%;min-width:0;height:32px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;cursor:pointer;accent-color:#e20074;box-shadow:none}
+#cbHorizon::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,#e20074 0 var(--cb-range-progress,0%),#eee7ee var(--cb-range-progress,0%) 100%)}
+#cbHorizon::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid white;background:#e20074;box-shadow:0 0 0 1px #e20074;margin-top:-7px}
+#cbHorizon::-moz-range-track{height:6px;border-radius:99px;background:#eee7ee}
+#cbHorizon::-moz-range-progress{height:6px;border-radius:99px;background:#e20074}
+#cbHorizon::-moz-range-thumb{width:17px;height:17px;border-radius:50%;border:2px solid white;background:#e20074;box-shadow:0 0 0 1px #e20074}
+#cbHorizon:focus-visible{outline:2px solid #a60055;outline-offset:3px}
+.cb-horizon-ticks{display:grid;grid-template-columns:1fr 2fr 2fr 2fr 2fr 0;align-items:center;font-size:10px;color:#71677a;font-variant-numeric:tabular-nums;margin:0 10px}
+.cb-horizon-ticks span{transform:translateX(-50%);white-space:nowrap;justify-self:start}
+#cbAllParams{display:block;margin:10px 0 0 auto;min-height:36px;font-size:12px}
+@media(max-width:540px){.cb-horizon{grid-template-columns:minmax(0,1fr);gap:12px}.cb-horizon-control{padding:0 2px 6px;border-bottom:1px solid #eee7ee}}
+@media print{#cbHorizon,.cb-horizon-ticks{display:none!important}}

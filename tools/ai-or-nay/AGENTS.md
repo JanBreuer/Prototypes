@@ -10,4 +10,9 @@ Scope: this directory. Shared portfolio assets require explicit approval before 
 - Human review is required before merging. Release only through a develop-to-main PR approved by the product owner.
 
 ## Product owner review
-Use the AI or Nay PR template. Summarize changes in at most five nontechnical bullets, include interactive test steps with synthetic inputs and expected results, exact preview commit/link if available, before/after screenshots for UI changes, and actual test results. Only the product owner merges; own PRs may be merged by the owner via authorized bypass rather than self-approval. Do not expose private projects or modify Cloudflare account-level settings.
+Use the AI or Nay PR template. Summarize changes in at most five nontechnical bullets, include interactive test steps with synthetic inputs and expected results, exact successful preview commit/link (mandatory for implementation PRs), before/after screenshots for UI changes, and actual test results. Only the product owner merges; own PRs may be merged by the owner via authorized bypass rather than self-approval. Do not expose private projects or modify Cloudflare account-level settings.
+
+## Mandatory preview deployment
+- Every AI or Nay feature/fix must be deployed to the existing Cloudflare Pages project `ai-or-nay-review` before handoff. Never deploy feature branches to production or merge them automatically.
+- Prefer the existing `feature/ai-or-nay-*` / `fix/ai-or-nay-*` patterns; when the product owner requests a different branch name, explicitly allowlist that branch in the Pages project and include it in the visual-review workflow as needed. Do not enable previews for unrelated portfolio or review-image branches.
+- Verify the deployment matches the final PR head SHA, has succeeded and serves the actual tool at `/tools/ai-or-nay/` (not a placeholder or error). Provide the working preview link and before/after review in the PR and handoff. If blocked, explicitly report the blocker; never label a queued deployment as ready.
