@@ -56,7 +56,7 @@ import {hasCaseData} from './case-data.mjs';
    const data=await api('?'+new URLSearchParams({author:author.value.trim(),q:search.value.trim(),page:String(page)}));if(current!==seq||!dialog.open)return;
    msg.textContent=data.items.length?t('Klicke auf eine Kachel, um den Use Case zu öffnen.','Select a card to open its use case.'):t('Keine passenden Use Cases.','No matching use cases.');
    for(const c of data.items){
-    const card=node('article',null,'caseCard'),head=node('h3'),open=btn(c.title,()=>openCase(c,false,msg),'caseCardOpen');open.setAttribute('aria-label',t('Use Case öffnen: ','Open use case: ')+c.title);head.append(open);card.append(head,node('p',c.author+' · '+new Date(c.updatedAt).toLocaleDateString(window.appLanguage==='en'?'en-GB':'de-DE')));
+    const card=node('article',null,'caseCard'),head=node('h3'),open=btn(c.title,()=>openCase(c,false,msg),'caseCardOpen');open.setAttribute('aria-label',t('Use Case öffnen: ','Open use case: ')+c.title);head.append(open);card.addEventListener('click',e=>{if(!e.target.closest('button'))openCase(c,false,msg);});card.append(head,node('p',c.author+' · '+new Date(c.updatedAt).toLocaleDateString(window.appLanguage==='en'?'en-GB':'de-DE')));
     if(c.description)card.append(node('p',c.description));const metrics=node('div',null,'caseMetrics'),s=c.summary||{};
     for(const [label,value] of [['ROI',fmt(s.roi,'%')],[t('Nettonutzen','Net value'),fmt(s.net,'EUR')],[t('Amortisation','Payback'),fmt(s.payback,t('Mon.','mo.'))]]){const m=node('div');m.append(node('small',label),node('strong',value));metrics.append(m);}
     card.append(metrics,node('small',t('KI vs. heute · ungeprüfte Nutzereingabe','AI vs. today · user-provided estimate')+(s.horizon?' · '+s.horizon+' '+t('Monate','months'):'')));
