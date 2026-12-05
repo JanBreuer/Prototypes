@@ -150,3 +150,19 @@ test('opened tours stay dismissed after reload in the same tab, independently of
  await tour.locator('[data-tour=skip]').click();await expect(tour).toBeHidden();
  await expect.poll(()=>page.evaluate(()=>localStorage.getItem('ai-or-nay:results-tour:v1'))).toBe('done');
 });
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+ test('first setup spotlight waits for final header '+viewport.width,async({page},info)=>{
+  await page.setViewportSize(viewport);
+  let release;const gate=new Promise(resolve=>{release=resolve;});let requested=false;
+  await page.route('**/case-data.mjs',async route=>{requested=true;await gate;await route.continue();});
+  const navigation=page.goto(URL,{waitUntil:'domcontentloaded'});
+  try{await expect.poll(()=>requested).toBe(true);await expect(page.locator('#guideTop')).toBeVisible();await expect(page.locator('#uxResultTour[open]')).toHaveCount(0);}finally{release();}
+  await navigation;
+  const tour=page.locator('#uxResultTour');await expect(tour).toBeVisible();await expect(tour).toHaveAttribute('data-tour-target','welcome');await expect(page.locator('#caseLibraryMenuTitle')).toBeVisible();
+  async function checkSpot(selector){await expect.poll(()=>page.evaluate(sel=>{const target=document.querySelector(sel),spot=document.querySelector('#uxResultTour .uxSpot');if(!target||!spot)return Infinity;const r=target.getBoundingClientRect(),s=spot.getBoundingClientRect();const x=Math.max(4,r.left-5),y=Math.max(4,r.top-5);return Math.max(Math.abs(s.left-x),Math.abs(s.top-y),Math.abs(s.width-(Math.min(innerWidth-4,r.right+5)-x)),Math.abs(s.height-(Math.min(innerHeight-4,r.bottom+5)-y)));},selector)).toBeLessThan(2);}
+  await checkSpot('.guideBrand');await page.screenshot({path:info.outputPath('first-welcome-'+viewport.width+'.png'),animations:'disabled'});
+  await tour.locator('[data-tour=next]').click();await checkSpot('#caseLibraryMenuTitle');await tour.locator('[data-tour=prev]').click();await checkSpot('.guideBrand');
+  await tour.locator('[data-tour-lang=en]').click();await checkSpot('.guideBrand');await tour.locator('[data-tour=skip]').click();await page.locator('#uxSetupTourOpen').click();await checkSpot('.guideBrand');await tour.locator('[data-tour=skip]').click();
+ });
+}

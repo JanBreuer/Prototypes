@@ -98,4 +98,5 @@ import {hasCaseData} from './case-data.mjs';
  function labels(){open.textContent=t('Gespeicherte Use Cases','Saved use cases');save.textContent=t('Use Case speichern','Save use case');panel.setAttribute('aria-label',t('Navigation','Navigation'));menuTitle.setAttribute('aria-label',panel.hidden?t('Menü öffnen','Open menu'):t('Menü schließen','Close menu'));menuTitle.title=menuTitle.getAttribute('aria-label');}
  for(const id of ['guideDE','guideEN'])$(id)?.addEventListener('click',labels);
  for(const id of ['guideNew','guideDemo','guideImport'])$(id)?.addEventListener('click',()=>{active=null;activeEditKey='';});labels();
+ document.dispatchEvent(new Event('ai-or-nay:header-ready'));
 })();
