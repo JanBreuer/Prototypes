@@ -3,7 +3,7 @@ const {DatabaseSync}=require('node:sqlite');
 const fs=require('node:fs');const path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 test('API stores public cases, filters by alias, checks keys and caps writes',async()=>{
- const {onRequest}=await import(require('node:url').pathToFileURL(path.resolve(root,'storage/pages-function.js')).href);
+ const shared=fs.readFileSync(path.resolve(root,'case-data.mjs'),'utf8');const sharedUrl='data:text/javascript;base64,'+Buffer.from(shared).toString('base64');const source=fs.readFileSync(path.resolve(root,'storage/pages-function.js'),'utf8').replace('../case-data.mjs',sharedUrl);const {onRequest}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  const sqlite=new DatabaseSync(':memory:');sqlite.exec(fs.readFileSync(path.resolve(root,'storage/schema.sql'),'utf8'));
  const db={prepare(sql){const stmt=sqlite.prepare(sql);return {bind(...args){return {first:async()=>stmt.get(...args)||null,all:async()=>({results:stmt.all(...args)}),run:async()=>({meta:{changes:Number(stmt.run(...args).changes)}})};}};}};
  const origin='https://example.test';

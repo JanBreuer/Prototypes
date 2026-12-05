@@ -5,7 +5,7 @@ import {hasCaseData} from './case-data.mjs';
  const $=id=>document.getElementById(id), t=(de,en)=>window.appLanguage==='en'?en:de;
  const node=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;};
  const btn=(txt,fn,cls)=>{const e=node('button',txt,cls);e.type='button';e.onclick=fn;return e;};
- const icons={edit:'<path d="m16 3 5 5M4 20l5-1 12-12a2 2 0 0 0-5-5L4 14z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M3 6h18M9 6V3h6v3m4 0-1 14H6L5 6m5 4v6m4-6v6"/>',chevron:'<path d="m9 18 6-6-6-6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'};
+ const icons={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',edit:'<path d="m16 3 5 5M4 20l5-1 12-12a2 2 0 0 0-5-5L4 14z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M3 6h18M9 6V3h6v3m4 0-1 14H6L5 6m5 4v6m4-6v6"/>',chevron:'<path d="m9 18 6-6-6-6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>'};
  function iconButton(icon,label,fn,cls=''){const b=btn('',fn,'caseIcon '+cls);b.setAttribute('aria-label',label);b.title=label;b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[icon]+'</svg>';return b;}
  const dialog=node('dialog',null,'caseLibrary noPrint');dialog.id='caseLibrary';dialog.setAttribute('aria-labelledby','caseLibraryTitle');document.body.append(dialog);
  let active=null,activeEditKey='',opener=null,seq=0;
@@ -85,10 +85,17 @@ import {hasCaseData} from './case-data.mjs';
   try{const data=await api('/'+encodeURIComponent(c.id));window.aiOpenCase(data.case.payload);active=copy?null:data.case;activeEditKey='';dialog.close();if(copy)saveDialog(true);}catch(e){msg.textContent=e.message||unavailable();}
  }
  const group=document.querySelector('#guideTop .guideActions');if(!group)return;
- const menu=node('details',null,'guideFileMenu');menu.id='caseLibraryMenu';const menuTitle=node('summary','Use Cases');menuTitle.id='caseLibraryMenuTitle';const choices=node('div',null,'guideFileChoices');
- const open=btn('',()=>{menu.open=false;openLibrary();}),save=btn('',()=>{menu.open=false;saveDialog();});open.id='caseLibraryOpen';save.id='caseLibrarySave';choices.append(open,save);menu.append(menuTitle,choices);group.prepend(menu);
- document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});menu.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.open=false;menuTitle.focus();}});
- function labels(){open.textContent=t('Gespeicherte Use Cases','Saved use cases');save.textContent=t('Use Case speichern','Save use case');}
+ const top=$('guideTop'),brand=top.querySelector('.guideBrand'),left=node('div',null,'caseHeaderLeft'),menu=node('div',null,'caseHeaderMenu');menu.id='caseLibraryMenu';
+ const menuTitle=iconButton('menu',t('Menü öffnen','Open menu'),()=>setMenu(panel.hidden));menuTitle.id='caseLibraryMenuTitle';menuTitle.setAttribute('aria-controls','caseHeaderPanel');menuTitle.setAttribute('aria-expanded','false');
+ const panel=node('nav',null,'caseHeaderPanel');panel.id='caseHeaderPanel';panel.hidden=true;
+ const setMenu=show=>{panel.hidden=!show;menuTitle.setAttribute('aria-expanded',String(show));menuTitle.setAttribute('aria-label',show?t('Menü schließen','Close menu'):t('Menü öffnen','Open menu'));menuTitle.title=menuTitle.getAttribute('aria-label');if(!show){for(const d of panel.querySelectorAll('details[open]'))d.open=false;}};
+ const open=btn('',()=>openLibrary()),save=btn('',()=>saveDialog());open.id='caseLibraryOpen';save.id='caseLibrarySave';
+ for(const id of ['guideDemo','guideLoadMenu','guideSaveMenu','operatorOpen']){const item=$(id);if(item)panel.append(item);}
+ const separator=node('hr');panel.append(separator,open,save);menu.append(menuTitle,panel);top.insertBefore(left,brand);left.append(menu,brand);
+ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(b){setMenu(false);menuTitle.focus({preventScroll:true});}},true);
+ document.addEventListener('click',e=>{if(!panel.hidden&&!menu.contains(e.target))setMenu(false);});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();setMenu(false);menuTitle.focus();}},true);
+ function labels(){open.textContent=t('Gespeicherte Use Cases','Saved use cases');save.textContent=t('Use Case speichern','Save use case');panel.setAttribute('aria-label',t('Navigation','Navigation'));menuTitle.setAttribute('aria-label',panel.hidden?t('Menü öffnen','Open menu'):t('Menü schließen','Close menu'));menuTitle.title=menuTitle.getAttribute('aria-label');}
  for(const id of ['guideDE','guideEN'])$(id)?.addEventListener('click',labels);
  for(const id of ['guideNew','guideDemo','guideImport'])$(id)?.addEventListener('click',()=>{active=null;activeEditKey='';});labels();
 })();

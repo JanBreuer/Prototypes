@@ -8,14 +8,14 @@ async function open(page) {
 }
 async function demo(page) {
   await open(page);
-  await page.locator('#guideDemo').click();
+  if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();
   await page.locator('#demoCasePicker [data-demo-case="it"]').click();
   await page.locator('[data-demo-confirm]').click();
   await expect(page.locator('body')).toHaveClass(/guideResults/);
   await expect.poll(()=>page.evaluate(()=>window.latest?.results?.errors?.length)).toBe(0);
 }
 async function download(page,action) {
-  await page.locator('#guideSave').click();
+  if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideSave').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideSave').click();
   const [file]=await Promise.all([page.waitForEvent('download'),page.locator('[data-file-action="'+action+'"]').click()]);
   return {file,bytes:await fs.readFile(await file.path())};
 }
@@ -107,7 +107,7 @@ for(const locale of ['DE','EN']){
  test('all twelve demo scenarios load with independently expected economics '+locale,async({page})=>{
   await open(page);await page.locator('#guide'+locale).click();
   for(const [id,net,band] of demoFixtures){
-   await page.locator('#guideDemo').click();
+   if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();
    await expect(page.locator('#demoCasePicker [data-demo-case]')).toHaveCount(12);
    await expect(page.locator('#demoPickerTitle')).toContainText(locale==='EN'?'Choose a demo use case':'Demo-Use-Case auswählen');
    await page.locator('#demoCasePicker [data-demo-case="'+id+'"]').click();
@@ -140,7 +140,7 @@ for(const locale of ['DE','EN']){
 test('demo picker cancels without replacement and supports editing on mobile',async({page})=>{
  await page.setViewportSize({width:390,height:844});await demo(page);
  const old=await page.evaluate(()=>window.latest.results.currentNet);
- await page.locator('#guideDemo').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();
  await expect(page.locator('#demoCasePicker')).toBeVisible();
  expect(await page.evaluate(()=>document.querySelector('#demoCasePicker').scrollWidth)).toBeLessThanOrEqual(390);
  await page.keyboard.press('Escape');await expect(page.locator('#demoCasePicker')).not.toBeVisible();
@@ -152,7 +152,7 @@ test('demo picker cancels without replacement and supports editing on mobile',as
  await page.locator('#cbDialogClose').click();
  await expect.poll(()=>page.evaluate(()=>window.latest.results.vol)).toBe(1300);
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeGreaterThan(old);
- await page.locator('#guideDemo').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();
  await page.locator('#demoCasePicker [data-demo-case="it"]').click();
   await page.locator('[data-demo-confirm]').click();
  expect(await page.evaluate(()=>window.latest.results.vol)).toBe(1200);
@@ -161,7 +161,7 @@ test('demo picker cancels without replacement and supports editing on mobile',as
 test('demo preview shows baseline, does not overwrite until confirmation, and supports back',async({page})=>{
  await open(page);await page.locator('#guideDE').click();
  const before=await page.evaluate(()=>JSON.stringify(window.latest.inputs));
- await page.locator('#guideDemo').click();await page.locator('[data-demo-case="it"]').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();await page.locator('[data-demo-case="it"]').click();
  await expect(page.locator('#demoCasePicker')).toHaveAttribute('data-stage','preview');
  await expect(page.locator('[data-demo-metric="cost"]')).toContainText('12.600,00');
  await expect(page.locator('[data-demo-metric="volume"]')).toHaveText('1.200');
@@ -174,20 +174,20 @@ test('demo preview shows baseline, does not overwrite until confirmation, and su
  await page.locator('[data-demo-case="it"]').click();await page.keyboard.press('Escape');
  await expect(page.locator('#demoCasePicker')).not.toBeVisible();
  expect(await page.evaluate(()=>JSON.stringify(window.latest.inputs))).toBe(before);
- await page.locator('#guideDemo').click();await page.locator('[data-demo-case="it"]').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();await page.locator('[data-demo-case="it"]').click();
  await page.locator('[data-demo-confirm]').click();
  await expect(page.locator('body')).toHaveClass(/guideResults/);
  const result=await page.evaluate(()=>window.latest.results);
  expect(result.monthHumanBefore+result.monthTechBefore).toBeCloseTo(12600,2);
  expect(result.currentNet).toBeCloseTo(21603.2,2);
  // Cancel a different preview while viewing results.
- await page.locator('#guideDemo').click();await page.locator('[data-demo-case="hr"]').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();await page.locator('[data-demo-case="hr"]').click();
  await page.locator('[data-demo-close]').click();
  expect(await page.evaluate(()=>window.latest.results.currentNet)).toBeCloseTo(21603.2,2);
 });
 test('demo baseline preview fits mobile and localizes',async({page})=>{
  await page.setViewportSize({width:390,height:844});await open(page);await page.locator('#guideEN').click();
- await page.locator('#guideDemo').click();await page.locator('[data-demo-case="it"]').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();await page.locator('[data-demo-case="it"]').click();
  await expect(page.locator('#demoPickerTitle')).toHaveText('IT ticket handling');
  await expect(page.locator('[data-demo-metric="cost"]')).toContainText('12,600.00');
  expect(await page.locator('#demoCasePicker').evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
