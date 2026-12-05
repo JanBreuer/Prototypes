@@ -80,6 +80,7 @@ function trigger(parent,key,amount){
 }
 function refreshTriggers(){
  horizonBar.hidden=!document.body.classList.contains('guideResults');
+ if(window.roiSensitivityView?.()==='direct')return; // Direct view has its own scenario-specific links.
  // The persona view can reorder both cards and cost rows. Use semantic keys, never positions.
  for(const key of ['roi','net']){
   const card=result.querySelector('.guideTopKpi[data-cost-key="'+key+'"]');

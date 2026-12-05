@@ -34,3 +34,17 @@ test('direct comparison shows negative or zero results, retains mobile layout an
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
  await page.screenshot({path:info.outputPath('mobile-direct-comparison.png'),animations:'disabled'});
 });
+
+test('zero-cost rules alternative has no ROI and delta stays signed',async({page})=>{
+ await demo(page);await page.locator('#compareDirect').click();
+ await page.evaluate(()=>{document.getElementById('rulesSetup').value='0';document.getElementById('rulesOpex').value='0';calculate();});
+ await expect(cell(page,'roi','rules')).toHaveText('—');
+ await check(page);
+ const arithmetic=await page.evaluate(()=>{
+  const r=window.latest.results,q=window.roiSensitivityRuleModel(r);
+  const expectedRuleNet=(r.monthHumanBefore-q.human)*r.realization/100*r.horizon;
+  return {ruleNet:q.net,expectedRuleNet,actual:r.currentNet-q.net,expected:r.currentValue-r.currentCost-expectedRuleNet};
+ });
+ expect(arithmetic.ruleNet).toBeCloseTo(arithmetic.expectedRuleNet,6);
+ expect(arithmetic.actual).toBeCloseTo(arithmetic.expected,6);
+});
