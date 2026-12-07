@@ -22,7 +22,8 @@ const name=id=>{const c=M.categories.find(c=>c[0]===id);return c?t(c[2],c[3]):id
 const impName=x=>({low:t('Niedrig','Low'),medium:t('Mittel','Medium'),high:t('Hoch','High')}[x]||'—');
 const evidenceName=x=>({estimate:t('Schätzung','Estimate'),pilot:t('Pilotmessung','Pilot measurement'),measured:t('Gemessen','Measured')}[x]||'—');
 let tab='finance', section, editing=null, lastRole=null, editDialog=null, editKind=null, listDimension=null;
-const result=()=>{const r=window.latest?.results;if(!r)return null;return M.evaluate(r,window.roiSensitivityRuleModel?.(r),state(),!!$('includeExtra')?.checked&&Number($('cashExtra')?.value)!==0);};
+// KPI monetization is temporarily disabled in the application; preserve historical input data.
+const result=()=>{const r=window.latest?.results;if(!r)return null;const v=M.normalize(state());for(const k of Object.keys(v.impact))v.impact[k].confirmed=false;return M.evaluate(r,window.roiSensitivityRuleModel?.(r),v,!!$('includeExtra')?.checked&&Number($('cashExtra')?.value)!==0);};
 function change(fn){const s=state();fn(s);window.businessValueState=M.normalize(s);render();}
 function card(label,value,detail){return el('div','bv-kpi',node('small',label),node('strong',value),node('small',detail));}
 function grid(...items){return el('div','bv-grid',...items);}
@@ -59,12 +60,12 @@ const out=el('div','bv-stack');if(!data)return out;
 const keys=mode()==='direct'?['ai','rules']:[mode()];
 const vals=keys.map(k=>[k,data[k]?.financial]).filter(x=>x[1]);
 if(!vals.some(x=>x[1].active))return out;
-out.append(title(t('Bereinigter finanzieller Business Case','Adjusted financial business case'),t('Zusätzlich zur bisherigen ROI-Rechnung, mit Qualitätsaufwand, Reinvestitionen und bestätigten weiteren Nutzenpotenzialen.','In addition to the baseline ROI calculation, accounting for quality effort, reinvestment and confirmed additional benefits.')));
+out.append(title(t('Bereinigter finanzieller Business Case','Adjusted financial business case'),t('Zusätzlich zur bisherigen ROI-Rechnung, mit Qualitätsaufwand und Reinvestitionen.','In addition to the baseline ROI calculation, accounting for quality effort and reinvestment.')));
 for(const [k,f] of vals){
 out.append(block(title(named[k](),fmt(data.horizon)+' '+t('Monate','months')),grid(card(t('Bereinigter ROI','Adjusted ROI'),pct(f.roi),t('Ausgangswert: ','Baseline: ')+pct(f.baselineROI)),card(t('Bereinigter Nettonutzen','Adjusted net value'),eur(f.net),t('Ausgangswert: ','Baseline: ')+eur(f.baselineNet)),card(t('Bereinigter Payback','Adjusted payback'),finite(f.payback)?fmt(f.payback)+' '+t('Mon.','mo.'):'—','')),
-detail(t('Berechnung und Annahmen','Calculation and assumptions'),note(t('Zusätzliche Qualität pro Monat (verteilte Ist-Rollenzeit): ','Additional quality per month (allocated baseline role time): ')+eur(f.qualityCost)+' · '+eur(f.rate)+'/h'),note(t('Finanzieller Arbeitszeitwert vorher → bereinigt: ','Financial labor value baseline → adjusted: ')+eur(f.oldLabor)+' → '+eur(f.realized)),note(t('Bestätigter weiterer Nutzen pro Monat: ','Confirmed additional value per month: ')+eur(f.extra)),note(t('Monatliche Korrektur: ','Monthly adjustment: ')+eur(f.correction)),note(eur(f.baselineNet)+' + '+eur(f.correction)+' × '+fmt(data.horizon)+' = '+eur(f.net)),note(t('ROI = bereinigter Nettonutzen / ursprüngliche Projektinvestition. Qualität reduziert den finanziellen Zeitwert; Mehrbedarf wird voll belastet.','ROI = adjusted net value / original project investment. Quality reduces the financial value of saved time; extra labor demand is charged in full.')))));}
+detail(t('Berechnung und Annahmen','Calculation and assumptions'),note(t('Zusätzliche Qualität pro Monat (verteilte Ist-Rollenzeit): ','Additional quality per month (allocated baseline role time): ')+eur(f.qualityCost)+' · '+eur(f.rate)+'/h'),note(t('Finanzieller Arbeitszeitwert vorher → bereinigt: ','Financial labor value baseline → adjusted: ')+eur(f.oldLabor)+' → '+eur(f.realized)),note(t('Monatliche Korrektur: ','Monthly adjustment: ')+eur(f.correction)),note(eur(f.baselineNet)+' + '+eur(f.correction)+' × '+fmt(data.horizon)+' = '+eur(f.net)),note(t('ROI = bereinigter Nettonutzen / ursprüngliche Projektinvestition. Qualität reduziert den finanziellen Zeitwert; Mehrbedarf wird voll belastet.','ROI = adjusted net value / original project investment. Quality reduces the financial value of saved time; extra labor demand is charged in full.')))));}
 if(mode()==='direct'&&vals.length===2)out.append(card(t('Zusätzlicher bereinigter Nettonutzen KI vs. Regeln','Additional adjusted AI net value vs. rules'),eur(data.ai.financial.net-data.rules.financial.net),''));
-if(data.aiMoney.blocked)out.append(note(t('KPI-Monetarisierung deaktiviert, solange der bestehende finanzielle Zusatznutzen befüllt ist (Doppelzählungsschutz).','KPI monetization disabled while the existing additional financial benefit is populated (double-counting prevention).')));
+if(Object.values(state().impact).some(v=>v.confirmed&&finite(v.money)))out.append(note(t('Frühere KPI-Monetarisierungsangaben bleiben gespeichert, werden aber derzeit nicht eingerechnet.','Previous KPI monetization inputs are retained but are currently excluded from calculation.')));
 out.append(note(t('Die folgenden ursprünglichen Kennzahlen und Sensitivitäten beziehen sich auf das Basismodell ohne diese Anpassungen.','The original KPIs and sensitivities below refer to the baseline model without these adjustments.')));
 return out;}
 function scoreLine(score,show){return grid(card(t('Business Impact','Business impact'),show&&finite(score.score)?fmt(score.score,0)+' / 100':'—',t('50 = keine Veränderung; 100 = Ziel erreicht','50 = no change; 100 = target met')),card(t('Bewertungsabdeckung','Assessment coverage'),score.scored+' / '+score.total,t('Mit normiertem Score / ausgewählt','With normalized score / selected')));}
@@ -85,15 +86,136 @@ return p;}
 function table(headers,rows){const tab=node('table',null,'bv-table');const tr=node('tr');headers.forEach(x=>tr.append(node('th',x)));tab.append(el('thead','',tr));const b=node('tbody');rows.forEach(row=>{const r=node('tr');row.forEach((v,i)=>r.append(node(i===0?'th':'td',v)));b.append(r);});tab.append(b);return el('div','bv-scroll',tab);}
 function metricText(m){if(!m||!finite(m.delta))return '—';const c=M.categories.find(x=>x[0]===m.id);if(!c)return '—';return fmt(m.from)+' → '+fmt(m.to)+' '+(m.mode==='qual'?'/5':c[4])+' ('+(m.delta>0?'+':'')+fmt(m.delta)+')';}
 function orderMetrics(metrics){const priority={cfo:['technology','strategy','quality'],it:['technology','quality','strategy'],department:['quality','people','customer'],management:['strategy','customer','quality']}[role()]||[];return [...metrics].sort((a,b)=>(priority.includes(a.dimension)?priority.indexOf(a.dimension):9)-(priority.includes(b.dimension)?priority.indexOf(b.dimension):9)||M.weight(b.importance)-M.weight(a.importance));}
+const kpiQuestions={
+  "quality": [
+    "Wie gut erfüllt das Ergebnis die festgelegten Qualitätskriterien (0 = keines, 100 = alle vollständig erfüllt)?",
+    "How well does the output meet predefined quality criteria (0 = none, 100 = all fully met)?",
+    "Wie bewertest du die Qualität der Ergebnisse anhand derselben Kriterien?",
+    "How do you rate output quality using the same criteria?"
+  ],
+  "errors": [
+    "Bei wie viel Prozent aller bearbeiteten Fälle tritt mindestens ein fachlicher oder formaler Fehler auf?",
+    "What percentage of processed cases contains at least one substantive or formal error?",
+    "Wie zufriedenstellend ist die Fehlerfreiheit der bearbeiteten Fälle?",
+    "How satisfactory is the error-free performance of processed cases?"
+  ],
+  "standard": [
+    "Wie viel Prozent aller bearbeiteten Fälle folgen vollständig einem definierten, einheitlichen Prozessstandard?",
+    "What percentage of processed cases fully follows a defined, consistent process standard?",
+    "Wie einheitlich wird der definierte Prozessstandard eingehalten?",
+    "How consistently is the defined process standard followed?"
+  ],
+  "speed": [
+    "Wie viele Stunden vergehen durchschnittlich vom Eingang eines Falls bis zu seinem Abschluss, einschließlich Wartezeiten?",
+    "How many hours on average elapse from case receipt to completion, including waiting time?",
+    "Wie zufriedenstellend ist die gesamte Durchlaufzeit einschließlich Wartezeiten?",
+    "How satisfactory is total lead time, including waiting time?"
+  ],
+  "csat": [
+    "Wie zufrieden sind die Empfänger des Ergebnisses laut vergleichbarer Befragung auf einer Skala von 0 bis 100 Punkten?",
+    "How satisfied are recipients of the output on a comparable survey scale from 0 to 100 points?",
+    "Wie zufrieden sind die internen oder externen Empfänger mit dem Ergebnis?",
+    "How satisfied are internal or external recipients with the output?"
+  ],
+  "response": [
+    "Wie viele Minuten vergehen durchschnittlich vom Eingang einer Anfrage bis zur ersten fachlich hilfreichen Antwort?",
+    "How many minutes on average elapse from a request to the first useful response?",
+    "Wie zufriedenstellend ist die Zeit bis zur ersten hilfreichen Antwort?",
+    "How satisfactory is the time to the first useful response?"
+  ],
+  "personal": [
+    "Bei wie viel Prozent der relevanten Fälle wird das Ergebnis an den individuellen Bedarf des Empfängers angepasst?",
+    "In what percentage of relevant cases is the output tailored to the recipient’s needs?",
+    "Wie gut werden die Ergebnisse an individuelle Bedürfnisse angepasst?",
+    "How well are outputs tailored to individual needs?"
+  ],
+  "access": [
+    "Wie viele Stunden pro Woche ist der Prozess bzw. sein Service tatsächlich für Anfragen nutzbar (maximal 168 Stunden)?",
+    "How many hours per week is the service actually available to handle requests (maximum 168 hours)?",
+    "Wie gut ist der Prozess oder Service bei Bedarf erreichbar?",
+    "How available is the service when needed?"
+  ],
+  "satisfaction": [
+    "Wie zufrieden sind die beteiligten Mitarbeitenden laut vergleichbarer Befragung auf einer Skala von 0 bis 100 Punkten?",
+    "How satisfied are participating employees on a comparable survey scale from 0 to 100 points?",
+    "Wie zufrieden sind die am Prozess beteiligten Mitarbeitenden mit ihrer Arbeit?",
+    "How satisfied are participating employees with their work?"
+  ],
+  "workload": [
+    "Wie hoch ist die wahrgenommene Arbeitsbelastung im Prozess (0 = keine Belastung, 100 = maximal vorstellbare Belastung)?",
+    "How high is perceived workload (0 = none, 100 = maximum conceivable workload)?",
+    "Wie gut ist die Arbeitsbelastung im Prozess bewältigbar?",
+    "How manageable is the workload?"
+  ],
+  "knowledge": [
+    "Wie viele Minuten benötigen Mitarbeitende durchschnittlich, um eine benötigte, verlässliche Information zu finden?",
+    "How many minutes on average do employees need to find required, reliable information?",
+    "Wie einfach finden Mitarbeitende benötigte, verlässliche Informationen?",
+    "How easily do employees find required, reliable information?"
+  ],
+  "skills": [
+    "Wie gut beherrschen die Mitarbeitenden die erforderlichen Kompetenzen (0 = keine, 100 = alle vollständig beherrscht)?",
+    "How well do employees master required skills (0 = none, 100 = full mastery)?",
+    "Wie gut beherrschen Mitarbeitende die für diesen Prozess benötigten Kompetenzen?",
+    "How well do employees master the skills required for this process?"
+  ],
+  "compliance": [
+    "Wie viele Verstöße gegen geltende rechtliche oder interne Vorgaben werden im Prozess pro Jahr erwartet bzw. festgestellt?",
+    "How many violations of applicable legal or internal requirements are expected or observed per year?",
+    "Wie zuverlässig hält der Prozess die geltenden rechtlichen und internen Vorgaben ein?",
+    "How reliably does the process comply with applicable requirements?"
+  ],
+  "risk": [
+    "Wie viele relevante Risikoereignisse (z. B. Sicherheits- oder Prozessvorfälle) werden pro Jahr erwartet bzw. festgestellt?",
+    "How many relevant risk events (e.g. security or process incidents) are expected or observed per year?",
+    "Wie gut werden relevante Risiken des Prozesses beherrscht?",
+    "How well are relevant process risks controlled?"
+  ],
+  "scale": [
+    "Wie viele Fälle pro Monat kann der Prozess mit den angenommenen Ressourcen bei unverändertem Qualitätsstandard bewältigen?",
+    "How many cases per month can the process handle with assumed resources at the same quality standard?",
+    "Wie gut kann der Prozess ein höheres Fallvolumen ohne Qualitätsverlust bewältigen?",
+    "How well can the process handle higher case volumes without loss of quality?"
+  ],
+  "resilience": [
+    "Wie viele Stunden pro Jahr fällt der betrachtete Prozess oder Service voraussichtlich ungeplant aus?",
+    "How many hours per year is the service expected to be unavailable due to unplanned outages?",
+    "Wie zuverlässig bleibt der Service bei Störungen verfügbar?",
+    "How reliably does the service remain available during disruptions?"
+  ],
+  "innovation": [
+    "Wie viele neue, fachlich validierte Lösungsansätze oder Prozessverbesserungen werden im betrachteten Bereich pro Jahr umgesetzt?",
+    "How many validated new solutions or process improvements are implemented annually in this area?",
+    "Wie gut ermöglicht der Prozess die Umsetzung neuer Lösungsansätze?",
+    "How well does the process enable implementation of new solutions?"
+  ],
+  "decisions": [
+    "Wie viel Prozent der Entscheidungen erfüllen vorab definierte fachliche Kriterien bei nachträglicher Prüfung?",
+    "What percentage of decisions meets predefined professional criteria when reviewed retrospectively?",
+    "Wie gut erfüllen die Entscheidungen die festgelegten fachlichen Kriterien?",
+    "How well do decisions meet established professional criteria?"
+  ],
+  "market": [
+    "Wie viele Kalendertage vergehen durchschnittlich von der freigegebenen Idee bis zur produktiven Bereitstellung oder Markteinführung?",
+    "How many calendar days on average elapse from approved idea to production release or market launch?",
+    "Wie zufriedenstellend ist die Zeit von der freigegebenen Idee bis zur produktiven Bereitstellung?",
+    "How satisfactory is the time from approved idea to production release?"
+  ],
+  "sustain": [
+    "Wie viele Kilogramm CO₂-Äquivalente verursacht der Prozess pro Monat bei gleicher Systemgrenze und vergleichbarem Fallvolumen?",
+    "How many kilograms of CO₂ equivalent does the process generate per month using the same system boundary and comparable case volume?",
+    "Wie gut schneidet der Prozess hinsichtlich seiner Emissionen bei gleicher Systemgrenze ab?",
+    "How well does the process perform regarding emissions using the same system boundary?"
+  ]
+};
+function kpiQuestion(id,qual){const q=kpiQuestions[id];return q?t(q[qual?2:0],q[qual?3:1]):name(id);}
 function editor(s,id){const c=M.categories.find(c=>c[0]===id),v=s.impact[id],isQual=v.mode==='qual';const write=(k,val)=>change(x=>x.impact[id][k]=val);
-const form=block(title(name(id),t('Ist- und Zukunftswerte sind optional. Fehlende Werte bleiben unbekannt.','Current and future values are optional. Missing values remain unknown.')),
+const form=block(node('p',kpiQuestion(id,isQual),'bv-kpi-question'),
 grid(field(t('Bewertung','Assessment'),select([['quant',t('Quantitativ','Quantitative')],['qual',t('Qualitativ (1–5)','Qualitative (1–5)')]],v.mode,x=>{change(y=>Object.assign(y.impact[id],{mode:x,today:null,rules:null,ai:null,target:null,money:null,confirmed:false}));drawEditor();})),
 field(t('Wichtigkeit','Importance'),select(['low','medium','high'].map(x=>[x,impName(x)]),v.importance,x=>write('importance',x))),
 field(t('Datengrundlage','Evidence'),select(['estimate','pilot','measured'].map(x=>[x,evidenceName(x)]),v.evidence,x=>write('evidence',x)))));
 const n=(k,label)=>field(label,number(v[k],x=>write(k,x),isQual?1:0,isQual?5:['%','score 0–100'].includes(c[4])?100:null,isQual?1:'any'));
-form.append(grid(n('today',t('Heute','Today')),n('rules',t('Mit Regeln','With rules')),n('ai',t('Mit KI','With AI')),...(isQual?[]:[n('target',t('Positiver Zielwert','Beneficial target'))])),note(isQual?t('1 = sehr schlecht, 5 = sehr gut; gleiche Skala für alle Szenarien.','1 = very poor, 5 = very good; same scale for all scenarios.'):t('Einheit: ','Unit: ')+c[4]+' · '+(c[5]>0?t('höher = besser','higher = better'):t('niedriger = besser','lower = better'))));
-if(!isQual){if($('includeExtra')?.checked&&Number($('cashExtra')?.value)!==0)form.append(note(t('Bestehender finanzieller Zusatznutzen aktiv: KPI-Monetarisierung bleibt zur Vermeidung von Doppelzählungen ausgeschlossen.','Existing financial extra benefit is active: KPI monetization is excluded to avoid double counting.')));const memo=node('input');memo.type='text';memo.maxLength=200;memo.value=v.note;memo.onchange=()=>write('note',memo.value.replace(/[<>&"'\x60]/g,''));
-form.append(detail(t('Optionale Monetarisierung','Optional monetization'),note(t('EUR je KPI-Einheit und Monat, inklusive Umrechnung von Jahreswerten oder Quoten. Beispiel: Fehlerquote × 10 Fälle je Prozentpunkt × 25 EUR = 250 EUR je Prozentpunkt/Monat.','EUR per KPI unit per month, including conversion of annual values or rates. Example: error rate × 10 cases per percentage point × EUR 25 = EUR 250 per percentage point/month.')),field(t('EUR pro Einheit / Monat','EUR per unit / month'),number(v.money,x=>write('money',x))),field(t('Berechnungsgrundlage (Pflicht zur Monetarisierung)','Calculation basis (required for monetization)'),memo),field(t('Keine Überschneidung mit Zeitwert, bestehenden Zusatznutzen oder anderen KPIs','No overlap with labor value, existing extra benefits or other KPIs'),check(v.confirmed,x=>write('confirmed',x)))));}
+form.append(grid(n('today',t('Heute','Today')),n('rules',t('Mit Regeln','With rules')),n('ai',t('Mit KI','With AI')),...(isQual?[]:[n('target',t('Angestrebter Zielwert','Desired target'))])),note(isQual?t('1 = sehr schlecht, 5 = sehr gut.','1 = very poor, 5 = very good.'):t('Einheit: ','Unit: ')+localizedUnit({id,mode:v.mode})+' · '+(c[5]>0?t('höher = besser','higher = better'):t('niedriger = besser','lower = better'))+'. '+t('Der Zielwert muss gegenüber Heute eine Verbesserung sein.','The target must improve on today.')),note(t('Für alle drei Szenarien dieselbe Bezugsgröße und Bewertungsmethode verwenden. Unbekannte Werte leer lassen.','Use the same reference population and assessment method in all three scenarios. Leave unknown values blank.')));
 return form;}
 
 const navByRole={management:['finance','impact','strategy','capacity','matrix'],cfo:['finance','capacity','impact','strategy','matrix'],it:['technology','quality','finance','matrix','capacity'],department:['capacity','quality','people','customer','impact','finance']};
@@ -145,7 +267,7 @@ section.replaceChildren(el('div','bv-persona-rail noPrint',nav),tab==='capacity'
 window.bvShowFinance=()=>{tab='finance';render();};
 function positionRail(){const rail=section?.querySelector('.bv-persona-rail');if(!rail||!document.body.classList.contains('guideResults'))return;rail.style.setProperty('--bv-rail-x',rail.getBoundingClientRect().left+'px');}
 window.addEventListener('resize',positionRail,{passive:true});
-const css=node('style');css.textContent='.bv-persona-nav{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #e5dbe7;border-radius:12px;background:#fff;flex-wrap:wrap}.bv-persona-nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:9px;color:#62546a;border:0;background:transparent;border-radius:8px}.bv-persona-nav button[aria-pressed=true]{background:#a4005b;color:#fff}.bv-nav-label{display:none;white-space:nowrap}.bv-persona-nav:hover .bv-nav-label,.bv-persona-nav:focus-visible .bv-nav-label,.bv-persona-nav:has(button:focus-visible) .bv-nav-label{display:inline}.bv-edit-action{justify-self:start}.bv-edit-dialog{box-sizing:border-box;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #e3d9e8;border-radius:16px;padding:20px;background:#fff;color:#39263f}.bv-edit-dialog::backdrop{background:#24182c70}.bv-dialog-head,.bv-dialog-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.bv-dialog-actions{margin:12px 0 0;justify-content:flex-end}.bv-dialog-close{font-size:21px;min-width:40px}.bv-edit-dialog .bv-details h4{margin:0 0 8px}.bv-edit-dialog .bv-details>*+*{margin-top:8px}#bvHorizonDialog input{display:block;width:100%;accent-color:#e20074;margin:16px 0}#bvHorizonDialog .cb-horizon-ticks{display:flex;justify-content:space-between;margin-bottom:18px}@media print{.bv-persona-nav,.bv-edit-action,#bvHorizonOpen{display:none!important}}';css.textContent+="\n/* Vertical result navigation: reserved icon rail; hover expands over the content without reflow. */\nbody.guideResults .resultsPanel.bv-has-rail{position:relative;padding-left:88px;min-height:338px}\n.bv-persona-rail{position:absolute;inset:20px auto 20px 14px;width:54px;z-index:15;pointer-events:none}\n.bv-persona-rail .bv-persona-nav{position:sticky;top:8px;display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:54px;box-sizing:border-box;pointer-events:auto}\n.bv-persona-rail .bv-persona-nav button{flex:none;min-width:44px;min-height:44px;padding:9px;justify-content:center}\n.bv-persona-rail .bv-persona-nav button svg{flex:0 0 22px}\n.bv-persona-rail .bv-persona-nav .bv-nav-label{display:none}\n@media(hover:hover){.bv-persona-rail .bv-persona-nav:hover{width:max-content;min-width:54px;box-shadow:0 8px 26px #38233a22}.bv-persona-rail .bv-persona-nav:hover button{justify-content:flex-start}.bv-persona-rail .bv-persona-nav:hover .bv-nav-label{display:inline}}\n.bv-persona-rail .bv-persona-nav:has(button:focus-visible){width:max-content;min-width:54px;box-shadow:0 8px 26px #38233a22}\n.bv-persona-rail .bv-persona-nav:has(button:focus-visible) button{justify-content:flex-start}\n.bv-persona-rail .bv-persona-nav:has(button:focus-visible) .bv-nav-label{display:inline}\n@media(max-width:600px){body.guideResults .resultsPanel.bv-has-rail{padding:14px 10px 14px 65px}.bv-persona-rail{inset:14px auto 14px 7px;width:50px}.bv-persona-rail .bv-persona-nav{width:50px;padding:2px}.bv-persona-rail .bv-persona-nav button{padding:7px}.bv-persona-rail .bv-persona-nav:has(button:focus-visible){min-width:50px}}\n@media print{.bv-persona-rail{display:none!important}body.guideResults .resultsPanel.bv-has-rail{padding-left:0!important;min-height:0}}\n";css.textContent+="\n/* Center the icon rail relative to the viewport, not to the result heading. */\nbody.guideResults .bv-persona-rail .bv-persona-nav{position:fixed;top:50%;left:var(--bv-rail-x,38px);right:auto;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}\n@media print{body.guideResults .bv-persona-rail .bv-persona-nav{display:none!important}}\n";css.textContent+="\n/* Distinct hover and selected states on the navigation rail. */\n.bv-persona-rail .bv-persona-nav button{transition:background-color .12s ease,color .12s ease,box-shadow .12s ease}\n@media(hover:hover){\n.bv-persona-rail .bv-persona-nav button[aria-pressed=false]:hover{background:#f9e3ef;color:#a4005b;box-shadow:inset 0 0 0 1px #e8b3d0}\n.bv-persona-rail .bv-persona-nav button[aria-pressed=true]:hover{background:#820047;color:#fff}\n}\n.bv-persona-rail .bv-persona-nav button:focus-visible{outline:2px solid #a4005b;outline-offset:-2px}\n@media(prefers-reduced-motion:reduce){.bv-persona-rail .bv-persona-nav button{transition:none}}\n";css.textContent+="\nbody.guideResults .resultsPanel.bv-has-rail{padding-left:88px!important}\nbody.guideResults .resultsPanel.bv-nonfinance #uxResultNav,body.guideResults .resultsPanel.bv-nonfinance #guideCostMix{display:none!important}\n.bv-metric-list,.bv-dim-list{display:grid;gap:6px;min-width:0}\n.bv-metric-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.65fr) 40px;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid #e5dbe7}\n.bv-metric-row>div{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere;white-space:normal}\n.bv-metric-row small{color:#685d70;font-size:11px;font-weight:450}\n.bv-metric-value strong,.bv-metric-delta strong{font-variant-numeric:tabular-nums;font-size:14px}\n.bv-metric-delta.bv-up strong{color:#11684b}.bv-metric-delta.bv-down strong{color:#a52f51}\n.bv-pencil{display:grid;place-items:center;min-height:40px;padding:7px;color:#a4005b}\n.bv-dim-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto 12px;gap:12px;align-items:center;text-align:left;white-space:normal;min-height:46px;padding:10px 12px;font-weight:600;overflow-wrap:anywhere}\n.bv-dim-row small{color:#685d70}.bv-dim-row:hover{background:#fff0f7}\n.bv-kpi,.bv-kpi small,.bv-kpi strong{white-space:normal;overflow-wrap:anywhere;min-width:0}\n.bv-edit-dialog{width:min(760px,calc(100vw - 24px))}\n@media(max-width:600px){body.guideResults .resultsPanel.bv-has-rail{padding-left:65px!important}.bv-metric-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px}.bv-metric-desc{grid-column:1/3}.bv-pencil{grid-column:3;grid-row:1/3}.bv-dim-row{gap:6px;font-size:11px}}\n@media print{body.guideResults .resultsPanel.bv-has-rail{padding-left:0!important}}\n";document.head.append(css);
+const css=node('style');css.textContent='.bv-persona-nav{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #e5dbe7;border-radius:12px;background:#fff;flex-wrap:wrap}.bv-persona-nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;padding:9px;color:#62546a;border:0;background:transparent;border-radius:8px}.bv-persona-nav button[aria-pressed=true]{background:#a4005b;color:#fff}.bv-nav-label{display:none;white-space:nowrap}.bv-persona-nav:hover .bv-nav-label,.bv-persona-nav:focus-visible .bv-nav-label,.bv-persona-nav:has(button:focus-visible) .bv-nav-label{display:inline}.bv-edit-action{justify-self:start}.bv-edit-dialog{box-sizing:border-box;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #e3d9e8;border-radius:16px;padding:20px;background:#fff;color:#39263f}.bv-edit-dialog::backdrop{background:#24182c70}.bv-dialog-head,.bv-dialog-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.bv-dialog-actions{margin:12px 0 0;justify-content:flex-end}.bv-dialog-close{font-size:21px;min-width:40px}.bv-edit-dialog .bv-details h4{margin:0 0 8px}.bv-edit-dialog .bv-details>*+*{margin-top:8px}#bvHorizonDialog input{display:block;width:100%;accent-color:#e20074;margin:16px 0}#bvHorizonDialog .cb-horizon-ticks{display:flex;justify-content:space-between;margin-bottom:18px}@media print{.bv-persona-nav,.bv-edit-action,#bvHorizonOpen{display:none!important}}';css.textContent+="\n/* Vertical result navigation: reserved icon rail; hover expands over the content without reflow. */\nbody.guideResults .resultsPanel.bv-has-rail{position:relative;padding-left:88px;min-height:338px}\n.bv-persona-rail{position:absolute;inset:20px auto 20px 14px;width:54px;z-index:15;pointer-events:none}\n.bv-persona-rail .bv-persona-nav{position:sticky;top:8px;display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:54px;box-sizing:border-box;pointer-events:auto}\n.bv-persona-rail .bv-persona-nav button{flex:none;min-width:44px;min-height:44px;padding:9px;justify-content:center}\n.bv-persona-rail .bv-persona-nav button svg{flex:0 0 22px}\n.bv-persona-rail .bv-persona-nav .bv-nav-label{display:none}\n@media(hover:hover){.bv-persona-rail .bv-persona-nav:hover{width:max-content;min-width:54px;box-shadow:0 8px 26px #38233a22}.bv-persona-rail .bv-persona-nav:hover button{justify-content:flex-start}.bv-persona-rail .bv-persona-nav:hover .bv-nav-label{display:inline}}\n.bv-persona-rail .bv-persona-nav:has(button:focus-visible){width:max-content;min-width:54px;box-shadow:0 8px 26px #38233a22}\n.bv-persona-rail .bv-persona-nav:has(button:focus-visible) button{justify-content:flex-start}\n.bv-persona-rail .bv-persona-nav:has(button:focus-visible) .bv-nav-label{display:inline}\n@media(max-width:600px){body.guideResults .resultsPanel.bv-has-rail{padding:14px 10px 14px 65px}.bv-persona-rail{inset:14px auto 14px 7px;width:50px}.bv-persona-rail .bv-persona-nav{width:50px;padding:2px}.bv-persona-rail .bv-persona-nav button{padding:7px}.bv-persona-rail .bv-persona-nav:has(button:focus-visible){min-width:50px}}\n@media print{.bv-persona-rail{display:none!important}body.guideResults .resultsPanel.bv-has-rail{padding-left:0!important;min-height:0}}\n";css.textContent+="\n/* Center the icon rail relative to the viewport, not to the result heading. */\nbody.guideResults .bv-persona-rail .bv-persona-nav{position:fixed;top:50%;left:var(--bv-rail-x,38px);right:auto;bottom:auto;transform:translateY(-50%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}\n@media print{body.guideResults .bv-persona-rail .bv-persona-nav{display:none!important}}\n";css.textContent+="\n/* Distinct hover and selected states on the navigation rail. */\n.bv-persona-rail .bv-persona-nav button{transition:background-color .12s ease,color .12s ease,box-shadow .12s ease}\n@media(hover:hover){\n.bv-persona-rail .bv-persona-nav button[aria-pressed=false]:hover{background:#f9e3ef;color:#a4005b;box-shadow:inset 0 0 0 1px #e8b3d0}\n.bv-persona-rail .bv-persona-nav button[aria-pressed=true]:hover{background:#820047;color:#fff}\n}\n.bv-persona-rail .bv-persona-nav button:focus-visible{outline:2px solid #a4005b;outline-offset:-2px}\n@media(prefers-reduced-motion:reduce){.bv-persona-rail .bv-persona-nav button{transition:none}}\n";css.textContent+="\nbody.guideResults .resultsPanel.bv-has-rail{padding-left:88px!important}\nbody.guideResults .resultsPanel.bv-nonfinance #uxResultNav,body.guideResults .resultsPanel.bv-nonfinance #guideCostMix{display:none!important}\n.bv-metric-list,.bv-dim-list{display:grid;gap:6px;min-width:0}\n.bv-metric-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.65fr) 40px;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid #e5dbe7}\n.bv-metric-row>div{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere;white-space:normal}\n.bv-metric-row small{color:#685d70;font-size:11px;font-weight:450}\n.bv-metric-value strong,.bv-metric-delta strong{font-variant-numeric:tabular-nums;font-size:14px}\n.bv-metric-delta.bv-up strong{color:#11684b}.bv-metric-delta.bv-down strong{color:#a52f51}\n.bv-pencil{display:grid;place-items:center;min-height:40px;padding:7px;color:#a4005b}\n.bv-dim-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto 12px;gap:12px;align-items:center;text-align:left;white-space:normal;min-height:46px;padding:10px 12px;font-weight:600;overflow-wrap:anywhere}\n.bv-dim-row small{color:#685d70}.bv-dim-row:hover{background:#fff0f7}\n.bv-kpi,.bv-kpi small,.bv-kpi strong{white-space:normal;overflow-wrap:anywhere;min-width:0}\n.bv-edit-dialog{width:min(760px,calc(100vw - 24px))}\n@media(max-width:600px){body.guideResults .resultsPanel.bv-has-rail{padding-left:65px!important}.bv-metric-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:6px}.bv-metric-desc{grid-column:1/3}.bv-pencil{grid-column:3;grid-row:1/3}.bv-dim-row{gap:6px;font-size:11px}}\n@media print{body.guideResults .resultsPanel.bv-has-rail{padding-left:0!important}}\n";css.textContent+='.bv-kpi-question{font-size:14px;line-height:1.55;font-weight:650;margin:0 0 6px;overflow-wrap:anywhere}';document.head.append(css);
 function flattenEditor(){const d=$('cbDialog');if(!d)return;for(const item of d.querySelectorAll('details')){if(!item.open)item.open=true;const sm=item.querySelector(':scope > summary');if(sm){sm.style.cursor='default';sm.setAttribute('aria-disabled','true');sm.tabIndex=-1;}}}
 document.addEventListener('click',e=>{if(e.target.closest('#cbDialog details > summary')&&!e.target.closest('button,input,select,a'))e.preventDefault();},true);
 const financialDialog=$('cbDialog');if(financialDialog){new MutationObserver(flattenEditor).observe(financialDialog,{childList:true,subtree:true});flattenEditor();}
