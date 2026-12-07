@@ -31,7 +31,7 @@ import {hasCaseData} from './case-data.mjs';
  function snapshot(){return document.body.classList.contains('guideWizard')?{format:'AI-or-Nay-guided-v3.3',guidedDraft:window.aiGuidedSnapshot()}:{format:'AI-or-Nay-engine-v3.3',...serialize()};}
  const emptyMessage=()=>t('Noch keine Use-Case-Daten vorhanden. Gib zuerst mindestens eine Angabe in die Eingabemaske ein.','No use case data yet. Enter at least one detail in the input form first.');
  window.aiRequireCaseData=()=>{if(hasCaseData(snapshot()))return true;alert(emptyMessage());return false;};
- function summary(){const r=window.latest?.results;if(!document.body.classList.contains('guideResults')||!r||r.errors?.length)return null;return Object.fromEntries(Object.entries({roi:r.currentROI,net:r.currentNet,payback:r.currentPayback,horizon:r.horizon}).map(([k,v])=>[k,Number.isFinite(v)?v:null]));}
+ function summary(){const r=window.latest?.results;if(!document.body.classList.contains('guideResults')||!r||r.errors?.length)return null;const bv=window.businessValueSummary?.(),f=bv?.ai?.financial;return {...Object.fromEntries(Object.entries({roi:f?.active?f.roi:r.currentROI,net:f?.active?f.net:r.currentNet,payback:f?.active?f.payback:r.currentPayback,horizon:r.horizon}).map(([k,v])=>[k,Number.isFinite(v)?v:null])),...(bv?{businessValue:bv}:{})};}
  function saveDialog(copy=false){
   const payload=snapshot();if(!hasCaseData(payload)){shell(t('Use Case speichern','Save use case'));status().textContent=emptyMessage();return;}
   shell(t('Use Case speichern','Save use case'));const metrics=summary(),prior=copy?null:active,key=prior?activeEditKey:'';
@@ -52,13 +52,14 @@ import {hasCaseData} from './case-data.mjs';
  function openLibrary(){
   shell(t('Gespeicherte Use Cases','Saved use cases'));const form=node('form',null,'caseFilters'),author=field(form,t('Ersteller / Kürzel','Creator / alias'),filterAuthor,80,false),search=field(form,t('Use Case suchen','Search use cases'),filterSearch,160,false),submit=node('button',t('Filtern','Filter'));submit.type='submit';form.append(submit);dialog.append(form);
   const msg=status(),list=node('div',null,'caseList'),pager=node('div',null,'caseActions');dialog.append(list,pager);let page=0;
-  async function load(){const current=++seq;msg.textContent=t('Wird geladen …','Loading …');list.replaceChildren();pager.replaceChildren();try{
+  async function load(){const current=++seq;msg.textContent=t('Wird geladen …','Loading …');list.replaceChildren();pager.replaceChildren();dialog.querySelector("#businessValuePortfolio")?.remove();try{
    const data=await api('?'+new URLSearchParams({author:author.value.trim(),q:search.value.trim(),page:String(page)}));if(current!==seq||!dialog.open)return;
    msg.textContent=data.items.length?t('Klicke auf eine Kachel, um den Use Case zu öffnen.','Select a card to open its use case.'):t('Keine passenden Use Cases.','No matching use cases.');
+   window.businessValueLibrary?.(list,data.items);
    for(const c of data.items){
     const card=node('article',null,'caseCard'),head=node('h3'),open=btn(c.title,()=>openCase(c,false,msg),'caseCardOpen');open.setAttribute('aria-label',t('Use Case öffnen: ','Open use case: ')+c.title);head.append(open);card.addEventListener('click',e=>{if(!e.target.closest('button'))openCase(c,false,msg);});card.append(head,node('p',c.author+' · '+new Date(c.updatedAt).toLocaleDateString(window.appLanguage==='en'?'en-GB':'de-DE')));
     if(c.description)card.append(node('p',c.description));const metrics=node('div',null,'caseMetrics'),s=c.summary||{};
-    for(const [label,value] of [['ROI',fmt(s.roi,'%')],[t('Nettonutzen','Net value'),fmt(s.net,'EUR')],[t('Amortisation','Payback'),fmt(s.payback,t('Mon.','mo.'))]]){const m=node('div');m.append(node('small',label),node('strong',value));metrics.append(m);}
+    for(const [label,value] of [[s.businessValue?.ai?.financial?.active?t('ROI bereinigt','Adjusted ROI'):'ROI',fmt(s.roi,'%')],[t('Nettonutzen','Net value'),fmt(s.net,'EUR')],[t('Amortisation','Payback'),fmt(s.payback,t('Mon.','mo.'))]]){const m=node('div');m.append(node('small',label),node('strong',value));metrics.append(m);}
     card.append(metrics,node('small',t('KI vs. heute · ungeprüfte Nutzereingabe','AI vs. today · user-provided estimate')+(s.horizon?' · '+s.horizon+' '+t('Monate','months'):'')));
     const a=node('div',null,'caseActions caseCardActions');
     a.append(iconButton('edit',t('Bearbeiten','Edit'),()=>keyDialog(c,'edit')),iconButton('copy',t('Duplizieren','Duplicate'),()=>openCase(c,true,msg)),iconButton('trash',t('Löschen','Delete'),()=>keyDialog(c,'delete'),'caseDelete'));

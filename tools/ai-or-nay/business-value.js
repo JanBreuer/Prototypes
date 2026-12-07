@@ -37,9 +37,8 @@ const palette=['#a4005b','#7750b0','#147b83','#b46d19','#53677a'];
 function sankey(cap){
 const labels=[t('Restaufwand','Remaining work'),t('Qualitätsaufwand','Quality effort'),t('Andere Aufgaben','Other tasks'),t('Finanziell genutzt','Financially used'),t('Freie Kapazität','Free capacity')];
 const values=[cap.after,cap.quality,cap.other,cap.financial,cap.free],total=Math.max(cap.before,cap.final,1),p=plot(360,190,t('Arbeitszeitflüsse in Stunden pro Monat','Worktime flows in hours per month'));
-const source=svg('rect',{x:12,y:14,width:9,height:150*cap.before/total,rx:2,fill:'#53677a'});p.append(source);
-let y=14;values.forEach((v,i)=>{if(v<=0)return;const w=150*v/total, dest=14+i*33;const path='M21 '+y+' C70 '+y+' 95 '+dest+' 135 '+dest+' L135 '+(dest+w)+' C95 '+(dest+w)+' 70 '+(y+w)+' 21 '+(y+w)+' Z';p.append(svg('path',{d:path,fill:palette[i],opacity:'.36'}),svg('rect',{x:135,y:dest,width:6,height:w,fill:palette[i],rx:1}));y+=w;});
-labels.forEach((l,i)=>p.append(svg('text',{x:150,y:26+i*33,fill:'currentColor','font-size':11},l+' · '+h(values[i]))));
+const scale=95/total;const source=svg('rect',{x:12,y:14,width:9,height:scale*cap.before,rx:2,fill:'#53677a'});p.append(source);if(cap.deficit>0)p.append(svg('rect',{x:12,y:14+scale*cap.before,width:9,height:scale*cap.deficit,fill:'#a4005b'}));
+let y=14,dest=14;values.forEach((v,i)=>{const w=scale*v;const path='M21 '+y+' C70 '+y+' 95 '+dest+' 135 '+dest+' L135 '+(dest+w)+' C95 '+(dest+w)+' 70 '+(y+w)+' 21 '+(y+w)+' Z';if(w>0)p.append(svg('path',{d:path,fill:palette[i],opacity:'.36'}),svg('rect',{x:135,y:dest,width:6,height:w,fill:palette[i],rx:1}));p.append(svg('text',{x:150,y:dest+w/2+4,fill:'currentColor','font-size':11},labels[i]+' · '+h(v)));y+=w;dest+=w+13;});
 if(cap.deficit>0)p.append(svg('text',{x:12,y:184,fill:'#a4005b','font-size':11},t('Mehrbedarf: ','Additional demand: ')+h(cap.deficit)));
 return p;
 }
@@ -84,7 +83,7 @@ p.append(svg('text',{x:190,y:195,'text-anchor':'middle','font-size':11,fill:'cur
 series.forEach((s,j)=>s.metrics.filter(m=>finite(m.score)).forEach(m=>{const c=svg('circle',{cx:50+2.8*m.score,cy:30+54*(3-M.weight(m.importance)),r:6,fill:palette[j%palette.length],stroke:'#fff','stroke-width':1});c.append(svg('title',{},s.label+': '+name(m.id)+' · '+fmt(m.score,0)));p.append(c);}));
 return p;}
 function table(headers,rows){const tab=node('table',null,'bv-table');const tr=node('tr');headers.forEach(x=>tr.append(node('th',x)));tab.append(el('thead','',tr));const b=node('tbody');rows.forEach(row=>{const r=node('tr');row.forEach((v,i)=>r.append(node(i===0?'th':'td',v)));b.append(r);});tab.append(b);return el('div','bv-scroll',tab);}
-function metricText(m){if(!m||!finite(m.delta))return '—';const c=M.categories.find(x=>x[0]===m.id);return fmt(m.from)+' → '+fmt(m.to)+' '+(m.mode==='qual'?'/5':c[4])+' ('+(m.delta>0?'+':'')+fmt(m.delta)+')';}
+function metricText(m){if(!m||!finite(m.delta))return '—';const c=M.categories.find(x=>x[0]===m.id);if(!c)return '—';return fmt(m.from)+' → '+fmt(m.to)+' '+(m.mode==='qual'?'/5':c[4])+' ('+(m.delta>0?'+':'')+fmt(m.delta)+')';}
 function orderMetrics(metrics){const priority={cfo:['technology','strategy','quality'],it:['technology','quality','strategy'],department:['quality','people','customer'],management:['strategy','customer','quality']}[role()]||[];return [...metrics].sort((a,b)=>(priority.includes(a.dimension)?priority.indexOf(a.dimension):9)-(priority.includes(b.dimension)?priority.indexOf(b.dimension):9)||M.weight(b.importance)-M.weight(a.importance));}
 function editor(s,id){const c=M.categories.find(c=>c[0]===id),v=s.impact[id],isQual=v.mode==='qual';const write=(k,val)=>change(x=>x.impact[id][k]=val);
 const form=block(title(name(id),t('Ist- und Zukunftswerte sind optional. Fehlende Werte bleiben unbekannt.','Current and future values are optional. Missing values remain unknown.')),
