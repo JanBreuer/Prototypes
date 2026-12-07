@@ -18,13 +18,13 @@
  step('welcome',()=>document.querySelector('.guideBrand'),['Willkommen bei AI or Nay','Welcome to AI or Nay'],['Bewerte, ob KI wirtschaftlich sinnvoll ist. Das Tool vergleicht Personal-, Prozess- und Technologiekosten mit einer KI- oder Regelalternative. Die Ergebnisse hängen von deinen Annahmen ab.','Evaluate whether AI makes economic sense. Compare staffing, process and technology costs with AI or a rules-based alternative. Results depend on your assumptions.']),
  step('demo',()=>$('caseLibraryMenuTitle')||$('guideDemo'),['Mit einem Beispiel starten','Start with an example'],['Öffne das Menü und wähle einen vorbereiteten Use Case. Du siehst zuerst den heutigen Prozess und die Teamkosten. Erst nach Bestätigung wird gerechnet.','Open the menu and choose a prepared use case. You first see the current process and team costs. Calculation starts only after confirmation.']),
  step('inputs',()=>document.querySelector('#guidedRoot .guideProgressPanel')||$('guideQuestionBody'),['Eigenen Business Case erfassen','Build your own business case'],['Gib den Use Case, das monatliche Volumen und den Zeitraum an. Danach folgen Rollen, Tasks, Zeitaufwand und Kosten. Pflichtangaben sind markiert; unbekannte optionale Werte können offenbleiben.','Enter the use case, monthly volume and horizon. Then add roles, tasks, effort and costs. Required inputs are marked; unknown optional values may remain blank.']),
- step('persona',()=>$('customerPersonaOpen'),['Perspektive wählen','Choose a perspective'],['CFO, IT, Fachbereich oder Management: Die Perspektive ändert die Reihenfolge der Kennzahlen, nicht die Berechnung. Du kannst sie jederzeit wechseln.','CFO, IT, business unit or management: the perspective changes metric order, not the calculation. Switch at any time.']),
+ step('persona',()=>$('customerPersonaOpen'),['Perspektive wählen','Choose a perspective'],['CFO, IT, Fachbereich oder Management: Die Perspektive ändert die Ergebnisansichten und priorisierten Kennzahlen, nicht die Berechnung. Du kannst sie jederzeit wechseln.','CFO, IT, business unit or management: the perspective changes result views and prioritized metrics, not the calculation. Switch at any time.']),
  step('files',()=>$('caseLibraryMenuTitle')||$('guideImport'),['Cases speichern und laden','Save and load cases'],['Öffne das Menü, um Use Cases zu speichern oder zu laden. JSON- und Excel-Export bleiben verfügbar. So kannst du später weiterarbeiten.','Open the menu to save or load use cases. JSON and Excel exports remain available. Continue later without starting over.']),
  step('briefing',()=>$('caseLibraryMenuTitle')||$('operatorOpen'),['Für die Kundendemo vorbereitet','Prepare for a customer demo'],['Das Demo-Briefing hilft bei plausiblen Annahmen, typischen Fehlern und der Einordnung negativer Ergebnisse. Die Ergebnis-Tour erklärt später die Auswertung.','The demo briefing helps with plausible assumptions, common mistakes and negative results. The result tour explains the analysis later.'])
  ],
  results:[
  step('comparison',()=>document.querySelector('.comparisonSwitch .switch'),['KI oder feste Regeln?','AI or fixed rules?'],['Wechsle zwischen KI vs. heute, Regeln vs. heute und KI vs. Regeln. Feste Regeln sind vorhersehbar; KI kann auch unstrukturierte Inhalte bearbeiten. Der direkte Vergleich zeigt den zusätzlichen Nettonutzen.','Switch between AI vs. today, rules vs. today and AI vs. rules. Fixed rules are predictable; AI can also process unstructured content. The direct comparison shows additional net value.']),
- step('horizon',()=>$('cbHorizonBar'),['Zeitraum und Amortisation','Horizon and payback'],['Stelle den Betrachtungszeitraum mit dem Slider oben ein (6–60 Monate). Die Amortisationsanzeige zeigt, wann die Einführungskosten durch den monatlichen Nettoeffekt gedeckt sind.','Use the slider at the top to set the horizon (6–60 months). Payback shows when monthly net benefits cover setup costs.']),
+ step('horizon',()=>$('cbHorizonBar'),['Zeitraum und Amortisation','Horizon and payback'],['Öffne die Eingabemaske für den Betrachtungszeitraum (6–60 Monate). Die Amortisationsanzeige zeigt, wann die Einführungskosten durch den monatlichen Nettoeffekt gedeckt sind.','Open the time-horizon editor (6–60 months). Payback shows when monthly net benefits cover setup costs.']),
  step('finance',()=>document.querySelector('#guideLeanResults [data-cost-key="roi"]'),['Wirtschaftlichkeit im Überblick','Understand the economics'],['ROI und Nettonutzen beziehen sich auf den gewählten Zeitraum. Klicke einen Betrag an, um die Berechnung im Detailbereich zu sehen. Freie Arbeitszeit ist nicht automatisch finanzieller Nutzen.','ROI and net value use the selected horizon. Select an amount to see its calculation in the detail panel. Freed time is not automatically financial benefit.']),
  step('costs',()=>document.querySelector('#guideLeanResults [data-cost-key="labor"]')||document.querySelector('[data-perspective-section="recurring"]'),['Woher kommen die Kosten?','Where do costs come from?'],['Klicke auf Personal- oder Technologiekosten. Die Aufschlüsselung trennt monatlichen Betrieb und einmalige Einführung. Einzelbeträge führen zu Rechenschritten, Rollen und Tasks.','Select labor or technology costs. The breakdown separates monthly operations from one-time setup. Individual amounts reveal calculation steps, roles and tasks.']),
  step('parameters',()=>document.querySelector('[data-perspective-section="time"]'),['Parameter direkt anpassen','Adjust inputs live'],['Klicke auf die Minuten oder auf einen Kostenbetrag. Du siehst die Zusammensetzung und kannst in den Details zu den relevanten Eingaben springen. Änderungen aktualisieren die Ergebnisse sofort.','Select the minutes or a cost amount. See its components and jump to the relevant inputs from the details. Changes update results immediately.']),
@@ -35,6 +35,8 @@
  const card=document.createElement('div');card.className='uxTourCard';dialog.append(spot,card);document.body.append(dialog);
  let mode='setup',index=0,opener=null,scrollStart=0,savedScroll=null;
  const nav=document.createElement('nav');nav.id='uxResultNav';nav.className='noPrint';
+ const resultTourOpen=document.createElement('button');resultTourOpen.type='button';resultTourOpen.id='uxResultTourOpen';resultTourOpen.className='uxTourStart noPrint';resultTourOpen.setAttribute('aria-haspopup','dialog');resultTourOpen.setAttribute('aria-controls',dialog.id);resultTourOpen.onclick=()=>{window.bvShowFinance?.();start('results');};
+ const tourStyle=document.createElement('style');tourStyle.textContent='body.guideResults #roiSensitivity{display:flex;flex-direction:column;align-items:flex-start;gap:6px}#uxResultTourOpen{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border:1px solid #e20074;border-radius:12px;background:white;color:#a20056;box-shadow:0 4px 18px #0001;cursor:pointer;font:750 12px/1.2 system-ui,Arial,sans-serif;white-space:nowrap}#uxResultTourOpen:hover{background:#fff0f7}#uxResultTourOpen[hidden],body.guideResults:not(.bv-finance-active) #uxResultNav{display:none!important}@media print{#uxResultTourOpen{display:none!important}}';document.head.append(tourStyle);
  const setupOpen=document.createElement('button');setupOpen.type='button';setupOpen.id='uxSetupTourOpen';setupOpen.className='tool-intro-reopen noPrint';setupOpen.setAttribute('aria-haspopup','dialog');setupOpen.setAttribute('aria-controls',dialog.id);setupOpen.onclick=()=>start('setup');document.body.append(setupOpen);
  window.MAGENTA_OPEN_TOOL_INTRO=()=>start(document.body.classList.contains('guideResults')?'results':'setup');
  const labels=[['roi','ROI','ROI'],['net','Nettonutzen','Net value'],['recurring','Laufende Kosten','Recurring costs'],['setup','Einführung','Setup'],['time','Zeitaufwand','Processing time']];
@@ -48,7 +50,7 @@
    b.addEventListener('click',()=>{const el=section==='roi'||section==='net'?lean.querySelector('.guideTopKpi[data-cost-key="'+section+'"]'):lean.querySelector('[data-perspective-section="'+section+'"]');if(!el)return;el.scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});el.tabIndex=-1;el.focus({preventScroll:true});});
    nav.append(b);
   }
-  const b=document.createElement('button');b.type='button';b.className='uxTourStart';b.textContent=t('ⓘ Tour','ⓘ Tour');b.setAttribute('aria-label',t('Ergebnis-Tutorial starten','Start result tutorial'));b.setAttribute('aria-haspopup','dialog');b.onclick=()=>start('results');nav.append(b);
+  // The result tour is a fixed utility, not a financial navigation item.
  }
  function position(){
   if(!dialog.open)return;
@@ -83,7 +85,7 @@
  dialog.addEventListener('close',()=>{
   seen[mode]=true;try{localStorage.setItem(keys[mode],'done');if(mode==='setup')localStorage.setItem('magenta-lab-intro-v2-ai-or-nay','1');}catch{}
   if(savedScroll){window.scrollTo({top:scrollStart,behavior:'instant'});for(const [el,top,left] of savedScroll){el.scrollTop=top;el.scrollLeft=left;}savedScroll=null;}
-  if(opener?.isConnected&&opener!==document.body&&opener.getClientRects().length)opener.focus({preventScroll:true});else (mode==='setup'?setupOpen:nav.querySelector('.uxTourStart'))?.focus({preventScroll:true});
+  if(opener?.isConnected&&opener!==document.body&&opener.getClientRects().length)opener.focus({preventScroll:true});else (mode==='setup'?setupOpen:resultTourOpen)?.focus({preventScroll:true});
  });
  dialog.addEventListener('keydown',e=>{if(e.key==='Enter')e.stopPropagation();});
  window.addEventListener('resize',position,{passive:true});
@@ -98,7 +100,7 @@
   queued=false;
   const results=document.body.classList.contains('guideResults'),wizard=document.body.classList.contains('guideWizard');
   setupOpen.hidden=!wizard;setupOpen.textContent=t('ⓘ Einstiegstour','ⓘ Getting started');
-  if(results)ensureNav();nav.hidden=!results;
+  if(results){ensureNav();const dock=$('roiSensitivity');if(dock&&resultTourOpen.parentElement!==dock)dock.append(resultTourOpen);}nav.hidden=!results;resultTourOpen.hidden=!results;resultTourOpen.textContent=t('ⓘ Ergebnistour','ⓘ Result tour');resultTourOpen.setAttribute('aria-label',t('Ergebnis-Tutorial starten','Start result tutorial'));
   if(dialog.open){position();return;}
   if(!headerReady()||document.querySelector('dialog[open]'))return;
   if(wizard&&(!seen.setup||forceSetup))start('setup');

@@ -354,7 +354,7 @@ function laborOverview(root,measure,r,rule){
  const nav=add(root,'div',null,'cb-pager');pager(nav,overviewPage,pages.length,'overview');
 }
 function editIcon(parent,key,label){
- if(!key||!quick.querySelector('[data-qfield="'+CSS.escape(key)+'"]'))return;
+ if(!key||(!quick.querySelector('[data-qfield="'+CSS.escape(key)+'"]')&&!$(key)))return;
  const b=button(parent,'','edit-field','cb-edit-icon');b.dataset.cbEdit=key;
  b.setAttribute('aria-label',label);b.title=label;
  b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z"/></svg>';
@@ -493,7 +493,27 @@ function explain(r,rule){
   $('cbDialogTitle').textContent=measure.label;
   const hero=add(root,'div',null,'cb-hero');add(hero,'small',measure.unit);const amount=add(hero,'strong',measure.percent?(finite(measure.total)?fmt(measure.total,1)+' %':'—'):measure.months?(finite(measure.total)?fmt(measure.total,1)+' '+t('Monate','months'):t('Nicht erreicht','Not reached')):eur(measure.total));amount.id='cbMeasureTotal';amount.dataset.value=String(measure.total);
   if(modalMeasure?.startsWith('labor-')){laborOverview(root,measure,r,rule);return;}
+  if(modalMeasure==='setup-part-0'){
+   if(rule){editableRow(root,t('Regel-Einführung','Rules setup'),eur(measure.total),'rules:setup');}
+   else if(p.enabled){editableRow(root,t('Eigene Einführung','Dedicated setup'),eur(measure.total),'caseSetupOverride');}
+   else if(costMode==='advanced'){
+    const fields=[['costDevelopment','Entwicklung','Development'],['costIntegration','Integration','Integration'],['costData','Daten','Data'],['costTraining','Schulung','Training'],['costGovernance','Governance','Governance']];
+    for(const [id,de,english] of fields){const x=$(id);if(x)editableRow(root,t(de,english),x.value===''?'—':eur(Number(x.value)),id);}
+   }else{
+    editableRow(root,t('Komplexität','Complexity'),$('complexity')?.selectedOptions?.[0]?.textContent||'—','single:complexity');
+    editableRow(root,t('Integrationen','Integrations'),$('integrations')?.value||'—','single:integrations');
+    editableRow(root,t('Datenlage','Data readiness'),$('dataReadiness')?.selectedOptions?.[0]?.textContent||'—','single:data');
+    editableRow(root,t('Tagessatz','Day rate'),$('dayRate')?.value?eur(Number($('dayRate').value)):'—','dayRate');
+    editableRow(root,t('Zusätzliche Abstimmungstage','Additional coordination days'),$('extraCoordDays')?.value||'—','extraCoordDays');
+   }
+  }else if(modalMeasure==='setup-part-1'&&p.enabled&&!rule){
+   editableRow(root,t('Plattform-Einführung gesamt','Total shared setup'),eur(p.setup),'platform:setup');
+   editableRow(root,t('Kostenanteil','Cost share'),fmt(p.share*100)+' %','portfolioAllocation');
+   if($('portfolioAllocation')?.value==='custom')editableRow(root,t('Individueller Anteil','Custom share'),fmt(p.share*100)+' %','portfolioCustomShare');
+   editableRow(root,t('Anzahl Use Cases','Number of use cases'),$('portfolioCount')?.value||'—','platform:count');
+  }else{
   for(const [i,[label,n,detail]] of measure.parts.entries()){const child=childMeasure(modalMeasure,i,rule),format=measure.partMinutes?minutes:eur;if(child)childRow(root,label,n,child,format);else row(root,label,format(n),detail);}
+  }
   if(measure.note)formula(root,t('Rechenweg','Calculation'),measure.note);
   if(rule?.assumed)add(root,'p',t('Regel-Szenario · vorläufige Annahmen','Rules scenario · provisional assumptions'),'cb-note');
   return;
@@ -650,7 +670,7 @@ function applyParameterPages(){
   const last=groups.at(-1);
   if(last?.scope===scope&&last.fields.length<4)last.fields.push(field);else groups.push({scope,fields:[field]});
  }
- if(editTarget){const idx=groups.findIndex(g=>g.fields.some(f=>f.querySelector('[data-qfield="'+CSS.escape(editTarget)+'"]')));if(idx>=0)paramPage=idx;}
+ if(editTarget){const idx=groups.findIndex(g=>g.fields.some(f=>f.querySelector('[data-qfield="'+CSS.escape(editTarget)+'"],[data-cb-field="'+CSS.escape(editTarget)+'"]')));if(idx>=0)paramPage=idx;}
  paramPage=Math.max(0,Math.min(paramPage,groups.length-1));
  const current=groups[paramPage],shown=new Set(current?.fields||[]);
  allFields.forEach(el=>el.classList.toggle('cb-page-hide',!shown.has(el)));
@@ -729,7 +749,7 @@ document.addEventListener('click',e=>{
  const action=e.target.closest('[data-cb-action]');if(action&&dialog.contains(action)){
   const key=action.dataset.cbAction;
   if(key==='all-parameters'){openModal('all');return;}
-  if(key==='edit-field'){editTarget=action.dataset.cbEdit;editReturn={view:modalView,taskId};modalView='parameters';refresh();const field=quick.querySelector('[data-qfield="'+CSS.escape(editTarget)+'"]');editTarget=null;dialog.scrollTop=0;if(field&&field.getClientRects().length){field.focus({preventScroll:true});}else $('cbEditTitle').focus();return;}
+  if(key==='edit-field'){editTarget=action.dataset.cbEdit;editReturn={view:modalView,taskId};modalView='parameters';refresh();const field=quick.querySelector('[data-qfield="'+CSS.escape(editTarget)+'"]')||$('cb-field-'+editTarget);editTarget=null;dialog.scrollTop=0;if(field&&field.getClientRects().length){field.focus({preventScroll:true});}else $('cbEditTitle').focus();return;}
   if(key==='drill-child'){modalTrail.push({key:modalKey,measure:modalMeasure,page:overviewPage,scenario:directScenario});if(action.dataset.cbChildScenario)directScenario=action.dataset.cbChildScenario;modalKey=action.dataset.cbChildKey;modalMeasure=action.dataset.cbChildMeasure;modalView='overview';overviewPage=0;paramPage=0;taskId=null;editReturn=null;lastFieldSignature='';}
   else if(key==='drill-back'){const prev=modalTrail.pop();if(prev){directScenario=prev.scenario??null;modalKey=prev.key;modalMeasure=prev.measure;overviewPage=prev.page;modalView='overview';paramPage=0;taskId=null;editReturn=null;lastFieldSignature='';}}
   else if(key==='edit-back'){modalView=editReturn?.view||'overview';taskId=editReturn?.taskId??taskId;editReturn=null;}
