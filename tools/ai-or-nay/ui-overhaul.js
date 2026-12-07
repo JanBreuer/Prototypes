@@ -16,14 +16,14 @@
  const tours={
  setup:[
  step('welcome',()=>document.querySelector('.guideBrand'),['Willkommen bei AI or Nay','Welcome to AI or Nay'],['Bewerte, ob KI wirtschaftlich sinnvoll ist. Das Tool vergleicht Personal-, Prozess- und Technologiekosten mit einer KI- oder Regelalternative. Die Ergebnisse hängen von deinen Annahmen ab.','Evaluate whether AI makes economic sense. Compare staffing, process and technology costs with AI or a rules-based alternative. Results depend on your assumptions.']),
- step('demo',()=>$('guideDemo'),['Mit einem Beispiel starten','Start with an example'],['Wähle einen vorbereiteten Use Case. Du siehst zuerst den heutigen Prozess und die Teamkosten. Erst nach Bestätigung wird gerechnet.','Choose a prepared use case. You first see the current process and team costs. Calculation starts only after confirmation.']),
+ step('demo',()=>$('caseLibraryMenuTitle')||$('guideDemo'),['Mit einem Beispiel starten','Start with an example'],['Öffne das Menü und wähle einen vorbereiteten Use Case. Du siehst zuerst den heutigen Prozess und die Teamkosten. Erst nach Bestätigung wird gerechnet.','Open the menu and choose a prepared use case. You first see the current process and team costs. Calculation starts only after confirmation.']),
  step('inputs',()=>document.querySelector('#guidedRoot .guideProgressPanel')||$('guideQuestionBody'),['Eigenen Business Case erfassen','Build your own business case'],['Gib den Use Case, das monatliche Volumen und den Zeitraum an. Danach folgen Rollen, Tasks, Zeitaufwand und Kosten. Pflichtangaben sind markiert; unbekannte optionale Werte können offenbleiben.','Enter the use case, monthly volume and horizon. Then add roles, tasks, effort and costs. Required inputs are marked; unknown optional values may remain blank.']),
  step('persona',()=>$('customerPersonaOpen'),['Perspektive wählen','Choose a perspective'],['CFO, IT, Fachbereich oder Management: Die Perspektive ändert die Reihenfolge der Kennzahlen, nicht die Berechnung. Du kannst sie jederzeit wechseln.','CFO, IT, business unit or management: the perspective changes metric order, not the calculation. Switch at any time.']),
- step('files',()=>$('guideImport'),['Cases speichern und laden','Save and load cases'],['Importiere einen bestehenden Case über Daten laden oder exportiere deine Annahmen als JSON oder Excel über Daten speichern. So kannst du später weiterarbeiten.','Import an existing case via Load data or export your assumptions as JSON or Excel via Save data. Continue later without starting over.']),
- step('briefing',()=>$('operatorOpen'),['Für die Kundendemo vorbereitet','Prepare for a customer demo'],['Das Demo-Briefing hilft bei plausiblen Annahmen, typischen Fehlern und der Einordnung negativer Ergebnisse. Die Ergebnis-Tour erklärt später die Auswertung.','The demo briefing helps with plausible assumptions, common mistakes and negative results. The result tour explains the analysis later.'])
+ step('files',()=>$('caseLibraryMenuTitle')||$('guideImport'),['Cases speichern und laden','Save and load cases'],['Öffne das Menü, um Use Cases zu speichern oder zu laden. JSON- und Excel-Export bleiben verfügbar. So kannst du später weiterarbeiten.','Open the menu to save or load use cases. JSON and Excel exports remain available. Continue later without starting over.']),
+ step('briefing',()=>$('caseLibraryMenuTitle')||$('operatorOpen'),['Für die Kundendemo vorbereitet','Prepare for a customer demo'],['Das Demo-Briefing hilft bei plausiblen Annahmen, typischen Fehlern und der Einordnung negativer Ergebnisse. Die Ergebnis-Tour erklärt später die Auswertung.','The demo briefing helps with plausible assumptions, common mistakes and negative results. The result tour explains the analysis later.'])
  ],
  results:[
- step('comparison',()=>document.querySelector('.comparisonSwitch .switch'),['KI oder feste Regeln?','AI or fixed rules?'],['Wechsle zwischen KI vs. heute und Regeln vs. heute. Feste Regeln sind vorhersehbar; KI kann auch unstrukturierte Inhalte bearbeiten. Vergleiche beide Szenarien auf derselben Ist-Basis.','Switch between AI vs. today and rules vs. today. Fixed rules are predictable; AI can also process unstructured content. Compare both against the same current baseline.']),
+ step('comparison',()=>document.querySelector('.comparisonSwitch .switch'),['KI oder feste Regeln?','AI or fixed rules?'],['Wechsle zwischen KI vs. heute, Regeln vs. heute und KI vs. Regeln. Feste Regeln sind vorhersehbar; KI kann auch unstrukturierte Inhalte bearbeiten. Der direkte Vergleich zeigt den zusätzlichen Nettonutzen.','Switch between AI vs. today, rules vs. today and AI vs. rules. Fixed rules are predictable; AI can also process unstructured content. The direct comparison shows additional net value.']),
  step('horizon',()=>$('cbHorizonBar'),['Zeitraum und Amortisation','Horizon and payback'],['Stelle den Betrachtungszeitraum mit dem Slider oben ein (6–60 Monate). Die Amortisationsanzeige zeigt, wann die Einführungskosten durch den monatlichen Nettoeffekt gedeckt sind.','Use the slider at the top to set the horizon (6–60 months). Payback shows when monthly net benefits cover setup costs.']),
  step('finance',()=>document.querySelector('#guideLeanResults [data-cost-key="roi"]'),['Wirtschaftlichkeit im Überblick','Understand the economics'],['ROI und Nettonutzen beziehen sich auf den gewählten Zeitraum. Klicke einen Betrag an, um die Berechnung im Detailbereich zu sehen. Freie Arbeitszeit ist nicht automatisch finanzieller Nutzen.','ROI and net value use the selected horizon. Select an amount to see its calculation in the detail panel. Freed time is not automatically financial benefit.']),
  step('costs',()=>document.querySelector('#guideLeanResults [data-cost-key="labor"]')||document.querySelector('[data-perspective-section="recurring"]'),['Woher kommen die Kosten?','Where do costs come from?'],['Klicke auf Personal- oder Technologiekosten. Die Aufschlüsselung trennt monatlichen Betrieb und einmalige Einführung. Einzelbeträge führen zu Rechenschritten, Rollen und Tasks.','Select labor or technology costs. The breakdown separates monthly operations from one-time setup. Individual amounts reveal calculation steps, roles and tasks.']),
@@ -87,21 +87,28 @@
  });
  dialog.addEventListener('keydown',e=>{if(e.key==='Enter')e.stopPropagation();});
  window.addEventListener('resize',position,{passive:true});
+ // The sticky header may reflow after initial render, including web fonts and late-loaded navigation.
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{if(dialog.open)requestAnimationFrame(position);});for(const el of [document.querySelector('#guideTop'),document.querySelector('.guideBrand')])if(el)observer.observe(el);}
+ document.fonts?.ready.then(()=>{if(dialog.open)requestAnimationFrame(position);});
  window.addEventListener('scroll',position,{passive:true,capture:true});
+ const header=$('guideTop');
+ const headerReady=()=>document.readyState!=='loading'&&(!document.querySelector('script[src="saved-cases.js"]')||!!$('caseLibraryMenuTitle')||document.readyState==='complete');
  let queued=false;
  function refresh(){
   queued=false;
   const results=document.body.classList.contains('guideResults'),wizard=document.body.classList.contains('guideWizard');
   setupOpen.hidden=!wizard;setupOpen.textContent=t('ⓘ Einstiegstour','ⓘ Getting started');
   if(results)ensureNav();nav.hidden=!results;
-  if(dialog.open)return;
-  if(document.querySelector('dialog[open]'))return;
+  if(dialog.open){position();return;}
+  if(!headerReady()||document.querySelector('dialog[open]'))return;
   if(wizard&&(!seen.setup||forceSetup))start('setup');
   else if(results&&!seen.results)start('results');
  }
  function schedule(){if(!queued){queued=true;requestAnimationFrame(refresh);}}
  new MutationObserver(schedule).observe(document.body,{attributes:true,attributeFilter:['class']});
  document.addEventListener('close',schedule,true);
+ document.addEventListener('DOMContentLoaded',schedule,{once:true});window.addEventListener('load',schedule,{once:true});
+ document.addEventListener('ai-or-nay:header-ready',schedule);
  $('guideDE')?.addEventListener('click',schedule);$('guideEN')?.addEventListener('click',schedule);
  schedule();
 })();

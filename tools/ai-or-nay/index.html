@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 
 <html lang="de">
-<head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<head><meta charset="utf-8"/>
+<script>
+// Keep old public bookmarks working while Cloudflare serves the application and API.
+if (location.hostname === 'janbreuer.github.io' && location.pathname.startsWith('/Prototypes/tools/ai-or-nay')) {
+  location.replace('https://ai-or-nay-prod.pages.dev/tools/ai-or-nay/' + location.search + location.hash);
+}
+</script><meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>AI or Nay? | Guided Assessment · V3.4</title>
 <style>
 :root{--pink:#e6007e;--pinkdeep:#ae005c;--ink:#272236;--muted:#746c7c;--line:#e7e1e9;--bg:#faf8fb;--soft:#fff0f7;--green:#11684b;--amber:#8b571a;--red:#a52f51;--white:#fff}
@@ -3203,7 +3209,7 @@ function quickStructure(action,b){
  if(newRoleId!==null){const card=[...g('guideQuick').querySelectorAll('.guideRoleGroup')].find(el=>el.dataset.roleid===String(newRoleId));if(card){card.open=true;card.querySelector('[data-qfield="role:'+newRoleId+':name"]')?.focus({preventScroll:true});card.scrollIntoView({block:'nearest',behavior:'smooth'});}}
 }
 function init(){
- const top=document.createElement('div');top.id='guideTop';top.innerHTML=`<div class="guideBrand"><span class="guideLogo">↗</span><div><div class="guideBrandName">AI or Nay?</div><div class="guideBrandSub">AI Use-Case & ROI Simulator</div></div></div><div class="guideActions"><div class="guideLang"><button id="guideDE" type="button">DE</button><button id="guideEN" type="button">EN</button></div><button id="guideDemo" type="button">◉ ${tr('Demo','Demo')}</button><details class="guideFileMenu" id="guideLoadMenu"><summary id="guideImport">↥ ${tr('Daten laden','Load data')}</summary><div class="guideFileChoices"><button type="button" data-file-action="load-json">JSON</button><button type="button" data-file-action="load-excel">Excel (.xlsx)</button></div></details><details class="guideFileMenu" id="guideSaveMenu"><summary id="guideSave">↧ ${tr('Daten speichern','Save data')}</summary><div class="guideFileChoices"><button type="button" data-file-action="save-json">JSON</button><button type="button" data-file-action="save-excel">Excel (.xlsx)</button><button type="button" data-file-action="report-pdf">${tr('Management-Report (PDF)','Management report (PDF)')}</button></div></details><button id="guideNew" class="guideAccent" type="button">＋ ${tr('Neuer Case','New case')}</button></div>`;
+ const top=document.createElement('div');top.id='guideTop';top.innerHTML=`<div class="guideBrand"><span class="guideLogo">↗</span><div><div class="guideBrandName">AI or Nay?</div><div class="guideBrandSub">AI Use-Case & ROI Simulator</div></div></div><div class="guideActions"><button id="guideDemo" type="button">◉ ${tr('Demo','Demo')}</button><details class="guideFileMenu" id="guideLoadMenu"><summary id="guideImport">↥ ${tr('Daten laden','Load data')}</summary><div class="guideFileChoices"><button type="button" data-file-action="load-json">JSON</button><button type="button" data-file-action="load-excel">Excel (.xlsx)</button></div></details><details class="guideFileMenu" id="guideSaveMenu"><summary id="guideSave">↧ ${tr('Daten speichern','Save data')}</summary><div class="guideFileChoices"><button type="button" data-file-action="save-json">JSON</button><button type="button" data-file-action="save-excel">Excel (.xlsx)</button><button type="button" data-file-action="report-pdf">${tr('Management-Report (PDF)','Management report (PDF)')}</button></div></details><button id="guideNew" class="guideAccent" type="button">＋ ${tr('Neuer Case','New case')}</button><div class="guideLang"><button id="guideDE" type="button">DE</button><button id="guideEN" type="button">EN</button></div></div>`;
  top.insertAdjacentHTML('beforeend','<div id="guideMobileDock" class="guideMobileDock" role="status"><span id="guideMobileStage" class="guideMobileStage"></span><span id="guideMobilePct" class="guideMobilePct">0%</span><div class="guideMobileTrack"><div id="guideMobileFill" class="guideMobileFill"></div></div></div>');
  document.body.prepend(top);
  const root=document.createElement('section');root.id='guidedRoot';document.querySelector('.shell').insertBefore(root,g('inputView'));
@@ -3238,17 +3244,19 @@ function init(){
  const draftImport=document.createElement('input');draftImport.type='file';draftImport.accept='.json,.xlsx,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';draftImport.hidden=true;draftImport.id='guideDraftImport';document.body.appendChild(draftImport);
  /* File-menu actions are delegated below. */
  function saveGuidedJson(){
+    if(window.aiRequireCaseData&&!window.aiRequireCaseData())return;
    if(document.body.classList.contains('guideResults')){g('exportBtn')?.click();return;}
    const payload={format:'AI-or-Nay-guided-v3.3',savedAt:new Date().toISOString(),guidedDraft:{...draft,history:[]}};
    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='AI_or_Nay_Rohdaten.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
  };
  draftImport.addEventListener('change',async()=>{const file=draftImport.files?.[0];if(!file)return;try{const json=file.name.toLowerCase().endsWith('.xlsx')?await importCaseExcel(file):JSON.parse(await file.text());
-   if(json.guidedDraft){draft={...newDraft(),...json.guidedDraft,history:[]};draft.roles=(draft.roles||[]).map(r=>({...blankGuideRole(),...r,steps:(r.steps||[]).map(t=>({...blankGuideStep(),...t}))}));if(!draft.roles.length)draft.roles=[blankGuideRole()];draft.stage=draft.stage==='review'?'optionalPrompt':draft.stage;hasResults=false;showGuide();}
-   else if(json.inputs&&json.steps&&json.staff){loadData(json);hasResults=true;showResults();}
-   else throw Error(tr('Unbekanntes JSON-Format','Unsupported JSON format'));
+   window.aiOpenCase(json);
   }catch(err){alert(tr('Import fehlgeschlagen: ','Import failed: ')+err.message);}draftImport.value='';
  });
- window.saveGuidedJson=saveGuidedJson;window.aiGuidedSnapshot=()=>JSON.parse(JSON.stringify({...draft,history:[]}));
+ window.aiOpenCase=function(json){if(json.guidedDraft){draft={...newDraft(),...json.guidedDraft,history:[]};draft.roles=(draft.roles||[]).map(r=>({...blankGuideRole(),...r,steps:(r.steps||[]).map(t=>({...blankGuideStep(),...t}))}));if(!draft.roles.length)draft.roles=[blankGuideRole()];draft.stage=draft.stage==='review'?'optionalPrompt':draft.stage;hasResults=false;showGuide();}
+   else if(json.inputs&&json.steps&&json.staff){loadData(json);if(json.timeMode==='staff'){timeMode='staff';timeSourceUi();renderStaff();renderSteps();}hasResults=true;showResults();}
+   else throw Error(tr('Unbekanntes JSON-Format','Unsupported JSON format'));};
+  window.saveGuidedJson=saveGuidedJson;window.aiGuidedSnapshot=()=>JSON.parse(JSON.stringify({...draft,history:[]}));
  function scrollNewTask(key,kind=''){requestAnimationFrame(()=>{const el=[...g('guidedRoot').querySelectorAll('[data-guide-task-shell]')].find(x=>x.dataset.guideTaskShell===key);if(!el)return;const target=kind==='mode'&&el.querySelector('.guideAiDetail:not([hidden])')?el.querySelector('.guideAiDetail:not([hidden])'):kind==='billing'&&el.querySelector('[data-guide-newfield]')?el.querySelector('[data-guide-newfield]'):el;if(mobileGuided())anchorMobileNext(target);else target.scrollIntoView({block:'center',behavior:'smooth'});});}
  function mutateRoleTask(el,raw){const rk=el.dataset.grole,tk=el.dataset.gtask,key=el.dataset.gkey;if(rk!==undefined){const r=draft.roles[+rk];if(!r)return;const old=r.salaryType;if(key==='rate')r.rate=num(raw);else r[key]=raw;if(key==='salaryType'&&old!==raw)r.rate=null;}
   else if(tk!==undefined){const [ri,si]=tk.split(':').map(Number),t=draft.roles[ri]?.steps[si];if(!t)return;const numeric=['before','share','future','rules','savedPct','errorRate','rework','aiError','aiRework','depRate','depMinutes','inputTokens','outputTokens','calls'];t[key]=numeric.includes(key)?num(raw):raw;
@@ -3385,7 +3393,36 @@ body.guideResults .resultsPanel>.guideCostLayers{display:none!important}
 body.guideResults .comparisonSwitch{padding:10px 0 9px;border:none;background:transparent;margin:0 0 10px}
 body.guideResults .comparisonSwitch .comparisonHeading{display:none}
 body.guideResults .comparisonSwitch .comparisonExplainer{font-size:11px;margin:7px 2px 0}
-body.guideResults .comparisonSwitch .switch{width:100%;display:grid;grid-template-columns:1fr 1fr}
+body.guideResults .comparisonSwitch .switch{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.guideResults .comparisonSwitch .switch button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+body.guideResults.directComparison #cbHorizonBar{grid-template-columns:1fr}
+body.guideResults.directComparison .cb-payback,body.guideResults.directComparison #roiSensitivity{display:none!important}
+.directCompareTable{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.directCompareTable th,.directCompareTable td{padding:10px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;vertical-align:middle}
+.directCompareTable th:first-child{text-align:left;width:40%;font-weight:600}
+.directCompareTable th:not(:first-child),.directCompareTable td{text-align:right}
+.directCompareTable thead th{color:#65596c;font-size:12px}
+.directCompareTable thead th:last-child{color:#a60055}
+.directCompareTable tbody tr:last-child>*{border-bottom:0}
+.directCompareTable .cb-amount{display:inline-block;max-width:100%;min-height:44px;text-align:right;white-space:normal;overflow-wrap:anywhere;font-size:inherit}
+.directCompareDelta .cb-amount{font-size:inherit;color:inherit;min-height:44px}
+body.guideResults.directComparison .directCompareTable td{padding-block:3px}
+.directCompareActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.directCompareActions button{flex:1;min-height:44px;white-space:normal}
+.directCompareDelta{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0}
+.directCompareDelta[data-sign="positive"]{color:#28643e}
+.directCompareDelta[data-sign="negative"]{color:#9e2646}
+.directCompareInfo{display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid #e3d9e8;border-radius:50%;background:#fff;color:#a60055;cursor:pointer}
+.directCompareInfo:hover{background:#fff0f7}
+.directCompareInfo:focus-visible{outline:3px solid #7210ad;outline-offset:2px}
+.directCompareInfoPanel{margin-top:10px;padding:12px;border:1px solid #e3d9e8;border-radius:10px;background:#f9f6fa;font-size:13px;line-height:1.55;color:#514458}
+.directCompareInfoPanel p{margin:0 0 8px}
+.directCompareInfoPanel p:last-child{margin-bottom:0}
+.directCompareQualitative td{font-size:12px;line-height:1.45;text-align:left!important}
+.directCompareQualitative th:not(:first-child){text-align:left}
+.directCompareQualitative th:first-child{width:32%}
+
+@media(max-width:680px){.directCompareTable{font-size:12px}.directCompareTable th,.directCompareTable td{padding:8px 3px}}
 .guideLeanResults{margin-top:4px;display:grid;gap:15px}
 #customerPersonaOpen{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483100;width:54px;height:54px;min-width:54px;min-height:54px;display:grid;place-items:center;padding:0;border:1px solid #e20074;border-radius:50%;background:#fff;color:#c60069;box-shadow:0 5px 22px #30162b24;cursor:pointer}
 #customerPersonaOpen:hover{background:#fff0f7}
@@ -3475,6 +3512,15 @@ body.guideWizard .guideCostMath{display:none!important}
    if(typeof comparisonMode!=='undefined')comparisonMode='today';
    if(typeof calculate==='function')calculate();render();
  },true);}
+ const directButton=document.createElement('button');directButton.id='compareDirect';directButton.type='button';
+ directButton.textContent=say('KI vs. Regeln','AI vs. rules');directButton.setAttribute('aria-pressed','false');
+ originalCompare?.after(directButton);
+ directButton.addEventListener('click',()=>{
+   if(!document.body.classList.contains('guideResults'))return;
+   $('cbClose')?.click();
+   view='direct';window.guideSummaryMode=view;
+   calculate();
+ });
  const lean=document.createElement('div');lean.id='guideLeanResults';lean.className='guideLeanResults';
  let layersNode=null;
  const panel=document.querySelector('.resultsPanel');const comparison=panel?.querySelector('.comparisonSwitch');
@@ -3594,10 +3640,78 @@ body.guideWizard .guideCostMath{display:none!important}
    const explanation=assumed?say('Vorläufiges Rules-Szenario · Annahmen rechts bearbeitbar','Indicative rules scenario · assumptions editable on right'):caption;
    return `<div class="guideTopKpi ${kind}" data-cost-key="${key}"><div class="guideTopKpiTitle">${label}<span aria-hidden="true">${kind==='positive'?'✓':kind==='negative'?'!':'•'}</span></div><div class="guideTopKpiNumber" aria-label="${label}: ${value}">${value} <span aria-hidden="true">${arrow}</span></div><div class="guideTopKpiFoot">${caption}</div>${assumed?`<div class="guideTopKpiSource">ⓘ ${explanation}</div>`:''}</div>`;
  }
+ function renderDirect(r,rule){
+   // Both alternatives use the same current-process reference and horizon.
+   // Their net-value difference is incremental value, not a difference of ROI percentages.
+   const ready=!r.errors?.length&&r.hasAI&&rule.ready&&isNum(r.currentNet)&&isNum(rule.net);
+   const v=n=>ready&&isNum(n)?n:null;
+   const delta=ready?r.currentNet-rule.net:null;
+   const pct=n=>isNum(n)?number(n)+' %':'—';
+   const minutes=n=>isNum(n)?number(n)+' min':'—';
+   const payback=(setup,monthly)=>isNum(setup)&&isNum(monthly)&&monthly>=0&&setup===0?0:isNum(setup)&&isNum(monthly)&&monthly>0?setup/monthly:null;
+   const paybackText=n=>!ready?'—':isNum(n)?number(n)+' '+say('Mon.','mo.'):say('Nicht erreicht','Not reached');
+   const aiSetup=v(isNum(r.costs?.setup)?r.costs.setup+(r.portfolio?.allocatedSetup??0):null);
+   const rulesMinutes=v(rule.breakdown?.length?rule.breakdown.reduce((sum,b)=>sum+b.minutes,0):null);
+   const ruleInvestment=v(isNum(rule.setup)&&isNum(rule.opex)&&isNum(r.horizon)?rule.setup+rule.opex*r.horizon:null);
+   const rulesTotal=v(isNum(rule.human)&&isNum(rule.tech)?rule.human+rule.tech:null);
+   const aiTotal=v(isNum(r.monthHumanAfter)&&isNum(r.monthTechAfter)?r.monthHumanAfter+r.monthTechAfter:null);
+   const rulesHigherCost=ready&&((isNum(rulesTotal)&&isNum(aiTotal)&&rulesTotal>aiTotal+1e-8)||(isNum(rule.setup)&&isNum(aiSetup)&&rule.setup>aiSetup+1e-8)||(isNum(ruleInvestment)&&isNum(r.currentCost)&&ruleInvestment>r.currentCost+1e-8));
+   const showInfo=ready&&(delta>1e-8||rulesHigherCost);
+   const infoOpen=showInfo&&$('directComparisonInfoButton')?.getAttribute('aria-expanded')==='true';
+   const savings=n=>isNum(r.before)&&r.before>0&&isNum(n)?100*(r.before-n)/r.before:null;
+   const amount=(id,scenario,label,display)=>ready?`<button type="button" class="cb-amount" data-direct-drill="${id}" data-direct-scenario="${scenario}" aria-haspopup="dialog" aria-controls="cbDialog" aria-label="${label} · ${scenario==='rules'?say('Regeln','Rules'):scenario==='ai'?say('KI','AI'):say('Differenz','Difference')}: ${display} · ${say('Aufschlüsselung öffnen','Open breakdown')}">${display}</button>`:display;
+   const row=(id,label,rules,ai,format=money)=>`<tr data-direct-metric="${id}"><th scope="row">${label}</th><td data-scenario="rules">${amount(id,'rules',label,format(v(rules)))}</td><td data-scenario="ai">${amount(id,'ai',label,format(v(ai)))}</td></tr>`;
+   const section=(key,title,rows)=>`<section class="guideLeanBox" data-perspective-section="${key}"><div class="guideLeanHeadline"><h3>${title}</h3></div><table class="directCompareTable" aria-label="${title}"><thead><tr><th scope="col">${say('Kennzahl','Metric')}</th><th scope="col">${say('Regeln','Rules')}</th><th scope="col">${say('KI','AI')}</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+   const finance=section('finance',say('Wirtschaftlichkeit im Zeitraum','Economics over the horizon'),
+     row('net',say('Nettonutzen','Net value'),rule.net,r.currentNet)+
+     row('roi',say('ROI vs. heute','ROI vs. today'),rule.roi,r.currentROI,pct)+
+     row('monthly-net',say('Nettoeffekt / Monat','Net benefit / month'),rule.netMonth,r.currentMonthNet)+
+     row('payback',say('Amortisation','Payback'),payback(rule.setup,rule.netMonth),payback(aiSetup,r.currentMonthNet),paybackText));
+   const sections={finance,
+     time:section('time',say('Bearbeitungszeit pro Vorgang','Processing time per case'),row('minutes',say('Menschlicher Aufwand','Human effort'),rulesMinutes,r.after,minutes)+row('time-saved',say('Zeitersparnis vs. heute','Time saved vs. today'),savings(rulesMinutes),savings(r.after),pct)),
+     recurring:section('recurring',say('Laufende Kosten pro Monat','Recurring costs per month'),
+       row('total',say('Gesamt','Total'),rulesTotal,aiTotal)+row('labor',say('Personal','Labor'),rule.human,r.monthHumanAfter)+row('tech',say('Technologie','Technology'),rule.tech,r.monthTechAfter)),
+     setup:section('setup',say('Einführung und Investition','Setup and investment'),row('setup',say('Einmalig','One-time'),rule.setup,aiSetup)+row('investment',say('Neue Kosten im Zeitraum','New costs over horizon'),ruleInvestment,r.currentCost))};
+   const criteria=[
+     [say('Strukturierte Daten','Structured data'),say('Sehr geeignet bei festen Formaten','Well suited to fixed formats'),say('Oft unnötig bei festen Formaten','Often unnecessary for fixed formats')],
+     [say('Geschäftsregeln','Business rules'),say('Gut bei eindeutiger Logik','Well suited to explicit logic'),say('Oft unnötig bei eindeutiger Logik','Often unnecessary for explicit logic')],
+     [say('Unstrukturierte Texte','Unstructured text'),say('Begrenzt bei variabler Sprache','Limited with variable language'),say('Gut für variable Sprache und Kontext','Well suited to variable language and context')],
+     [say('Reproduzierbarkeit','Reproducibility'),say('Hoch bei gleichen Eingaben und Bedingungen','High with identical inputs and conditions'),say('Modell- und konfigurationsabhängig','Depends on model and configuration')],
+     [say('Sonderfälle','Exceptions'),say('Explizite Logik; potenziell hoher Pflegeaufwand','Explicit logic; potentially high maintenance'),say('Flexibler, aber Validierung nötig','More flexible, but validation required')],
+     [say('Modellkosten','Model costs'),say('Keine generativen Modellkosten','No generative model costs'),say('Modell- und nutzungsabhängig','Depends on model and usage')],
+     [say('Kontrollaufwand','Quality control'),say('Oft geringer bei stabilen Regeln','Often lower for stable rules'),say('Anwendungs- und risikobezogen','Depends on use case and risk')]
+   ];
+   const qualitative=`<section class="guideLeanBox" id="directQualitative"><div class="guideLeanHeadline"><h3>${say('Wann eignet sich welche Lösung?','When is each approach suitable?')}</h3></div><p class="guideLeanDriver">${say('Typische Eigenschaften, keine Bewertung dieses konkreten Use Cases. Vergleichbare Ergebnisqualität und Prozessabdeckung vorausgesetzt.','Typical characteristics, not an assessment of this particular use case. Comparable output quality and process coverage are required.')}</p><table class="directCompareTable directCompareQualitative" aria-label="${say('Fachlicher Vergleich','Qualitative comparison')}"><thead><tr><th scope="col">${say('Kriterium','Criterion')}</th><th scope="col">${say('Regeln','Rules')}</th><th scope="col">${say('KI','AI')}</th></tr></thead><tbody>${criteria.map(([label,rules,ai])=>`<tr><th scope="row">${label}</th><td>${rules}</td><td>${ai}</td></tr>`).join('')}</tbody></table></section>`;
+   const info=showInfo?`<div id="directComparisonInfoPanel" class="directCompareInfoPanel" ${infoOpen?'':'hidden'}><p><strong>${say('Warum können Regeln wirtschaftlich schlechter abschneiden?','Why can rules be less economical?')}</strong></p><p>${say('KI kann trotz höherer Technologiekosten wirtschaftlicher sein, wenn sie einen größeren Teil der menschlichen Arbeit abnimmt. Entscheidend ist, wie viel der eingesparten Arbeitszeit sich tatsächlich finanziell realisieren lässt.','AI can be more economical despite higher technology costs if it replaces more human effort. What matters is how much of the saved time can actually be monetized.')}</p><p>${say('Deterministische Lösungen sind nicht automatisch günstiger in der Entwicklung und Wartung: Zahlreiche Sonderfälle müssen gegebenenfalls einzeln implementiert und gepflegt werden. Bei stabilen, klar definierten Prozessregeln sind sie hingegen häufig wirtschaftlicher.','Deterministic solutions are not automatically cheaper to build and maintain: numerous exceptions may require individual implementation and upkeep. With stable, clearly defined process rules, however, they are often more economical.')}</p><p>${say('Das Ergebnis basiert auf den eingegebenen Annahmen, nicht auf einem Nachweis der technischen Eignung. Prüfe insbesondere Restzeiten, Kosten und gleichwertige Ergebnisqualität.','The result reflects the entered assumptions, not proof of technical suitability. Check remaining effort, costs and equivalent output quality.')}</p></div>`:'';
+   const sign=!ready||Math.abs(delta)<1e-8?'neutral':delta>0?'positive':'negative';
+   const conclusion=!ready?say('Pflichtangaben für beide Szenarien vervollständigen.','Complete the required inputs for both scenarios.'):
+     sign==='positive'?say('KI erzielt den höheren Nettonutzen.','AI provides higher net value.'):sign==='negative'?say('Feste Regeln erzielen den höheren Nettonutzen.','Fixed rules provide higher net value.'):say('Beide Szenarien erzielen denselben Nettonutzen.','Both scenarios provide equal net value.');
+   $('resultCaption').textContent=(isNum(r.horizon)?number(r.horizon)+' '+say('Monate','months'):say('Zeitraum noch offen','Time horizon not yet set'))+' · '+say('KI vs. Regeln','AI vs. rules');
+   $('comparisonHint').textContent=say('Direkter Vergleich beider Alternativen auf derselben Ist-Basis und mit identischem Zeitraum.','Direct comparison of both alternatives against the same current baseline and time horizon.');
+   lean.innerHTML=`<section class="guideLeanBox"><div class="guideLeanHeadline"><h3>${say('Zusätzlicher Nettonutzen durch KI','Additional net value from AI')}</h3>${showInfo?`<button id="directComparisonInfoButton" type="button" class="directCompareInfo" aria-label="${say('Wirtschaftliche Einordnung öffnen','Explain economic result')}" aria-controls="directComparisonInfoPanel" aria-expanded="${Boolean(infoOpen)}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.5" r=".7" fill="currentColor"/></svg></button>`:''}</div><p class="directCompareDelta" id="directNetDelta" data-sign="${sign}">${amount('delta','both',say('Zusätzlicher Nettonutzen durch KI','Additional net value from AI'),(isNum(delta)&&delta>0?'+':'')+money(delta))}</p><p class="guideLeanDriver">${conclusion} ${say('Differenz: Nettonutzen KI minus Nettonutzen Regeln. Ein höherer Wert bedeutet nicht automatisch einen positiven Business Case.','Difference: AI net value minus rules net value. A higher value does not necessarily mean a positive business case.')}</p>${info}</section>
+   ${rule.assumed?`<div class="guideLeanStatus">${say('Regel-Szenario vorläufig: fehlende Werte werden mit den bestehenden Planungsannahmen ergänzt (25 % Zeitersparnis bei geeigneten Tasks, Einführungsaufwand und Betriebskosten). Prüfe diese Annahmen vor einer Entscheidung.','Indicative rules scenario: missing figures use the existing planning assumptions (25% time savings for eligible tasks, setup and operating costs). Validate these assumptions before deciding.')}</div>`:''}
+   ${perspectives[perspective].order.map(key=>sections[key]).join('')}
+   ${qualitative}
+   <p class="guideLeanDriver">${say('ROI je Szenario = Nettonutzen / neue Kosten im Zeitraum. Ohne positive Investition kein ROI. Personalaufwand ist kalkulatorisch; nur der realisierbare Anteil zählt im Nettonutzen. Zahlen anklicken für Berechnung und Parameter. Sensitivität in den Einzelansichten.','ROI per scenario = net value / new costs over the horizon. No ROI without positive investment. Labor costs are imputed; only realizable savings count toward net value. Select amounts for calculations and inputs. Sensitivity is available in the individual views.')}</p>
+   <div class="directCompareActions"><button type="button" class="guideInlineEdit" id="directRulesDetails">${say('Regeln: Details & Annahmen','Rules: details & assumptions')}</button><button type="button" class="guideInlineEdit" id="directAiDetails">${say('KI: Details & Annahmen','AI: details & assumptions')}</button></div>`;
+   const infoButton=$('directComparisonInfoButton');
+   if(infoButton)infoButton.onclick=()=>{const open=infoButton.getAttribute('aria-expanded')!=='true';infoButton.setAttribute('aria-expanded',String(open));$('directComparisonInfoPanel').hidden=!open;};
+   $('directRulesDetails').onclick=()=>{originalCompare.click();originalCompare.focus();};
+   $('directAiDetails').onclick=()=>{originalToday.click();originalToday.focus();};
+ }
  function render(){
   if(!document.body.classList.contains('guideResults'))return;
   const r=window.latest?.results;if(!r)return;
   attachBreakdown();
+  const isDirect=view==='direct';
+  document.body.classList.toggle('directComparison',isDirect);
+  directButton.textContent=say('KI vs. Regeln','AI vs. rules');
+  directButton.classList.toggle('active',isDirect);directButton.setAttribute('aria-pressed',String(isDirect));
+  if(isDirect){
+   originalToday?.classList.remove('active');originalCompare?.classList.remove('active');
+   originalToday?.setAttribute('aria-pressed','false');originalCompare?.setAttribute('aria-pressed','false');
+   renderPerspective();renderDirect(r,ruleModel(r));return;
+  }
   renderPerspective();
   const isRule=view==='rules',rule=ruleModel(r);
   const rComplete=!(r.errors?.length);
@@ -3710,7 +3824,7 @@ return zipWrite([['[Content_Types].xml',ct],['_rels/.rels',rootRels],['xl/workbo
 async function importExcel(file){if(!window.JSZip)throw Error(label('Excel-Lesefunktion nicht geladen','Excel reader unavailable'));const zip=await JSZip.loadAsync(await file.arrayBuffer());const entry=zip.file('xl/worksheets/sheet1.xml');if(!entry)throw Error(label('Keine Rohdaten-Tabelle gefunden','Raw data sheet not found'));const xml=new DOMParser().parseFromString(await entry.async('string'),'application/xml');const entries=[];const sheetRows=Array.from(xml.getElementsByTagName('row'));
 for(const row of sheetRows.slice(1)){const cells=Array.from(row.getElementsByTagName('c'));const values=['','',''];cells.forEach(c=>{const ref=c.getAttribute('r')||'';const col=(ref.match(/^[A-Z]+/)||[''])[0];const i=col==='A'?0:col==='B'?1:col==='C'?2:-1;if(i<0) return;const txt=c.querySelector('is t')?.textContent??c.querySelector('v')?.textContent??'';values[i]=txt;});if(values[0])entries.push(values);}if(!entries.length)throw Error(label('Excel enthält keine Importdaten','Excel has no importable data'));const payload=revive(entries);if(!payload.guidedDraft&&!payload.inputs)throw Error(label('Die Datei ist kein unterstützter AI-or-Nay-Rohdatenexport','Not a supported AI or Nay raw data workbook'));return payload;}
 window.importCaseExcel=importExcel;
-function triggerSaveExcel(){exportBytes('AI_or_Nay_Rohdaten.xlsx',rawXlsx(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}
+function triggerSaveExcel(){if(window.aiRequireCaseData&&!window.aiRequireCaseData())return;exportBytes('AI_or_Nay_Rohdaten.xlsx',rawXlsx(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');}
 const showMessage=()=>alert(label('Der Management-Report wird aus den aktuellen Ergebnissen erstellt. Bitte zuerst den Case abschließen.','The management report is generated from completed results. Please finish the case first.'));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-file-action]');if(!b)return;const a=b.dataset.fileAction;document.querySelectorAll('.guideFileMenu[open]').forEach(d=>d.open=false);if(a==='load-json'||a==='load-excel'){const inp=get('guideDraftImport');inp.accept=a==='load-excel'?'.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'.json,application/json';inp.click();}else if(a==='save-json'){if(window.saveGuidedJson)window.saveGuidedJson();}else if(a==='save-excel')triggerSaveExcel();else if(a==='report-pdf'){if(document.body.classList.contains('guideResults'))get('exportPdf').click();else showMessage();}});
 function calcMix(){const node=get('guideCostMix');if(!node||!document.body.classList.contains('guideResults'))return;const r=window.latest?.results;if(!r)return;const fixed=Math.max(0,(Number(r.monthAiOpex)||0)-(Number(r.inference)||0)/(Number(r.horizon)||1));const api=Math.max(0,(Number(r.inference)||0)/(Number(r.horizon)||1));const total=Math.max(0,Number(r.monthAiOpex)||0);const rate=Number(get('guideMaintenanceShare')?.value??(get('maintenanceShare')?.value||30));const maint=Math.max(0,total-api)*rate/100;const usage=Math.max(0,total-maint);const maintPct=total?100*maint/total:0;const usagePct=total?100*usage/total:0;const fmt=n=>typeof euroExact==='function'?euroExact(n):n.toFixed(2)+' €';node.innerHTML=`<h3>${label('Monatliche KI-Kosten: Wartung vs. Nutzung','Monthly AI costs: maintenance vs. usage')} <i class="infoBtn" tabindex="0" data-tip="${label('Illustrative Verteilung der bereits enthaltenen monatlichen KI-Kosten. Der Anteil kann rechts angepasst werden; dadurch entstehen keine zusätzlichen Kosten.','Illustrative breakdown of AI running costs already included in the ROI. Adjust the maintenance share in the editor; it does not add costs.')}" aria-label="Info">i</i></h3><div class="guideCostMixRow"><span>${label('Wartung / Betreuung','Maintenance / support')} (${maintPct.toFixed(1)}%)</span><b>${fmt(maint)}</b></div><div class="guideCostMixRow"><span>${label('Nutzung / Lizenzen / API','Usage / licences / API')} (${usagePct.toFixed(1)}%)</span><b>${fmt(usage)}</b></div><div class="guideCostMixTrack"><span class="guideCostMixMaint" style="width:${total?100*maint/total:0}%"></span><span class="guideCostMixUsage" style="width:${total?100*usage/total:0}%"></span></div><p class="guideHint">${label('Der Wartungs-Schätzwert von '+rate+' % bezieht sich nur auf fixe Betriebskosten, API ist immer Nutzung. Keine zusätzlichen Kosten.','The assumed maintenance share of '+rate+'% applies to fixed operations only; API always counts as usage. No added costs.')}</p>`;}
@@ -3732,5 +3846,9 @@ refresh();
 <link rel="stylesheet" href="cost-breakdown.css">
 <script src="cost-breakdown.js"></script>
 <link rel="stylesheet" href="ui-overhaul.css">
-<script src="ui-overhaul.js"></script>
+<link rel="stylesheet" href="saved-cases.css">
+<script type="module" src="saved-cases.js"></script>
+<script type="module" src="ui-overhaul.js"></script>
+<link rel="stylesheet" href="feedback.css">
+<script src="feedback.js"></script>
 </body></html>

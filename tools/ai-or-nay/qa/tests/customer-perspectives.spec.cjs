@@ -19,7 +19,7 @@ async function choose(page,role){
 }
 async function demo(page,kind='it'){
  await open(page);
- await page.locator('#guideDemo').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();
  await page.locator('#demoCasePicker [data-demo-case="'+kind+'"]').click();
  await page.locator('[data-demo-confirm]').click();
  await expect(page.locator('body')).toHaveClass(/guideResults/);
@@ -80,7 +80,7 @@ test('floating persona works before and inside demo dialogs without closing them
  await page.keyboard.press('Escape');await expect(popup(page)).toBeHidden();await expect(launch(page)).toBeFocused();
  for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
   await page.setViewportSize(viewport);
-  await page.locator('#guideDemo').click();
+  if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();
   await expect(page.locator('#demoCasePicker #customerPersonaOpen')).toBeVisible();
   await choose(page,'it');await expect(page.locator('#demoCasePicker')).toBeVisible();
   await page.locator('#demoCasePicker [data-demo-case="it"]').click();
@@ -90,7 +90,7 @@ test('floating persona works before and inside demo dialogs without closing them
   await expect(page.locator('#demoCasePicker')).toBeHidden();
   await expect(launch(page)).toHaveAttribute('data-perspective','department');
  }
- await page.locator('#guideDemo').click();await page.locator('#demoCasePicker [data-demo-case="it"]').click();
+ if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();await page.locator('#demoCasePicker [data-demo-case="it"]').click();
  await page.locator('[data-demo-confirm]').click();
  await expect(launch(page)).toHaveAttribute('data-perspective','department');expect(await order(page)).toEqual(orders.department);
  await page.locator('#roiSensitivityOpen').click();

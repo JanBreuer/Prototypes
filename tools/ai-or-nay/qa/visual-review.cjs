@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const [baseDir, headDir, output] = process.argv.slice(2).map(p=>path.resolve(p));
 const urlPath='/tools/ai-or-nay/';
-const scenarios=[['desktop-wizard',1440,900,false],['desktop-results',1440,900,true],['mobile-wizard',390,844,false],['mobile-results',390,844,true],['desktop-demo-preview',1440,900,'preview'],['mobile-demo-preview',390,844,'preview'],['desktop-demo-picker',1440,900,'picker'],['mobile-demo-picker',390,844,'picker'],['desktop-result-tour',1440,900,'tour'],['mobile-result-tour',390,844,'tour'],['desktop-setup-tour',1440,900,'setup-tour'],['mobile-setup-tour',390,844,'setup-tour']];
+const scenarios=[['desktop-wizard',1440,900,false],['desktop-results',1440,900,true],['mobile-wizard',390,844,false],['mobile-results',390,844,true],['desktop-demo-preview',1440,900,'preview'],['mobile-demo-preview',390,844,'preview'],['desktop-demo-picker',1440,900,'picker'],['mobile-demo-picker',390,844,'picker'],['desktop-result-tour',1440,900,'tour'],['mobile-result-tour',390,844,'tour'],['desktop-setup-tour',1440,900,'setup-tour'],['mobile-setup-tour',390,844,'setup-tour'],['desktop-direct-comparison',1440,900,'direct'],['mobile-direct-comparison',390,844,'direct']];
 async function server(dir,port){
  const p=spawn('python3',['-m','http.server',String(port),'--bind','127.0.0.1'],{cwd:dir,stdio:'ignore'});
  try { for(let i=0;i<100;i++){try{if((await fetch('http://127.0.0.1:'+port+urlPath)).ok)return p;}catch{} await new Promise(r=>setTimeout(r,100));}throw Error('Server unavailable: '+dir); }catch(e){p.kill();throw e;}
@@ -18,11 +18,16 @@ async function capture(browser,port,w,h,results,sensitivity=false){
   await page.locator('#guideTop').waitFor({state:'visible'});
   if(results==='setup-tour'){const intro=page.locator('#uxResultTour[open],.intro-overlay:not([hidden])');await intro.first().waitFor({state:'visible'});return await page.screenshot({animations:'disabled',caret:'hide',scale:'css'});}
   await page.locator('#guideDE').click();
-  if(results){await page.locator('#guideDemo').click();if(results==='picker'&&await page.locator('#demoCasePicker').count()){await page.locator('#demoCasePicker [data-demo-case="it"]').waitFor();return await page.screenshot({animations:'disabled',caret:'hide',scale:'css'});} // Legacy versions without a demo picker proceed directly to the real results view.
-   if(await page.locator('#demoCasePicker').isVisible())await page.locator('#demoCasePicker [data-demo-case="it"]').click();const preview=await page.locator('[data-demo-confirm]').isVisible();if(preview&&(results===true||results==='tour'))await page.locator('[data-demo-confirm]').click();if(!preview||results===true||results==='tour'){await page.locator('body.guideResults').waitFor();await page.waitForFunction(()=>window.latest?.results?.errors?.length===0);}}
+  if(results){if(await page.locator('#caseLibraryMenuTitle').count()&&!(await page.locator('#guideDemo').isVisible()))await page.locator('#caseLibraryMenuTitle').click();await page.locator('#guideDemo').click();if(results==='picker'&&await page.locator('#demoCasePicker').count()){await page.locator('#demoCasePicker [data-demo-case="it"]').waitFor();return await page.screenshot({animations:'disabled',caret:'hide',scale:'css'});} // Legacy versions without a demo picker proceed directly to the real results view.
+   if(await page.locator('#demoCasePicker').isVisible())await page.locator('#demoCasePicker [data-demo-case="it"]').click();const preview=await page.locator('[data-demo-confirm]').isVisible();if(preview&&(results===true||results==='tour'||results==='direct'))await page.locator('[data-demo-confirm]').click();if(!preview||results===true||results==='tour'||results==='direct'){await page.locator('body.guideResults').waitFor();await page.waitForFunction(()=>window.latest?.results?.errors?.length===0);}}
   else await page.locator('#guidedRoot').waitFor({state:'visible'});
   if(results==='tour'&&await page.locator('#uxResultTour').count()){await page.locator('#uxResultTour[open]').waitFor();return await page.screenshot({animations:'disabled',caret:'hide',scale:'css'});}
   await page.evaluate(async()=>{await document.fonts.ready;window.scrollTo(0,0);if(document.activeElement instanceof HTMLElement)document.activeElement.blur();});
+  if(results==='direct'){
+   const direct=page.locator('#compareDirect');
+   if(await direct.count()){await direct.click();await page.locator('#directNetDelta').waitFor({state:'visible'});}
+   else await page.locator('#compareRules').click();
+  }
   if(sensitivity){
    const panel=page.locator('#roiSensitivity');
    if(await page.locator('#roiSensitivityOpen').count()){
