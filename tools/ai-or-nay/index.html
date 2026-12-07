@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 
 <html lang="de">
-<head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<head><meta charset="utf-8"/>
+<script>
+// Keep old public bookmarks working while Cloudflare serves the application and API.
+if (location.hostname === 'janbreuer.github.io' && location.pathname.startsWith('/Prototypes/tools/ai-or-nay')) {
+  location.replace('https://ai-or-nay-prod.pages.dev/tools/ai-or-nay/' + location.search + location.hash);
+}
+</script><meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>AI or Nay? | Guided Assessment · V3.4</title>
 <style>
 :root{--pink:#e6007e;--pinkdeep:#ae005c;--ink:#272236;--muted:#746c7c;--line:#e7e1e9;--bg:#faf8fb;--soft:#fff0f7;--green:#11684b;--amber:#8b571a;--red:#a52f51;--white:#fff}
